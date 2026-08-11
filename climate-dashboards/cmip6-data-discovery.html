@@ -37,11 +37,27 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 .content{padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .sidebar-section-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
 .facet-count{font-family:var(--font-data);font-weight:400;color:var(--accent-dark);text-transform:none;letter-spacing:0}
-select[multiple]{width:100%;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text-primary);font-family:var(--font-data);font-size:12px;padding:4px;outline:none;height:96px}
-select[multiple]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.12)}
-select[multiple] option{padding:3px 6px;border-radius:4px}
-select[multiple] option:checked{background:var(--accent-soft);color:var(--accent-dark)}
-.hint{font-size:10px;color:var(--text-muted);margin-top:3px}
+.hint{font-size:10px;color:var(--text-muted);margin-top:4px}
+
+/* ── Searchable tag-input facet control ────────────────────────── */
+.tag-input-wrap{border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:6px 7px;position:relative;transition:border-color .15s}
+.tag-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.chips:empty{margin-bottom:0}
+.chip{display:flex;align-items:center;gap:4px;background:var(--accent-soft);color:var(--accent-dark);border:1px solid #a7f3d0;border-radius:12px;padding:2px 5px 2px 9px;font-size:11px;font-family:var(--font-data);max-width:100%}
+.chip-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{background:none;border:none;color:var(--accent-dark);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;font-family:inherit;flex-shrink:0}
+.chip button:hover{color:#991b1b}
+.tag-input{width:100%;border:none;outline:none;background:transparent;font-family:var(--font-data);font-size:12px;padding:4px 2px;color:var(--text-primary)}
+.tag-input::placeholder{color:var(--text-muted);font-family:var(--font-body)}
+.suggestions{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);max-height:230px;overflow-y:auto;z-index:60;display:none}
+.suggestions.show{display:block}
+.suggestion-item{padding:7px 10px;font-size:12px;font-family:var(--font-data);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.suggestion-item:hover,.suggestion-item.hl{background:var(--accent-soft);color:var(--accent-dark)}
+.suggestion-count{color:var(--text-muted);font-size:10px;font-family:var(--font-data);flex-shrink:0}
+.suggestion-empty{padding:10px;font-size:11px;color:var(--text-muted);text-align:center}
+/* ────────────────────────────────────────────────────────────── */
+
 .btn-primary{width:100%;padding:10px;background:linear-gradient(135deg,#059669,#0891b2);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:filter .15s;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-primary:hover{filter:brightness(1.08)}
 .btn-primary:disabled{background:#a7f3d0;filter:none;cursor:not-allowed}
@@ -132,30 +148,54 @@ select[multiple] option:checked{background:var(--accent-soft);color:var(--accent
 <aside class="sidebar">
   <div>
     <div class="sidebar-section-label">Activity <span class="facet-count" id="cnt-activity_id"></span></div>
-    <select multiple id="f-activity_id"></select>
+    <div class="tag-input-wrap" id="wrap-activity_id">
+      <div class="chips" id="chips-activity_id"></div>
+      <input type="text" class="tag-input" id="input-activity_id" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-activity_id"></div>
+    </div>
     <div class="hint">e.g. CMIP (historical), ScenarioMIP (future)</div>
   </div>
   <div>
     <div class="sidebar-section-label">Experiment <span class="facet-count" id="cnt-experiment_id"></span></div>
-    <select multiple id="f-experiment_id"></select>
+    <div class="tag-input-wrap" id="wrap-experiment_id">
+      <div class="chips" id="chips-experiment_id"></div>
+      <input type="text" class="tag-input" id="input-experiment_id" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-experiment_id"></div>
+    </div>
     <div class="hint">historical, ssp126, ssp245, ssp370, ssp585&hellip;</div>
   </div>
   <div>
     <div class="sidebar-section-label">Model (source) <span class="facet-count" id="cnt-source_id"></span></div>
-    <select multiple id="f-source_id"></select>
+    <div class="tag-input-wrap" id="wrap-source_id">
+      <div class="chips" id="chips-source_id"></div>
+      <input type="text" class="tag-input" id="input-source_id" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-source_id"></div>
+    </div>
   </div>
   <div>
     <div class="sidebar-section-label">Variable <span class="facet-count" id="cnt-variable_id"></span></div>
-    <select multiple id="f-variable_id"></select>
+    <div class="tag-input-wrap" id="wrap-variable_id">
+      <div class="chips" id="chips-variable_id"></div>
+      <input type="text" class="tag-input" id="input-variable_id" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-variable_id"></div>
+    </div>
     <div class="hint">tas = temperature, pr = precipitation&hellip;</div>
   </div>
   <div>
     <div class="sidebar-section-label">Frequency <span class="facet-count" id="cnt-frequency"></span></div>
-    <select multiple id="f-frequency"></select>
+    <div class="tag-input-wrap" id="wrap-frequency">
+      <div class="chips" id="chips-frequency"></div>
+      <input type="text" class="tag-input" id="input-frequency" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-frequency"></div>
+    </div>
   </div>
   <div>
     <div class="sidebar-section-label">Resolution <span class="facet-count" id="cnt-nominal_resolution"></span></div>
-    <select multiple id="f-nominal_resolution"></select>
+    <div class="tag-input-wrap" id="wrap-nominal_resolution">
+      <div class="chips" id="chips-nominal_resolution"></div>
+      <input type="text" class="tag-input" id="input-nominal_resolution" placeholder="Search or click to browse…" autocomplete="off">
+      <div class="suggestions" id="sugg-nominal_resolution"></div>
+    </div>
   </div>
   <div class="rate-banner" id="rate-banner">&#x26A0;&#xFE0F; <span id="rate-msg">Retrying&hellip;</span></div>
   <button class="btn-primary" id="search-btn" onclick="searchDatasets()"><span>&#x1F50D;</span> Search ESGF</button>
@@ -169,7 +209,7 @@ select[multiple] option:checked{background:var(--accent-soft);color:var(--accent
   </div>
   <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6">
     <strong style="color:var(--text-secondary)">How this works</strong><br>
-    Filters query the live ESGF search index directly from your browser &mdash; no key, no backend. Pick a dataset from the results to get direct HTTPS file links or a ready-made <code style="font-family:var(--font-data)">wget</code> script.
+    Click into any box to browse its full option list, or type to search. Click an option to add it — you can pick several per filter. Filters query the live ESGF index directly from your browser, no key, no backend.
   </div>
 </aside>
 
@@ -261,13 +301,26 @@ select[multiple] option:checked{background:var(--accent-soft);color:var(--accent
 <script>
 const ESGF_BASE='https://esgf-node.llnl.gov/esg-search/search';
 const FACETS=['activity_id','experiment_id','source_id','variable_id','frequency','nominal_resolution'];
-const FACET_LIMITS={activity_id:30,experiment_id:60,source_id:120,variable_id:150,frequency:20,nominal_resolution:20};
+const FACET_LIMITS={activity_id:30,experiment_id:60,source_id:150,variable_id:200,frequency:20,nominal_resolution:20};
+const FACET_ITEMS={};      // field -> [{value,count}] full list, sorted by count desc
+const FACET_SELECTED={};   // field -> Set of selected values
+FACETS.forEach(f=>FACET_SELECTED[f]=new Set());
+
 let lastResults=[],lastFileCache=new Map(),currentDatasetId=null,currentWget='';
 let chartModels=null,chartExperiments=null;
 let lastFetchTime=0;
 const MIN_GAP_MS=800;
 
-window.addEventListener('DOMContentLoaded',loadFacets);
+window.addEventListener('DOMContentLoaded',()=>{
+  loadFacets();
+  FACETS.forEach(initTagInput);
+  document.addEventListener('click',(e)=>{
+    FACETS.forEach(f=>{
+      const wrap=document.getElementById('wrap-'+f);
+      if(wrap&&!wrap.contains(e.target))hideSuggestions(f);
+    });
+  });
+});
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 function showBanner(show,msg=''){
@@ -295,40 +348,78 @@ async function fetchWithRetry(url,maxRetries=3){
   throw new Error('ESGF index is rate limiting requests. Please wait and try again.');
 }
 
-// ── LOAD FACET VALUES (populates dropdowns from the live index) ────
+// ── LOAD FACET VALUES (populates the searchable lists from the live index) ──
 async function loadFacets(){
   try{
     const url=`${ESGF_BASE}?project=CMIP6&type=Dataset&latest=true&replica=false&limit=0&facets=${FACETS.join(',')}&format=application%2Fsolr%2Bjson`;
     const json=await fetchWithRetry(url);
     const ff=json.facet_counts&&json.facet_counts.facet_fields?json.facet_counts.facet_fields:{};
-    FACETS.forEach(f=>populateFacetSelect(f,ff[f]||[]));
+    FACETS.forEach(f=>{
+      const pairs=ff[f]||[];
+      const items=[];
+      for(let i=0;i<pairs.length;i+=2)items.push({value:pairs[i],count:pairs[i+1]});
+      items.sort((a,b)=>b.count-a.count);
+      FACET_ITEMS[f]=items.slice(0,FACET_LIMITS[f]||100);
+      document.getElementById('cnt-'+f).textContent=items.length?`${items.length} options`:'';
+    });
   }catch(err){
     console.error(err);
     showBanner(true,'Could not load ESGF filter options: '+err.message);
   }
 }
-function populateFacetSelect(field,pairs){
-  const sel=document.getElementById('f-'+field);
-  if(!sel)return;
-  const items=[];
-  for(let i=0;i<pairs.length;i+=2)items.push({value:pairs[i],count:pairs[i+1]});
-  items.sort((a,b)=>b.count-a.count);
-  const limit=FACET_LIMITS[field]||50;
-  sel.innerHTML='';
-  items.slice(0,limit).forEach(it=>{
-    const o=document.createElement('option');
-    o.value=it.value;o.textContent=`${it.value} (${it.count.toLocaleString()})`;
-    sel.appendChild(o);
+
+// ── SEARCHABLE TAG-INPUT COMPONENT ────────────────────────────────
+function initTagInput(field){
+  const input=document.getElementById('input-'+field);
+  input.addEventListener('input',()=>renderSuggestions(field,input.value));
+  input.addEventListener('focus',()=>renderSuggestions(field,input.value));
+  input.addEventListener('keydown',(e)=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const sugg=document.getElementById('sugg-'+field);
+      const first=sugg.querySelector('.suggestion-item');
+      if(first)addTag(field,first.dataset.value);
+    }
+    if(e.key==='Escape')hideSuggestions(field);
   });
-  document.getElementById('cnt-'+field).textContent=items.length?`${items.length} options`:'';
+}
+function renderSuggestions(field,query){
+  const box=document.getElementById('sugg-'+field);
+  const items=FACET_ITEMS[field]||[];
+  const q=(query||'').trim().toLowerCase();
+  const filtered=items.filter(it=>!FACET_SELECTED[field].has(it.value)&&(!q||it.value.toLowerCase().includes(q)));
+  const shown=filtered.slice(0,30);
+  if(!shown.length){
+    box.innerHTML='<div class="suggestion-empty">No matching options</div>';
+  }else{
+    box.innerHTML=shown.map(it=>`<div class="suggestion-item" data-value="${it.value}" onclick="addTag('${field}','${it.value.replace(/'/g,"\\'")}')"><span>${it.value}</span><span class="suggestion-count">${it.count.toLocaleString()}</span></div>`).join('');
+  }
+  box.classList.add('show');
+}
+function hideSuggestions(field){
+  const box=document.getElementById('sugg-'+field);
+  if(box)box.classList.remove('show');
+}
+function addTag(field,value){
+  FACET_SELECTED[field].add(value);
+  document.getElementById('input-'+field).value='';
+  renderChips(field);
+  renderSuggestions(field,'');
+  document.getElementById('input-'+field).focus();
+}
+function removeTag(field,value){
+  FACET_SELECTED[field].delete(value);
+  renderChips(field);
+}
+function renderChips(field){
+  const wrap=document.getElementById('chips-'+field);
+  const vals=Array.from(FACET_SELECTED[field]);
+  wrap.innerHTML=vals.map(v=>`<span class="chip"><span class="chip-label">${v}</span><button onclick="removeTag('${field}','${v.replace(/'/g,"\\'")}')" title="Remove">&times;</button></span>`).join('');
 }
 function clearFilters(){
-  FACETS.forEach(f=>{const sel=document.getElementById('f-'+f);if(sel)Array.from(sel.options).forEach(o=>o.selected=false);});
+  FACETS.forEach(f=>{FACET_SELECTED[f].clear();renderChips(f);document.getElementById('input-'+f).value='';hideSuggestions(f);});
 }
-function getSelected(field){
-  const sel=document.getElementById('f-'+field);
-  return sel?Array.from(sel.selectedOptions).map(o=>o.value):[];
-}
+function getSelected(field){return Array.from(FACET_SELECTED[field]||[]);}
 
 // ── SEARCH DATASETS ─────────────────────────────────────────────
 async function searchDatasets(){
@@ -379,7 +470,6 @@ function renderResults(docs,numFound){
     const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0];
     const freq=(d.frequency||['—'])[0],res=(d.nominal_resolution||['—'])[0];
     const size=fmtBytes(d.size),nf=d.number_of_files||'—';
-    const dsId=d.instance_id||d.master_id||d.id;
     return `<tr onclick="selectDataset(${i})">
       <td><span class="ds-chip">${model}</span></td>
       <td><span class="ds-chip exp">${exp}</span></td>
@@ -414,7 +504,7 @@ function renderModelChart(docs){
   docs.forEach(d=>{const m=(d.source_id||['Unknown'])[0];counts[m]=(counts[m]||0)+1;});
   const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const ctx=document.getElementById('chart-models').getContext('2d');chartModels=dc(chartModels);
-  chartModels=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#059669CC',borderRadius:4}]},options:{...cOpts('Datasets',true)}});
+  chartModels=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#059669CC',borderRadius:4}]},options:cOpts('Datasets',true)});
 }
 function renderExperimentChart(docs){
   const counts={};
