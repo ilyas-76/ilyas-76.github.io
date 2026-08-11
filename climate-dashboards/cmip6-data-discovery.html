@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CMIP6 Data Discovery & Download Assistant · AlphaStatLab</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#fbfbfd;--surface:#fff;--surface2:#f4f5f8;--border:#e3e5eb;--border-light:#eef0f4;
+  --text-primary:#15171c;--text-secondary:#52565f;--text-muted:#8b8f99;
+  --header-bg:#0b1220;--header-border:#1c2333;--header-text:#e7e9ee;--header-muted:#8b909c;
+  --accent:#059669;--accent-dark:#047857;--accent-soft:#ecfdf5;
+  --code-bg:#0f1420;--code-border:#232b3d;--code-text:#7ee8b0;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);--radius:10px;
+  --font-display:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--font-data:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.5}
+.header{background:var(--header-bg);border-bottom:1px solid var(--header-border);padding:0 24px;display:flex;align-items:center;gap:18px;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.logo-block{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#059669,#0891b2);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-text{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.2px;color:var(--header-text)}
+.logo-sub{font-size:11px;color:var(--header-muted)}
+.header-divider{width:1px;height:28px;background:var(--header-border);flex-shrink:0}
+.header-title{font-family:var(--font-display);font-size:13px;font-weight:600;color:#c3c8d4;white-space:nowrap}
+.header-spacer{flex:1}
+.header-prompt{font-family:var(--font-data);font-size:11px;color:var(--code-text);background:#0f1420;border:1px solid var(--code-border);border-radius:6px;padding:5px 10px;white-space:nowrap;display:none}
+@media(min-width:900px){.header-prompt{display:block}}
+.esgf-badge{padding:4px 9px;background:#0f2a24;border:1px solid #1f4a3d;border-radius:20px;font-size:11px;font-weight:600;color:#6ee7b7;white-space:nowrap}
+.data-badge{display:flex;align-items:center;gap:6px;padding:5px 10px;background:#0f2a24;border:1px solid #1f4a3d;border-radius:20px;font-size:11px;font-weight:500;color:#6ee7b7;white-space:nowrap}
+.dot-live{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.page-wrap{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px);align-items:start}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:16px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.content{padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sidebar-section-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.facet-count{font-family:var(--font-data);font-weight:400;color:var(--accent-dark);text-transform:none;letter-spacing:0}
+select[multiple]{width:100%;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text-primary);font-family:var(--font-data);font-size:12px;padding:4px;outline:none;height:96px}
+select[multiple]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.12)}
+select[multiple] option{padding:3px 6px;border-radius:4px}
+select[multiple] option:checked{background:var(--accent-soft);color:var(--accent-dark)}
+.hint{font-size:10px;color:var(--text-muted);margin-top:3px}
+.btn-primary{width:100%;padding:10px;background:linear-gradient(135deg,#059669,#0891b2);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:filter .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:disabled{background:#a7f3d0;filter:none;cursor:not-allowed}
+.btn-secondary{width:100%;padding:8px;background:var(--surface2);color:var(--text-secondary);border:1px solid var(--border);border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent-dark)}
+.rate-banner{display:none;align-items:center;gap:8px;padding:8px 14px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;font-size:12px;color:#92400e}
+.rate-banner.show{display:flex}
+.stat-mini{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 13px}
+.stat-mini-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.stat-mini-val{font-family:var(--font-data);font-size:18px;font-weight:500;margin-top:2px}
+.stat-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:14px 18px 10px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:10px}
+.card-title{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--text-primary)}
+.card-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+.card-header-spacer{flex:1}
+.card-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent-dark);border:1px solid #a7f3d0;white-space:nowrap}
+.card-body{padding:16px 18px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.kpi-val{font-family:var(--font-data);font-size:20px;font-weight:500;line-height:1.1;display:flex;align-items:baseline;gap:4px}
+.kpi-val .kpi-unit{font-size:12px;font-weight:400;color:var(--text-muted)}
+.kpi-color-bar{height:3px;border-radius:2px;margin-top:6px}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-wrapper{position:relative;width:100%;height:220px}
+.chart-wrapper canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important}
+.chart-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 18px 4px;font-size:11px;color:var(--text-secondary);background:var(--surface2);border-bottom:1px solid var(--border-light)}
+.legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend-swatch{width:12px;height:12px;border-radius:3px;flex-shrink:0;display:inline-block}
+.results-table{width:100%;border-collapse:collapse;font-size:12px}
+.results-table th{text-align:left;padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:1px solid var(--border);background:var(--surface2);position:sticky;top:0}
+.results-table td{padding:8px 10px;border-bottom:1px solid var(--border-light);font-family:var(--font-data);font-size:11.5px;vertical-align:middle}
+.results-table tr:hover td{background:var(--accent-soft)}
+.results-table tr{cursor:pointer}
+.ds-chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;font-family:var(--font-data);background:var(--surface2);color:var(--text-secondary);border:1px solid var(--border)}
+.ds-chip.exp{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.ds-chip.var{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.loading-overlay{position:absolute;inset:0;background:rgba(251,251,253,.9);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:12px;color:var(--text-muted);margin-top:10px;text-align:center}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:var(--text-muted);font-size:12px;gap:8px}
+.empty-icon{font-size:32px;opacity:.4}
+.tab-row{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 18px;overflow-x:auto}
+.tab-btn{padding:10px 14px;font-size:12px;font-weight:500;color:var(--text-muted);border-bottom:2px solid transparent;cursor:pointer;transition:all .12s;border:none;background:none;font-family:inherit;margin-bottom:-1px;white-space:nowrap}
+.tab-btn:hover{color:var(--text-primary)}
+.tab-btn.active{color:var(--accent-dark);border-bottom-color:var(--accent);font-weight:600}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.code-block{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;padding:14px 16px;font-family:var(--font-data);font-size:11.5px;color:var(--code-text);white-space:pre-wrap;word-break:break-all;max-height:340px;overflow-y:auto;line-height:1.6}
+.copy-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.copy-btn{padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+.file-link{color:var(--accent-dark);text-decoration:none;word-break:break-all}
+.file-link:hover{text-decoration:underline}
+.dashboard-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface)}
+.footer-note{font-size:11px;color:var(--text-muted)}
+.footer-note a{color:var(--accent-dark);text-decoration:none}
+.footer-note a:hover{text-decoration:underline}
+.footer-spacer{flex:1}
+.footer-credit{font-size:11px;color:var(--text-muted);font-weight:500}
+.footer-credit span{color:var(--accent-dark)}
+.truncate-note{font-size:10px;color:var(--text-muted);padding:6px 18px;background:var(--surface2);border-bottom:1px solid var(--border-light)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#c1cbd8}
+@media(max-width:960px){.page-wrap{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.kpi-row{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}}
+@media(max-width:520px){.kpi-row{grid-template-columns:1fr 1fr}.header-title{display:none}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo-block">
+    <div class="logo-icon">&#x1F5C4;&#xFE0F;</div>
+    <div><div class="logo-text">AlphaStatLab</div><div class="logo-sub">Statistical Research Platform</div></div>
+  </div>
+  <div class="header-divider"></div>
+  <div class="header-title">CMIP6 Data Discovery & Download Assistant</div>
+  <div class="header-prompt">$ esgf-search --project CMIP6 --format json</div>
+  <div class="header-spacer"></div>
+  <div class="esgf-badge">ESGF &middot; Earth System Grid Federation</div>
+  <div class="data-badge"><div class="dot-live"></div>Live Index</div>
+</header>
+
+<div class="page-wrap">
+<aside class="sidebar">
+  <div>
+    <div class="sidebar-section-label">Activity <span class="facet-count" id="cnt-activity_id"></span></div>
+    <select multiple id="f-activity_id"></select>
+    <div class="hint">e.g. CMIP (historical), ScenarioMIP (future)</div>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Experiment <span class="facet-count" id="cnt-experiment_id"></span></div>
+    <select multiple id="f-experiment_id"></select>
+    <div class="hint">historical, ssp126, ssp245, ssp370, ssp585&hellip;</div>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Model (source) <span class="facet-count" id="cnt-source_id"></span></div>
+    <select multiple id="f-source_id"></select>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Variable <span class="facet-count" id="cnt-variable_id"></span></div>
+    <select multiple id="f-variable_id"></select>
+    <div class="hint">tas = temperature, pr = precipitation&hellip;</div>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Frequency <span class="facet-count" id="cnt-frequency"></span></div>
+    <select multiple id="f-frequency"></select>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Resolution <span class="facet-count" id="cnt-nominal_resolution"></span></div>
+    <select multiple id="f-nominal_resolution"></select>
+  </div>
+  <div class="rate-banner" id="rate-banner">&#x26A0;&#xFE0F; <span id="rate-msg">Retrying&hellip;</span></div>
+  <button class="btn-primary" id="search-btn" onclick="searchDatasets()"><span>&#x1F50D;</span> Search ESGF</button>
+  <button class="btn-secondary" onclick="clearFilters()">Clear filters</button>
+  <div id="sidebar-stats" style="display:none">
+    <div class="sidebar-section-label">Query Result</div>
+    <div class="stat-mini-grid">
+      <div class="stat-mini"><div class="stat-mini-label">Datasets</div><div class="stat-mini-val" id="st-count">&#x2014;</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Total Size</div><div class="stat-mini-val" id="st-size">&#x2014;</div></div>
+    </div>
+  </div>
+  <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6">
+    <strong style="color:var(--text-secondary)">How this works</strong><br>
+    Filters query the live ESGF search index directly from your browser &mdash; no key, no backend. Pick a dataset from the results to get direct HTTPS file links or a ready-made <code style="font-family:var(--font-data)">wget</code> script.
+  </div>
+</aside>
+
+<main class="content">
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Datasets Found</div>
+      <div class="kpi-val"><span id="kpi-count">&#x2014;</span></div>
+      <div class="kpi-color-bar" style="background:var(--accent);width:60%"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Size</div>
+      <div class="kpi-val"><span id="kpi-size">&#x2014;</span></div>
+      <div class="kpi-color-bar" style="background:#0891b2;width:55%"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Files</div>
+      <div class="kpi-val"><span id="kpi-files">&#x2014;</span></div>
+      <div class="kpi-color-bar" style="background:#7c3aed;width:50%"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Models Covered</div>
+      <div class="kpi-val"><span id="kpi-models">&#x2014;</span></div>
+      <div class="kpi-color-bar" style="background:#f59e0b;width:45%"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">&#x1F4CB; Matching Datasets</div><div class="card-sub">Click a row to see its files and download options</div></div>
+      <div class="card-header-spacer"></div>
+      <div class="card-badge" id="results-badge">No search yet</div>
+    </div>
+    <div class="truncate-note" id="results-trunc" style="display:none"></div>
+    <div class="card-body" style="padding:0;overflow-x:auto;max-height:420px;overflow-y:auto;position:relative">
+      <div id="results-wrap"><div class="empty-state"><div class="empty-icon">&#x1F30D;</div><div>Pick filters on the left and click "Search ESGF"</div></div></div>
+      <div class="loading-overlay" id="results-loader" style="display:none"><div style="text-align:center"><div class="spinner"></div><div class="loading-text" id="loading-msg">Querying ESGF index&hellip;</div></div></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">&#x1F4CA; Datasets by Model</div></div></div>
+      <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#059669"></div><span>Top 10 models in current results</span></div></div>
+      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-models"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">&#x1F4C8; Datasets by Experiment</div></div></div>
+      <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#0891b2"></div><span>Experiments in current results</span></div></div>
+      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-experiments"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="detail-card" style="display:none">
+    <div class="card-header">
+      <div><div class="card-title">&#x1F4E6; <span id="detail-title">Dataset</span></div><div class="card-sub" id="detail-sub"></div></div>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('files',this)">&#x1F4C1; Files & Direct Links</button>
+      <button class="tab-btn" onclick="switchTab('wget',this)">&#x1F4BB; wget Script</button>
+    </div>
+    <div class="tab-pane active" id="tab-files">
+      <div class="truncate-note" id="files-trunc" style="display:none"></div>
+      <div class="card-body" style="padding:0;max-height:320px;overflow-y:auto;position:relative">
+        <div id="files-wrap"><div class="empty-state"><div class="empty-icon">&#x1F4C1;</div><div>Loading files&hellip;</div></div></div>
+        <div class="loading-overlay" id="files-loader" style="display:none"><div style="text-align:center"><div class="spinner"></div><div class="loading-text">Fetching file list&hellip;</div></div></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="tab-wget">
+      <div class="card-body">
+        <div class="copy-row">
+          <span style="font-size:11px;color:var(--text-muted)">Run this on a machine with wget installed to bulk-download every file in this dataset</span>
+          <button class="copy-btn" onclick="copyWget()">Copy script</button>
+        </div>
+        <div class="code-block" id="wget-block">Select a dataset to generate a wget script&hellip;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-footer">
+    <div class="footer-note">Data: <a href="https://esgf.github.io/esg-search/ESGF_Search_RESTful_API.html" target="_blank">ESGF Search RESTful API</a> &middot; live CMIP6 index, no API key</div>
+    <div class="footer-note">Large files download directly from ESGF data nodes, not through this page</div>
+    <div class="footer-spacer"></div>
+    <div class="footer-credit">Built by <span>AlphaStatLab</span> &middot; Muhammad Ilyas, PhD &middot; QAU Islamabad</div>
+  </div>
+</main>
+</div>
+
+<script>
+const ESGF_BASE='https://esgf-node.llnl.gov/esg-search/search';
+const FACETS=['activity_id','experiment_id','source_id','variable_id','frequency','nominal_resolution'];
+const FACET_LIMITS={activity_id:30,experiment_id:60,source_id:120,variable_id:150,frequency:20,nominal_resolution:20};
+let lastResults=[],lastFileCache=new Map(),currentDatasetId=null,currentWget='';
+let chartModels=null,chartExperiments=null;
+let lastFetchTime=0;
+const MIN_GAP_MS=800;
+
+window.addEventListener('DOMContentLoaded',loadFacets);
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function showBanner(show,msg=''){
+  const el=document.getElementById('rate-banner');
+  el.classList.toggle('show',show);
+  if(msg)document.getElementById('rate-msg').textContent=msg;
+}
+
+async function fetchWithRetry(url,maxRetries=3){
+  let delay=1500;
+  for(let attempt=1;attempt<=maxRetries;attempt++){
+    const now=Date.now();
+    const wait=Math.max(0,MIN_GAP_MS-(now-lastFetchTime));
+    if(wait>0)await sleep(wait);
+    lastFetchTime=Date.now();
+    showBanner(false);
+    const resp=await fetch(url);
+    if(resp.ok)return resp.json();
+    if(resp.status===429){
+      showBanner(true,`Rate limited by ESGF — retrying in ${(delay/1000).toFixed(0)}s (attempt ${attempt}/${maxRetries})`);
+      await sleep(delay);delay*=2;continue;
+    }
+    throw new Error(`ESGF error ${resp.status}: ${resp.statusText}`);
+  }
+  throw new Error('ESGF index is rate limiting requests. Please wait and try again.');
+}
+
+// ── LOAD FACET VALUES (populates dropdowns from the live index) ────
+async function loadFacets(){
+  try{
+    const url=`${ESGF_BASE}?project=CMIP6&type=Dataset&latest=true&replica=false&limit=0&facets=${FACETS.join(',')}&format=application%2Fsolr%2Bjson`;
+    const json=await fetchWithRetry(url);
+    const ff=json.facet_counts&&json.facet_counts.facet_fields?json.facet_counts.facet_fields:{};
+    FACETS.forEach(f=>populateFacetSelect(f,ff[f]||[]));
+  }catch(err){
+    console.error(err);
+    showBanner(true,'Could not load ESGF filter options: '+err.message);
+  }
+}
+function populateFacetSelect(field,pairs){
+  const sel=document.getElementById('f-'+field);
+  if(!sel)return;
+  const items=[];
+  for(let i=0;i<pairs.length;i+=2)items.push({value:pairs[i],count:pairs[i+1]});
+  items.sort((a,b)=>b.count-a.count);
+  const limit=FACET_LIMITS[field]||50;
+  sel.innerHTML='';
+  items.slice(0,limit).forEach(it=>{
+    const o=document.createElement('option');
+    o.value=it.value;o.textContent=`${it.value} (${it.count.toLocaleString()})`;
+    sel.appendChild(o);
+  });
+  document.getElementById('cnt-'+field).textContent=items.length?`${items.length} options`:'';
+}
+function clearFilters(){
+  FACETS.forEach(f=>{const sel=document.getElementById('f-'+f);if(sel)Array.from(sel.options).forEach(o=>o.selected=false);});
+}
+function getSelected(field){
+  const sel=document.getElementById('f-'+field);
+  return sel?Array.from(sel.selectedOptions).map(o=>o.value):[];
+}
+
+// ── SEARCH DATASETS ─────────────────────────────────────────────
+async function searchDatasets(){
+  const btn=document.getElementById('search-btn');
+  btn.disabled=true;btn.innerHTML='<span>&#x23F3;</span> Searching…';
+  document.getElementById('results-loader').style.display='flex';
+
+  try{
+    let url=`${ESGF_BASE}?project=CMIP6&type=Dataset&latest=true&replica=false&distrib=false&limit=100&format=application%2Fsolr%2Bjson`;
+    FACETS.forEach(f=>{getSelected(f).forEach(v=>{url+=`&${f}=${encodeURIComponent(v)}`;});});
+    const json=await fetchWithRetry(url);
+    const docs=(json.response&&json.response.docs)||[];
+    const numFound=(json.response&&json.response.numFound)||docs.length;
+    lastResults=docs;
+    renderResults(docs,numFound);
+    renderKPIs(docs,numFound);
+    renderModelChart(docs);
+    renderExperimentChart(docs);
+  }catch(err){
+    console.error(err);
+    showBanner(true,err.message);
+    document.getElementById('results-wrap').innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${err.message}</div></div>`;
+  }
+  btn.disabled=false;btn.innerHTML='<span>&#x1F50D;</span> Search ESGF';
+  document.getElementById('results-loader').style.display='none';
+  showBanner(false);
+}
+
+function fmtBytes(n){
+  if(!n||n<=0)return'—';
+  const units=['B','KB','MB','GB','TB'];let i=0;
+  while(n>=1024&&i<units.length-1){n/=1024;i++;}
+  return n.toFixed(i===0?0:1)+' '+units[i];
+}
+
+function renderResults(docs,numFound){
+  document.getElementById('results-badge').textContent=`${numFound.toLocaleString()} dataset${numFound===1?'':'s'} matched`;
+  if(numFound>docs.length){
+    document.getElementById('results-trunc').style.display='block';
+    document.getElementById('results-trunc').textContent=`Showing first ${docs.length} of ${numFound.toLocaleString()} matches — narrow your filters for a complete view`;
+  }else document.getElementById('results-trunc').style.display='none';
+
+  if(!docs.length){
+    document.getElementById('results-wrap').innerHTML='<div class="empty-state"><div class="empty-icon">&#x1F50D;</div><div>No datasets matched these filters — try removing one</div></div>';
+    return;
+  }
+  const rows=docs.map((d,i)=>{
+    const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0];
+    const freq=(d.frequency||['—'])[0],res=(d.nominal_resolution||['—'])[0];
+    const size=fmtBytes(d.size),nf=d.number_of_files||'—';
+    const dsId=d.instance_id||d.master_id||d.id;
+    return `<tr onclick="selectDataset(${i})">
+      <td><span class="ds-chip">${model}</span></td>
+      <td><span class="ds-chip exp">${exp}</span></td>
+      <td><span class="ds-chip var">${vr}</span></td>
+      <td>${freq}</td>
+      <td>${res}</td>
+      <td>${size}</td>
+      <td>${nf}</td>
+    </tr>`;
+  });
+  document.getElementById('results-wrap').innerHTML=`<table class="results-table"><thead><tr><th>Model</th><th>Experiment</th><th>Variable</th><th>Freq</th><th>Resolution</th><th>Size</th><th>Files</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function renderKPIs(docs,numFound){
+  const totalSize=docs.reduce((a,d)=>a+(d.size||0),0);
+  const totalFiles=docs.reduce((a,d)=>a+(d.number_of_files||0),0);
+  const models=new Set(docs.map(d=>(d.source_id||['—'])[0]));
+  document.getElementById('kpi-count').textContent=numFound.toLocaleString();
+  document.getElementById('kpi-size').textContent=fmtBytes(totalSize)+(numFound>docs.length?' (shown)':'');
+  document.getElementById('kpi-files').textContent=totalFiles.toLocaleString()+(numFound>docs.length?' (shown)':'');
+  document.getElementById('kpi-models').textContent=models.size;
+  document.getElementById('sidebar-stats').style.display='block';
+  document.getElementById('st-count').textContent=numFound.toLocaleString();
+  document.getElementById('st-size').textContent=fmtBytes(totalSize);
+}
+
+function dc(ref){if(ref)try{ref.destroy();}catch(e){}return null;}
+function cOpts(yLabel='',horiz=false){return{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(15,20,32,.94)',titleFont:{family:'JetBrains Mono',size:11},bodyFont:{family:'JetBrains Mono',size:12},padding:10,cornerRadius:7}},scales:{x:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'}},y:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'},title:{display:!!yLabel,text:yLabel,color:'#8794a8',font:{size:10,family:'Inter'}}}}};}
+
+function renderModelChart(docs){
+  const counts={};
+  docs.forEach(d=>{const m=(d.source_id||['Unknown'])[0];counts[m]=(counts[m]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const ctx=document.getElementById('chart-models').getContext('2d');chartModels=dc(chartModels);
+  chartModels=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#059669CC',borderRadius:4}]},options:{...cOpts('Datasets',true)}});
+}
+function renderExperimentChart(docs){
+  const counts={};
+  docs.forEach(d=>{const e=(d.experiment_id||['Unknown'])[0];counts[e]=(counts[e]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const ctx=document.getElementById('chart-experiments').getContext('2d');chartExperiments=dc(chartExperiments);
+  chartExperiments=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#0891b2CC',borderRadius:4}]},options:cOpts('Datasets',false)});
+}
+
+// ── DATASET DETAIL: file list + wget script ────────────────────
+async function selectDataset(idx){
+  const d=lastResults[idx];if(!d)return;
+  const dsId=d.instance_id||d.master_id||d.id;
+  currentDatasetId=dsId;
+  const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0],freq=(d.frequency||['—'])[0];
+  document.getElementById('detail-title').textContent=dsId;
+  document.getElementById('detail-sub').textContent=`${model} · ${exp} · ${vr} · ${freq} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} files`;
+  document.getElementById('detail-card').style.display='block';
+  document.getElementById('detail-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  buildWgetScript(dsId);
+  await loadFiles(dsId);
+}
+
+async function loadFiles(dsId){
+  const wrap=document.getElementById('files-wrap'),loader=document.getElementById('files-loader');
+  if(lastFileCache.has(dsId)){renderFiles(lastFileCache.get(dsId));return;}
+  loader.style.display='flex';
+  try{
+    const url=`${ESGF_BASE}?type=File&dataset_id=${encodeURIComponent(dsId)}&distrib=false&limit=200&format=application%2Fsolr%2Bjson`;
+    const json=await fetchWithRetry(url);
+    const docs=(json.response&&json.response.docs)||[];
+    lastFileCache.set(dsId,docs);
+    renderFiles(docs);
+  }catch(err){
+    console.error(err);
+    wrap.innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${err.message}</div></div>`;
+  }
+  loader.style.display='none';
+}
+function renderFiles(docs){
+  const wrap=document.getElementById('files-wrap'),truncEl=document.getElementById('files-trunc');
+  if(!docs.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">&#x1F4C1;</div><div>No individual files indexed for this dataset — use the wget tab instead</div></div>';truncEl.style.display='none';return;}
+  const shown=docs.slice(0,100);
+  if(docs.length>100){truncEl.style.display='block';truncEl.textContent=`Showing first 100 of ${docs.length} files`;}else truncEl.style.display='none';
+  const rows=shown.map(f=>{
+    const urls=f.url||[];
+    let httpUrl=null;
+    urls.forEach(u=>{const parts=u.split('|');if(parts[2]==='HTTPServer')httpUrl=parts[0];});
+    const size=fmtBytes(f.size);
+    const title=f.title||f.instance_id||'file.nc';
+    return `<tr><td style="width:60%">${httpUrl?`<a class="file-link" href="${httpUrl}" target="_blank">${title}</a>`:title}</td><td>${size}</td></tr>`;
+  });
+  wrap.innerHTML=`<table class="results-table"><thead><tr><th>File</th><th>Size</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function buildWgetScript(dsId){
+  currentWget=`#!/bin/bash
+# CMIP6 bulk download for dataset:
+#   ${dsId}
+#
+# Generated by AlphaStatLab's CMIP6 Data Discovery & Download Assistant.
+# This lists the dataset's files via the ESGF search index and downloads
+# each one over HTTPS. Run on a machine with bash + wget installed.
+
+DATASET_ID="${dsId}"
+SEARCH_URL="https://esgf-node.llnl.gov/esg-search/search?type=File&dataset_id=\${DATASET_ID}&distrib=false&limit=1000&format=application%2Fsolr%2Bjson"
+
+echo "Fetching file list for \$DATASET_ID ..."
+curl -s "\$SEARCH_URL" \\
+  | grep -oE '"url":\\[[^]]*\\]' \\
+  | grep -oE 'https?://[^"]+HTTPServer[^"]*' \\
+  | sed 's/|HTTPServer.*//' \\
+  | while read -r url; do
+      echo "Downloading: \$url"
+      wget -c "\$url"
+    done
+
+echo "Done. Files saved to the current directory."
+`;
+  document.getElementById('wget-block').textContent=currentWget;
+}
+function copyWget(){
+  if(!currentWget)return;
+  navigator.clipboard.writeText(currentWget).then(()=>{
+    const btn=event.target;const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500);
+  });
+}
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
+}
+</script>
+</body>
+</html>
