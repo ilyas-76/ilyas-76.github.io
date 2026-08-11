@@ -57,11 +57,12 @@
   <url><loc>https://alphastatlab.org/healthcare-dashboards/patient-outcomes.html</loc></url>
   <url><loc>https://alphastatlab.org/healthcare-dashboards/pharmaceutical-analytics.html</loc></url>
 
-  <!-- CLIMATE DASHBOARDS -->
-  <url><loc>https://alphastatlab.org/drought-dashboard/climate-dashboard.html</loc></url>
-  <url><loc>https://alphastatlab.org/ghg-dashboard/ghg-dashboard.html</loc></url>
-  <url><loc>https://alphastatlab.org/climate-dashboards/global-climate-analytics.html</loc></url>
-  <url><loc>https://alphastatlab.org/climate-dashboards/sea-level-rise.html</loc></url>
-  <url><loc>https://alphastatlab.org/climate-dashboards/seismic-activity.html</loc></url>
+ <!-- CLIMATE DASHBOARDS -->
+<url><loc>https://alphastatlab.org/drought-dashboard/climate-dashboard.html</loc></url>
+<url><loc>https://alphastatlab.org/ghg-dashboard/ghg-dashboard.html</loc></url>
+<url><loc>https://alphastatlab.org/climate-dashboards/global-climate-analytics.html</loc></url>
+<url><loc>https://alphastatlab.org/climate-dashboards/sea-level-rise.html</loc></url>
+<url><loc>https://alphastatlab.org/climate-dashboards/seismic-activity.html</loc></url>
+<url><loc>https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html</loc></url>  <!-- NEW -->
 
 </urlset>
