@@ -318,4 +318,57 @@
 <div class="dash-card featured" role="link" tabindex="0" onclick="window.location.href='../science-dashboards/biodiversity-gbif.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../science-dashboards/biodiversity-gbif.html';}"><div class="dash-card-visual"><span class="dash-card-icon">🦋</span><div class="mini-chart"><div class="mini-bar" style="height:45%"></div><div class="mini-bar" style="height:70%"></div><div class="mini-bar" style="height:35%"></div><div class="mini-bar" style="height:85%"></div><div class="mini-bar" style="height:55%"></div><div class="mini-bar" style="height:65%"></div><div class="mini-bar" style="height:40%"></div><div class="mini-bar" style="height:75%"></div></div></div><div class="dash-card-body"><h3>Biodiversity Occurrence Explorer</h3><p>Species occurrence records by country and kingdom — live GBIF data.</p><div class="dash-card-footer"><div class="dash-status live"><div class="dot"></div> Live · Real Data</div><div class="dash-tags"><span class="tag">GBIF</span><span class="tag">Biodiversity</span><span class="tag">Species</span></div></div></div></div>
 <div class="dash-card featured" role="link" tabindex="0" onclick="window.location.href='../science-dashboards/wildlife-observations.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../science-dashboards/wildlife-observations.html';}"><div class="dash-card-visual"><span class="dash-card-icon">🦅</span><div class="mini-chart"><div class="mini-bar" style="height:45%"></div><div class="mini-bar" style="height:70%"></div><div class="mini-bar" style="height:35%"></div><div class="mini-bar" style="height:85%"></div><div class="mini-bar" style="height:55%"></div><div class="mini-bar" style="height:65%"></div><div class="mini-bar" style="height:40%"></div><div class="mini-bar" style="height:75%"></div></div></div><div class="dash-card-body"><h3>Wildlife Observations Explorer</h3><p>Citizen-science wildlife observations by place — live iNaturalist data.</p><div class="dash-card-footer"><div class="dash-status live"><div class="dot"></div> Live · Real Data</div><div class="dash-tags"><span class="tag">iNaturalist</span><span class="tag">Wildlife</span><span class="tag">Citizen Science</span></div></div></div></div>
 <div class="dash-card featured" role="link" tabindex="0" onclick="window.location.href='../science-dashboards/iss-live-tracker.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../science-dashboards/iss-live-tracker.html';}"><div class="dash-card-visual"><span class="dash-card-icon">🛰️</span><div class="mini-chart"><div class="mini-bar" style="height:45%"></div><div class="mini-bar" style="height:70%"></div><div class="mini-bar" style="height:35%"></div><div class="mini-bar" style="height:85%"></div><div class="mini-bar" style="height:55%"></div><div class="mini-bar" style="height:65%"></div><div class="mini-bar" style="height:40%"></div><div class="mini-bar" style="height:75%"></div></div></div><div class="dash-card-body"><h3>ISS Live Tracker</h3><p>Live International Space Station position, altitude and velocity, updated every few seconds.</p><div class="dash-card-footer"><div class="dash-status live"><div class="dot"></div> Live · Real Data</div><div class="dash-tags"><span class="tag">ISS</span><span class="tag">Space</span><span class="tag">Live</span></div></div></div></div>
-</section></body></html>
+</div></div></section>
+<footer>
+    <div class="footer-logo">
+        <span class="alpha">Alpha</span><span class="stat">Stat</span><span class="lab">Lab</span>
+    </div>
+    <div class="footer-center">
+        <a href="../index.html#categories">Dashboards</a>
+        <a href="../index.html#services">Services</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#contact">Contact</a>
+        <a href="https://www.linkedin.com/in/muhammad-ilyas-statistics" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://www.researchgate.net/profile/Muhammad-Ilyas-144" target="_blank" rel="noopener noreferrer">ResearchGate</a>
+        <a href="mailto:alphastatlab.org@gmail.com">Email</a>
+    </div>
+    <p>© 2026 AlphaStatLab · Statistical Consulting &amp; Data Science · Islamabad, Pakistan</p>
+</footer>
+
+<script data-goatcounter="https://alphastatlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+    reveals.forEach(reveal => observer.observe(reveal));
+
+    const symGroups = [
+        { syms: ['∑','∫','∂','∇','∞','√','π','μ','σ','λ','θ','α','β','γ','δ','ε','Φ','Ψ','Ω','ρ','κ','η','ζ'], color: 'rgba(56,189,248,OP)', sizes: [13,17,22,27] },
+        { syms: ['x̄','P(A|B)','H₀','H₁','R²','χ²','p<.05','N(μ,σ²)','MLE','MAP','KL(P‖Q)','E[X]','Var(X)','β̂','ŷ'], color: 'rgba(129,140,248,OP)', sizes: [10,12,14] },
+        { syms: ['🌧️','🌡️','☁️','🌊','❄️','🌪️','⛅','🌦️','💧','🏔️','🌱','🌍','🛰️','📡'], color: 'rgba(52,211,153,OP)', sizes: [15,19,23] },
+        { syms: ['⚡','🧠','🔬','🔭','⚙️','🔗','📈','📉','🎯','🧮','🤖','💡','🧬'], color: 'rgba(244,114,182,OP)', sizes: [13,17,21] },
+        { syms: ['1.96','0.05','3.14','2.58','N(0,1)','t=2.3','z=1.64','CI 95%','σ²','AIC','BIC','RMSE','df=n-1'], color: 'rgba(251,146,60,OP)', sizes: [9,11,13] },
+        { syms: ['[W·x+b]','softmax','relu(x)','∇L','Σxᵢyᵢ','argmin','log P','∏pᵢ','tanh','sigmoid'], color: 'rgba(167,139,250,OP)', sizes: [9,11] },
+    ];
+
+    const bgLayer = document.getElementById('bgSymbolsLayer');
+    for (let i = 0; i < 60; i++) {
+        const grp = symGroups[Math.floor(Math.random() * symGroups.length)];
+        const sym = grp.syms[Math.floor(Math.random() * grp.syms.length)];
+        const size = grp.sizes[Math.floor(Math.random() * grp.sizes.length)];
+        const op = (0.06 + Math.random() * 0.22).toFixed(2);
+        const color = grp.color.replace('OP', op);
+        const el = document.createElement('span');
+        el.className = 'bgsym';
+        el.textContent = sym;
+        el.style.cssText = `left:${Math.random()*100}%;font-size:${size}px;color:${color};animation-duration:${12+Math.random()*22}s;animation-delay:-${Math.random()*22}s;`;
+        bgLayer.appendChild(el);
+    }
+</script>
+
+</body>
+</html>
