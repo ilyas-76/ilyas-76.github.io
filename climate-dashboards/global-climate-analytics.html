@@ -89,20 +89,33 @@ function lineChart(id,labels,datasets){
 
 const CITIES=[["Islamabad",33.69,73.04],["Karachi",24.86,67.0],["Lahore",31.55,74.34],["Muzaffargarh",30.07,71.19],["Peshawar",34.01,71.58],["Quetta",30.18,66.99]];
 
+async function fetchRetry(url){
+  let lastErr;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const resp=await fetch(url);
+      const j=await resp.json();
+      if(j&&j.daily&&j.daily.time)return j;
+      lastErr=new Error((j&&j.reason)||("Open-Meteo error "+resp.status));
+    }catch(e){lastErr=e;}
+    await new Promise(r=>setTimeout(r,3000*(attempt+1)));
+  }
+  throw lastErr||new Error("Open-Meteo unavailable");
+}
 let annual={},c1,c2;
 async function load(){
   try{
     const end=new Date().getFullYear()-1;
-    await Promise.all(CITIES.map(async([name,lat,lon])=>{
+    for(const [name,lat,lon] of CITIES){
       const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
         "&start_date=1990-01-01&end_date="+end+"-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=auto";
-      const j=await (await fetch(url)).json();
+      const j=await fetchRetry(url);
       const byYear={};
       j.daily.time.forEach((t,i)=>{const y=+t.slice(0,4);(byYear[y]=byYear[y]||{t:[],p:0});
         if(j.daily.temperature_2m_mean[i]!=null)byYear[y].t.push(j.daily.temperature_2m_mean[i]);
         if(j.daily.precipitation_sum[i]!=null)byYear[y].p+=j.daily.precipitation_sum[i];});
       annual[name]=Object.entries(byYear).map(([y,v])=>({year:+y,temp:v.t.reduce((a,b)=>a+b,0)/v.t.length,precip:v.p})).sort((a,b)=>a.year-b.year);
-    }));
+    }
     render();stamp("Open-Meteo ERA5 archive");
   }catch(e){fail(e);}
 }
