@@ -4,6 +4,12 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>CMIP6 Data Discovery & Download Assistant · AlphaStatLab</title>
+<meta name="description" content="Search the live ESGF CMIP6 archive by activity, experiment, model, variable and frequency, inspect matching datasets and files, and generate download scripts. By Muhammad Ilyas, AlphaStatLab.">
+<meta property="og:title" content="CMIP6 Data Discovery & Download Assistant · AlphaStatLab">
+<meta property="og:description" content="A live ESGF search assistant for CMIP6 climate model data: filter, inspect files, and download with direct links or a wget script.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html">
+<meta property="og:image" content="https://alphastatlab.org/og-preview.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -93,6 +99,13 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 .results-table td{padding:8px 10px;border-bottom:1px solid var(--border-light);font-family:var(--font-data);font-size:11.5px;vertical-align:middle}
 .results-table tr:hover td{background:var(--accent-soft)}
 .results-table tr{cursor:pointer}
+.results-table tr.selected td{background:#d1fae5}
+.results-table tr:focus{outline:2px solid var(--accent);outline-offset:-2px}
+#detail-title{word-break:break-all}
+.logo-block{text-decoration:none}
+.back-link{font-size:11px;font-weight:600;color:#6ee7b7;text-decoration:none;white-space:nowrap}
+.back-link:hover{text-decoration:underline}
+@media(max-width:760px){.esgf-badge{display:none}.header{gap:10px;padding:0 14px}}
 .ds-chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;font-family:var(--font-data);background:var(--surface2);color:var(--text-secondary);border:1px solid var(--border)}
 .ds-chip.exp{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
 .ds-chip.var{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
@@ -132,16 +145,17 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 </head>
 <body>
 <header class="header">
-  <div class="logo-block">
+  <a class="logo-block" href="../index.html" title="AlphaStatLab home">
     <div class="logo-icon">&#x1F5C4;&#xFE0F;</div>
     <div><div class="logo-text">AlphaStatLab</div><div class="logo-sub">Statistical Research Platform</div></div>
-  </div>
+  </a>
   <div class="header-divider"></div>
   <div class="header-title">CMIP6 Data Discovery & Download Assistant</div>
   <div class="header-prompt">$ esgf-search --project CMIP6 --format json</div>
   <div class="header-spacer"></div>
   <div class="esgf-badge">ESGF &middot; Earth System Grid Federation</div>
-  <div class="data-badge"><div class="dot-live"></div>Live Index</div>
+  <a class="back-link" href="../categories/climate.html">&larr; Climate dashboards</a>
+  <div class="data-badge"><div class="dot-live"></div><span id="index-status">Connecting to ESGF&hellip;</span></div>
 </header>
 
 <div class="page-wrap">
@@ -197,9 +211,28 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
       <div class="suggestions" id="sugg-nominal_resolution"></div>
     </div>
   </div>
+  <div>
+    <div class="sidebar-section-label">Table <span class="facet-count" id="cnt-table_id"></span></div>
+    <div class="tag-input-wrap" id="wrap-table_id">
+      <div class="chips" id="chips-table_id"></div>
+      <input type="text" class="tag-input" id="input-table_id" placeholder="Search or click to browse…" autocomplete="off" aria-label="Table filter">
+      <div class="suggestions" id="sugg-table_id"></div>
+    </div>
+    <div class="hint">Amon = monthly atmosphere, day = daily&hellip;</div>
+  </div>
+  <div>
+    <div class="sidebar-section-label">Variant (member) <span class="facet-count" id="cnt-variant_label"></span></div>
+    <div class="tag-input-wrap" id="wrap-variant_label">
+      <div class="chips" id="chips-variant_label"></div>
+      <input type="text" class="tag-input" id="input-variant_label" placeholder="Search or click to browse…" autocomplete="off" aria-label="Variant filter">
+      <div class="suggestions" id="sugg-variant_label"></div>
+    </div>
+    <div class="hint">e.g. r1i1p1f1 — pick one member to avoid duplicates</div>
+  </div>
   <div class="rate-banner" id="rate-banner">&#x26A0;&#xFE0F; <span id="rate-msg">Retrying&hellip;</span></div>
   <button class="btn-primary" id="search-btn" onclick="searchDatasets()"><span>&#x1F50D;</span> Search ESGF</button>
   <button class="btn-secondary" onclick="clearFilters()">Clear filters</button>
+  <button class="btn-secondary" onclick="loadExample()">Try an example: historical temperature</button>
   <div id="sidebar-stats" style="display:none">
     <div class="sidebar-section-label">Query Result</div>
     <div class="stat-mini-grid">
@@ -209,7 +242,7 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
   </div>
   <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6">
     <strong style="color:var(--text-secondary)">How this works</strong><br>
-    Click into any box to browse its full option list, or type to search. Click an option to add it — you can pick several per filter. Filters query the live ESGF index directly from your browser, no key, no backend.
+    Click into any box to browse its option list, or type to search and press Enter. You can pick several values per filter (values in one filter are combined with OR, different filters with AND). Option counts are for the whole CMIP6 archive. Filters query the live ESGF index from your browser — no key, no backend. If one ESGF index node is unreachable, other nodes and routes are tried automatically.
   </div>
 </aside>
 
@@ -241,6 +274,7 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
     <div class="card-header">
       <div><div class="card-title">&#x1F4CB; Matching Datasets</div><div class="card-sub">Click a row to see its files and download options</div></div>
       <div class="card-header-spacer"></div>
+      <button class="copy-btn" id="csv-btn" onclick="downloadCSV()" style="display:none">Download CSV</button>
       <div class="card-badge" id="results-badge">No search yet</div>
     </div>
     <div class="truncate-note" id="results-trunc" style="display:none"></div>
@@ -252,12 +286,12 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 
   <div class="charts-row">
     <div class="card">
-      <div class="card-header"><div><div class="card-title">&#x1F4CA; Datasets by Model</div></div></div>
+      <div class="card-header"><div><div class="card-title">&#x1F4CA; Datasets by Model</div><div class="card-sub">Populated from your search results</div></div></div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#059669"></div><span>Top 10 models in current results</span></div></div>
       <div class="card-body"><div class="chart-wrapper"><canvas id="chart-models"></canvas></div></div>
     </div>
     <div class="card">
-      <div class="card-header"><div><div class="card-title">&#x1F4C8; Datasets by Experiment</div></div></div>
+      <div class="card-header"><div><div class="card-title">&#x1F4C8; Datasets by Experiment</div><div class="card-sub">Populated from your search results</div></div></div>
       <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#0891b2"></div><span>Experiments in current results</span></div></div>
       <div class="card-body"><div class="chart-wrapper"><canvas id="chart-experiments"></canvas></div></div>
     </div>
@@ -281,8 +315,8 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
     <div class="tab-pane" id="tab-wget">
       <div class="card-body">
         <div class="copy-row">
-          <span style="font-size:11px;color:var(--text-muted)">Run this on a machine with wget installed to bulk-download every file in this dataset</span>
-          <button class="copy-btn" onclick="copyWget()">Copy script</button>
+          <span style="font-size:11px;color:var(--text-muted)">Run this on a machine with bash + wget installed to bulk-download the files listed for this dataset (open the Files tab first so the script contains the direct links)</span>
+          <button class="copy-btn" onclick="copyWget(this)">Copy script</button>
         </div>
         <div class="code-block" id="wget-block">Select a dataset to generate a wget script&hellip;</div>
       </div>
@@ -291,17 +325,35 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 
   <div class="dashboard-footer">
     <div class="footer-note">Data: <a href="https://esgf.github.io/esg-search/ESGF_Search_RESTful_API.html" target="_blank">ESGF Search RESTful API</a> &middot; live CMIP6 index, no API key</div>
-    <div class="footer-note">Large files download directly from ESGF data nodes, not through this page</div>
+    <div class="footer-note">Large files download directly from ESGF data nodes, not through this page. Some nodes may ask you to sign in before downloading</div>
     <div class="footer-spacer"></div>
-    <div class="footer-credit">Built by <span>AlphaStatLab</span> &middot; Muhammad Ilyas, PhD &middot; QAU Islamabad</div>
+    <div class="footer-credit">Built by <a href="../index.html" style="color:var(--accent-dark);text-decoration:none">AlphaStatLab</a> &middot; Muhammad Ilyas, PhD Scholar in Statistics &middot; Quaid-i-Azam University, Islamabad</div>
   </div>
 </main>
 </div>
 
 <script>
-const ESGF_BASE='https://esgf-node.llnl.gov/esg-search/search';
-const FACETS=['activity_id','experiment_id','source_id','variable_id','frequency','nominal_resolution'];
-const FACET_LIMITS={activity_id:30,experiment_id:60,source_id:150,variable_id:200,frequency:20,nominal_resolution:20};
+// ESGF index nodes, tried in order. The legacy LLNL node is kept last:
+// ESGF has been retiring legacy search servers, so a single hard-coded
+// node is a single point of failure.
+const ESGF_NODES=[
+  'https://esg-dn1.nsc.liu.se/esg-search/search',
+  'https://esgf-node.ornl.gov/esgf-1-5-bridge/search',
+  'https://esgf-node.llnl.gov/esg-search/search',
+  'https://esgf-data.dkrz.de/esg-search/search'
+];
+let ESGF_BASE=ESGF_NODES[0];
+// ESGF index nodes do not send CORS headers, so a browser page on another
+// origin cannot read them directly. If direct requests fail, the same
+// query is retried through public CORS proxies (read-only GET of public
+// catalogue metadata; downloads still go straight from ESGF data nodes).
+const ESGF_PROXIES=[
+  u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)
+];
+const FACETS=['activity_id','experiment_id','source_id','variable_id','frequency','nominal_resolution','table_id','variant_label'];
+const FACET_LIMITS={activity_id:30,experiment_id:60,source_id:200,variable_id:250,frequency:20,nominal_resolution:20,table_id:60,variant_label:120};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setIndexStatus(t){const el=document.getElementById('index-status');if(el)el.textContent=t;}
 const FACET_ITEMS={};      // field -> [{value,count}] full list, sorted by count desc
 const FACET_SELECTED={};   // field -> Set of selected values
 FACETS.forEach(f=>FACET_SELECTED[f]=new Set());
@@ -312,6 +364,7 @@ let lastFetchTime=0;
 const MIN_GAP_MS=800;
 
 window.addEventListener('DOMContentLoaded',()=>{
+  readFiltersFromURL();
   loadFacets();
   FACETS.forEach(initTagInput);
   document.addEventListener('click',(e)=>{
@@ -329,29 +382,44 @@ function showBanner(show,msg=''){
   if(msg)document.getElementById('rate-msg').textContent=msg;
 }
 
-async function fetchWithRetry(url,maxRetries=3){
-  let delay=1500;
-  for(let attempt=1;attempt<=maxRetries;attempt++){
+async function fetchWithRetry(pathAndQuery){
+  // pathAndQuery starts with "?" — routes are tried in order: direct ESGF
+  // index nodes first, then the same nodes via public CORS proxies.
+  const routes=[];
+  // Proxied routes first (verified working 2026-12-31); direct routes kept
+  // as fallback in case ESGF nodes start sending CORS headers.
+  ESGF_NODES.slice(0,2).forEach(base=>ESGF_PROXIES.forEach(wrap=>routes.push({base,url:wrap(base+pathAndQuery),proxy:true})));
+  ESGF_NODES.slice(0,3).forEach(base=>routes.push({base,url:base+pathAndQuery,proxy:false}));
+  let lastErr=null;
+  for(const route of routes){
     const now=Date.now();
     const wait=Math.max(0,MIN_GAP_MS-(now-lastFetchTime));
     if(wait>0)await sleep(wait);
     lastFetchTime=Date.now();
-    showBanner(false);
-    const resp=await fetch(url);
-    if(resp.ok)return resp.json();
-    if(resp.status===429){
-      showBanner(true,`Rate limited by ESGF — retrying in ${(delay/1000).toFixed(0)}s (attempt ${attempt}/${maxRetries})`);
-      await sleep(delay);delay*=2;continue;
+    try{
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),route.proxy?25000:12000);
+      const resp=await fetch(route.url,{signal:ctrl.signal});
+      clearTimeout(timer);
+      if(resp.ok){
+        const json=await resp.json();
+        if(json&&(json.response||json.facet_counts)){ESGF_BASE=route.base;setIndexStatus('Live Index');showBanner(false);return json;}
+        lastErr=new Error('Unexpected response from ESGF index');continue;
+      }
+      if(resp.status===429)showBanner(true,'ESGF is rate limiting requests — trying another route…');
+      lastErr=new Error(`ESGF error ${resp.status}: ${resp.statusText}`);
+    }catch(err){
+      lastErr=err.name==='AbortError'?new Error('ESGF index timed out'):err;
     }
-    throw new Error(`ESGF error ${resp.status}: ${resp.statusText}`);
   }
-  throw new Error('ESGF index is rate limiting requests. Please wait and try again.');
+  setIndexStatus('Index unavailable');
+  throw new Error('Could not reach the ESGF index ('+(lastErr?lastErr.message:'unknown error')+'). Please try again in a few minutes.');
 }
 
 // ── LOAD FACET VALUES (populates the searchable lists from the live index) ──
 async function loadFacets(){
   try{
-    const url=`${ESGF_BASE}?project=CMIP6&type=Dataset&latest=true&replica=false&limit=0&facets=${FACETS.join(',')}&format=application%2Fsolr%2Bjson`;
+    const url=`?project=CMIP6&type=Dataset&latest=true&replica=false&distrib=true&limit=0&facets=${FACETS.join(',')}&format=application%2Fsolr%2Bjson`;
     const json=await fetchWithRetry(url);
     const ff=json.facet_counts&&json.facet_counts.facet_fields?json.facet_counts.facet_fields:{};
     FACETS.forEach(f=>{
@@ -364,7 +432,7 @@ async function loadFacets(){
     });
   }catch(err){
     console.error(err);
-    showBanner(true,'Could not load ESGF filter options: '+err.message);
+    showBanner(true,'Could not load ESGF filter options: '+err.message+' You can still type exact values (e.g. historical, tas) and press Enter.');
   }
 }
 
@@ -378,7 +446,9 @@ function initTagInput(field){
       e.preventDefault();
       const sugg=document.getElementById('sugg-'+field);
       const first=sugg.querySelector('.suggestion-item');
-      if(first)addTag(field,first.dataset.value);
+      const typed=input.value.trim();
+      if(first&&(first.dataset.value.toLowerCase()===typed.toLowerCase()||typed))addTag(field,first.dataset.value);
+      else if(typed)addTag(field,typed); // exact value typed manually (also works if facet list failed to load)
     }
     if(e.key==='Escape')hideSuggestions(field);
   });
@@ -392,7 +462,8 @@ function renderSuggestions(field,query){
   if(!shown.length){
     box.innerHTML='<div class="suggestion-empty">No matching options</div>';
   }else{
-    box.innerHTML=shown.map(it=>`<div class="suggestion-item" data-value="${it.value}" onclick="addTag('${field}','${it.value.replace(/'/g,"\\'")}')"><span>${it.value}</span><span class="suggestion-count">${it.count.toLocaleString()}</span></div>`).join('');
+    box.innerHTML=shown.map(it=>`<div class="suggestion-item" data-value="${esc(it.value)}"><span>${esc(it.value)}</span><span class="suggestion-count">${it.count.toLocaleString()}</span></div>`).join('');
+    box.querySelectorAll('.suggestion-item').forEach(el=>el.addEventListener('click',()=>addTag(field,el.dataset.value)));
   }
   box.classList.add('show');
 }
@@ -414,10 +485,28 @@ function removeTag(field,value){
 function renderChips(field){
   const wrap=document.getElementById('chips-'+field);
   const vals=Array.from(FACET_SELECTED[field]);
-  wrap.innerHTML=vals.map(v=>`<span class="chip"><span class="chip-label">${v}</span><button onclick="removeTag('${field}','${v.replace(/'/g,"\\'")}')" title="Remove">&times;</button></span>`).join('');
+  wrap.innerHTML=vals.map(v=>`<span class="chip"><span class="chip-label">${esc(v)}</span><button data-value="${esc(v)}" title="Remove" aria-label="Remove ${esc(v)}">&times;</button></span>`).join('');
+  wrap.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>removeTag(field,b.dataset.value)));
 }
 function clearFilters(){
   FACETS.forEach(f=>{FACET_SELECTED[f].clear();renderChips(f);document.getElementById('input-'+f).value='';hideSuggestions(f);});
+  writeFiltersToURL();
+}
+function loadExample(){
+  clearFilters();
+  [['activity_id','CMIP'],['experiment_id','historical'],['variable_id','tas'],['frequency','mon'],['table_id','Amon'],['variant_label','r1i1p1f1']]
+    .forEach(([f,v])=>{FACET_SELECTED[f].add(v);renderChips(f);});
+  searchDatasets();
+}
+function writeFiltersToURL(){
+  const params=new URLSearchParams();
+  FACETS.forEach(f=>getSelected(f).forEach(v=>params.append(f,v)));
+  const qs=params.toString();
+  history.replaceState(null,'',qs?location.pathname+'?'+qs:location.pathname);
+}
+function readFiltersFromURL(){
+  const params=new URLSearchParams(location.search);
+  FACETS.forEach(f=>{params.getAll(f).forEach(v=>FACET_SELECTED[f].add(v));renderChips(f);});
 }
 function getSelected(field){return Array.from(FACET_SELECTED[field]||[]);}
 
@@ -428,7 +517,8 @@ async function searchDatasets(){
   document.getElementById('results-loader').style.display='flex';
 
   try{
-    let url=`${ESGF_BASE}?project=CMIP6&type=Dataset&latest=true&replica=false&distrib=false&limit=100&format=application%2Fsolr%2Bjson`;
+    writeFiltersToURL();
+    let url=`?project=CMIP6&type=Dataset&latest=true&replica=false&distrib=true&limit=100&format=application%2Fsolr%2Bjson`;
     FACETS.forEach(f=>{getSelected(f).forEach(v=>{url+=`&${f}=${encodeURIComponent(v)}`;});});
     const json=await fetchWithRetry(url);
     const docs=(json.response&&json.response.docs)||[];
@@ -441,11 +531,11 @@ async function searchDatasets(){
   }catch(err){
     console.error(err);
     showBanner(true,err.message);
-    document.getElementById('results-wrap').innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${err.message}</div></div>`;
+    document.getElementById('results-wrap').innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${esc(err.message)}</div></div>`;
+    document.getElementById('results-badge').textContent='Search failed';
   }
   btn.disabled=false;btn.innerHTML='<span>&#x1F50D;</span> Search ESGF';
   document.getElementById('results-loader').style.display='none';
-  showBanner(false);
 }
 
 function fmtBytes(n){
@@ -457,6 +547,7 @@ function fmtBytes(n){
 
 function renderResults(docs,numFound){
   document.getElementById('results-badge').textContent=`${numFound.toLocaleString()} dataset${numFound===1?'':'s'} matched`;
+  document.getElementById('csv-btn').style.display=docs.length?'inline-block':'none';
   if(numFound>docs.length){
     document.getElementById('results-trunc').style.display='block';
     document.getElementById('results-trunc').textContent=`Showing first ${docs.length} of ${numFound.toLocaleString()} matches — narrow your filters for a complete view`;
@@ -468,19 +559,19 @@ function renderResults(docs,numFound){
   }
   const rows=docs.map((d,i)=>{
     const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0];
-    const freq=(d.frequency||['—'])[0],res=(d.nominal_resolution||['—'])[0];
+    const freq=(d.frequency||['—'])[0],variant=(d.variant_label||d.member_id||['—'])[0];
     const size=fmtBytes(d.size),nf=d.number_of_files||'—';
-    return `<tr onclick="selectDataset(${i})">
-      <td><span class="ds-chip">${model}</span></td>
-      <td><span class="ds-chip exp">${exp}</span></td>
-      <td><span class="ds-chip var">${vr}</span></td>
-      <td>${freq}</td>
-      <td>${res}</td>
+    return `<tr tabindex="0" data-idx="${i}" onclick="selectDataset(${i},this)" onkeydown="if(event.key==='Enter')selectDataset(${i},this)">
+      <td><span class="ds-chip">${esc(model)}</span></td>
+      <td><span class="ds-chip exp">${esc(exp)}</span></td>
+      <td><span class="ds-chip var">${esc(vr)}</span></td>
+      <td>${esc(variant)}</td>
+      <td>${esc(freq)}</td>
       <td>${size}</td>
       <td>${nf}</td>
     </tr>`;
   });
-  document.getElementById('results-wrap').innerHTML=`<table class="results-table"><thead><tr><th>Model</th><th>Experiment</th><th>Variable</th><th>Freq</th><th>Resolution</th><th>Size</th><th>Files</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  document.getElementById('results-wrap').innerHTML=`<table class="results-table"><thead><tr><th>Model</th><th>Experiment</th><th>Variable</th><th>Variant</th><th>Freq</th><th>Size</th><th>Files</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function renderKPIs(docs,numFound){
@@ -493,7 +584,7 @@ function renderKPIs(docs,numFound){
   document.getElementById('kpi-models').textContent=models.size;
   document.getElementById('sidebar-stats').style.display='block';
   document.getElementById('st-count').textContent=numFound.toLocaleString();
-  document.getElementById('st-size').textContent=fmtBytes(totalSize);
+  document.getElementById('st-size').textContent=fmtBytes(totalSize)+(numFound>docs.length?' (shown)':'');
 }
 
 function dc(ref){if(ref)try{ref.destroy();}catch(e){}return null;}
@@ -515,83 +606,119 @@ function renderExperimentChart(docs){
 }
 
 // ── DATASET DETAIL: file list + wget script ────────────────────
-async function selectDataset(idx){
+async function selectDataset(idx,rowEl){
+  document.querySelectorAll('#results-wrap tr.selected').forEach(r=>r.classList.remove('selected'));
+  if(rowEl)rowEl.classList.add('selected');
   const d=lastResults[idx];if(!d)return;
   const dsId=d.instance_id||d.master_id||d.id;
   currentDatasetId=dsId;
   const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0],freq=(d.frequency||['—'])[0];
   document.getElementById('detail-title').textContent=dsId;
-  document.getElementById('detail-sub').textContent=`${model} · ${exp} · ${vr} · ${freq} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} files`;
+  const variant=(d.variant_label||d.member_id||['—'])[0],res=(d.nominal_resolution||['—'])[0],inst=(d.institution_id||['—'])[0];
+  document.getElementById('detail-sub').textContent=`${inst} · ${model} · ${exp} · ${variant} · ${vr} · ${freq} · ${res} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} files`;
   document.getElementById('detail-card').style.display='block';
   document.getElementById('detail-card').scrollIntoView({behavior:'smooth',block:'nearest'});
 
-  buildWgetScript(dsId);
-  await loadFiles(dsId);
+  buildWgetScript(dsId,[]);
+  const files=await loadFiles(dsId);
+  buildWgetScript(dsId,files||[]);
 }
 
 async function loadFiles(dsId){
   const wrap=document.getElementById('files-wrap'),loader=document.getElementById('files-loader');
-  if(lastFileCache.has(dsId)){renderFiles(lastFileCache.get(dsId));return;}
+  if(lastFileCache.has(dsId)){const c=lastFileCache.get(dsId);renderFiles(c.docs,c.numFound);return c.docs;}
   loader.style.display='flex';
   try{
-    const url=`${ESGF_BASE}?type=File&dataset_id=${encodeURIComponent(dsId)}&distrib=false&limit=200&format=application%2Fsolr%2Bjson`;
+    const url=`?type=File&dataset_id=${encodeURIComponent(dsId)}&distrib=true&limit=1000&format=application%2Fsolr%2Bjson`;
     const json=await fetchWithRetry(url);
     const docs=(json.response&&json.response.docs)||[];
-    lastFileCache.set(dsId,docs);
-    renderFiles(docs);
+    const numFound=(json.response&&json.response.numFound)||docs.length;
+    lastFileCache.set(dsId,{docs,numFound});
+    renderFiles(docs,numFound);
+    loader.style.display='none';
+    return docs;
   }catch(err){
     console.error(err);
-    wrap.innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${err.message}</div></div>`;
+    wrap.innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${esc(err.message)}</div></div>`;
   }
   loader.style.display='none';
+  return [];
 }
-function renderFiles(docs){
+function renderFiles(docs,numFound){
   const wrap=document.getElementById('files-wrap'),truncEl=document.getElementById('files-trunc');
   if(!docs.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">&#x1F4C1;</div><div>No individual files indexed for this dataset — use the wget tab instead</div></div>';truncEl.style.display='none';return;}
   const shown=docs.slice(0,100);
-  if(docs.length>100){truncEl.style.display='block';truncEl.textContent=`Showing first 100 of ${docs.length} files`;}else truncEl.style.display='none';
+  const total=numFound||docs.length;
+  if(total>100){truncEl.style.display='block';truncEl.textContent=`Showing first 100 of ${total.toLocaleString()} files — the wget script includes every loaded file link`;}else truncEl.style.display='none';
   const rows=shown.map(f=>{
     const urls=f.url||[];
     let httpUrl=null;
     urls.forEach(u=>{const parts=u.split('|');if(parts[2]==='HTTPServer')httpUrl=parts[0];});
     const size=fmtBytes(f.size);
     const title=f.title||f.instance_id||'file.nc';
-    return `<tr><td style="width:60%">${httpUrl?`<a class="file-link" href="${httpUrl}" target="_blank">${title}</a>`:title}</td><td>${size}</td></tr>`;
+    return `<tr><td style="width:60%">${httpUrl?`<a class="file-link" href="${esc(httpUrl)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td><td>${size}</td></tr>`;
   });
   wrap.innerHTML=`<table class="results-table"><thead><tr><th>File</th><th>Size</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-function buildWgetScript(dsId){
-  currentWget=`#!/bin/bash
+function httpUrlOf(f){
+  let u=null;(f.url||[]).forEach(x=>{const parts=x.split('|');if(parts[2]==='HTTPServer')u=parts[0];});
+  return u;
+}
+function buildWgetScript(dsId,files){
+  const urls=(files||[]).map(httpUrlOf).filter(Boolean);
+  const folder=dsId.replace(/[^A-Za-z0-9._-]/g,'_');
+  if(!urls.length){
+    currentWget=`#!/bin/bash
 # CMIP6 bulk download for dataset:
 #   ${dsId}
 #
-# Generated by AlphaStatLab's CMIP6 Data Discovery & Download Assistant.
-# This lists the dataset's files via the ESGF search index and downloads
-# each one over HTTPS. Run on a machine with bash + wget installed.
-
-DATASET_ID="${dsId}"
-SEARCH_URL="https://esgf-node.llnl.gov/esg-search/search?type=File&dataset_id=\${DATASET_ID}&distrib=false&limit=1000&format=application%2Fsolr%2Bjson"
-
-echo "Fetching file list for \$DATASET_ID ..."
-curl -s "\$SEARCH_URL" \\
-  | grep -oE '"url":\\[[^]]*\\]' \\
-  | grep -oE 'https?://[^"]+HTTPServer[^"]*' \\
-  | sed 's/|HTTPServer.*//' \\
-  | while read -r url; do
-      echo "Downloading: \$url"
-      wget -c "\$url"
-    done
-
-echo "Done. Files saved to the current directory."
+# No direct HTTP file links were loaded for this dataset yet.
+# Open the "Files & Direct Links" tab first, then return here —
+# this script will then contain a wget line for every file.
+# Alternatively, ask ESGF to generate its official wget script:
+#   ${ESGF_BASE.replace(/\/search$/,'/wget')}?dataset_id=${encodeURIComponent(dsId)}
 `;
+  }else{
+    const lines=urls.map(u=>`wget -c '${u.replace(/'/g,"'\\''")}'`).join('\n');
+    currentWget=`#!/bin/bash
+# CMIP6 bulk download for dataset:
+#   ${dsId}
+# Generated by AlphaStatLab's CMIP6 Data Discovery & Download Assistant.
+# ${urls.length} file(s). Run on a machine with bash + wget installed.
+# Some ESGF data nodes may ask you to sign in before downloading.
+set -e
+mkdir -p "${folder}"
+cd "${folder}"
+${lines}
+echo "Done. Files saved in ${folder}/"
+`;
+  }
   document.getElementById('wget-block').textContent=currentWget;
 }
-function copyWget(){
+function copyWget(btn){
   if(!currentWget)return;
-  navigator.clipboard.writeText(currentWget).then(()=>{
-    const btn=event.target;const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500);
-  });
+  const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(currentWget).then(done).catch(()=>fallbackCopy(done));
+  }else fallbackCopy(done);
+}
+function fallbackCopy(done){
+  const ta=document.createElement('textarea');
+  ta.value=currentWget;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){/* leave text visible for manual copy */}
+  document.body.removeChild(ta);
+}
+function downloadCSV(){
+  if(!lastResults.length)return;
+  const cols=['instance_id','institution_id','source_id','experiment_id','variant_label','variable_id','table_id','frequency','nominal_resolution','size','number_of_files','data_node'];
+  const cell=v=>'"'+String(Array.isArray(v)?v.join(';'):(v==null?'':v)).replace(/"/g,'""')+'"';
+  const rows=[cols.join(',')].concat(lastResults.map(d=>cols.map(c=>cell(c==='instance_id'?(d.instance_id||d.master_id||d.id):d[c])).join(',')));
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='cmip6-datasets.csv';a.click();
+  URL.revokeObjectURL(a.href);
 }
 function switchTab(id,btn){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
