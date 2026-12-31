@@ -130,9 +130,9 @@ function render(){
   const isl=annual["Islamabad"]||[],last=isl[isl.length-1];
   const slope=trend(isl.map(d=>({year:d.year,v:d.temp})));
   $("kpis").innerHTML=kpi("Islamabad latest year",last?last.temp.toFixed(2)+" °C":"—",last?last.year+" mean":"")+
-    kpi("Islamabad warming trend","+"+(slope*10).toFixed(2)+" °C/decade","linear fit since 1990")+
-    kpi("Cities analysed",CITIES.length,"ERA5 grid cells")+
-    kpi("Record","1990–"+years[years.length-1],"daily data aggregated");
+    kpi("Islamabad warming trend",(slope*10>=0?"+":"")+(slope*10).toFixed(2)+" °C/decade","linear fit since 1990")+
+    kpi("Cities analysed",CITIES.length,"NASA POWER grid cells")+
+    kpi("Record","1990–"+years[years.length-1],"monthly data aggregated");
   $("chart1-title").textContent=v==="temp"?"Annual mean temperature":"Annual precipitation";
   $("chart1-sub").textContent=v==="temp"?"°C by city":"mm per year by city";
   if(c1)c1.destroy();
@@ -142,8 +142,8 @@ function render(){
   $("chart2-title").textContent="Warming rate by city";$("chart2-sub").textContent="°C per decade since 1990";
   if(c2)c2.destroy();c2=barChart("chart2",trends.map(t=>t.name),trends.map(t=>+t.s.toFixed(3)),"°C/decade",true);
   $("insights").innerHTML=[
-    "<strong>Fastest warming:</strong> "+esc(trends[0].name)+" at <strong>+"+trends[0].s.toFixed(2)+" °C/decade</strong>.",
-    "<strong>Slowest:</strong> "+esc(trends[trends.length-1].name)+" at +"+trends[trends.length-1].s.toFixed(2)+" °C/decade.",
+    "<strong>Fastest warming:</strong> "+esc(trends[0].name)+" at <strong>"+(trends[0].s>=0?"+":"")+trends[0].s.toFixed(2)+" °C/decade</strong>.",
+    "<strong>Slowest:</strong> "+esc(trends[trends.length-1].name)+" at "+(trends[trends.length-1].s>=0?"+":"")+trends[trends.length-1].s.toFixed(2)+" °C/decade.",
     "<strong>Method:</strong> ordinary least-squares trend on annual means of monthly NASA POWER data.",
     "<strong>Note:</strong> gridded satellite/reanalysis values, not station observations."
   ].map(t=>'<div class="insight">'+t+"</div>").join("");
@@ -151,7 +151,7 @@ function render(){
   $("tbl").innerHTML="<thead><tr><th>City</th><th>Mean temp (°C)</th><th>Precipitation (mm)</th><th>Warming (°C/decade)</th></tr></thead><tbody>"+
     CITIES.map(([name])=>{const a=annual[name]||[],l=a[a.length-1];
       return "<tr><td>"+esc(name)+"</td><td>"+(l?l.temp.toFixed(2):"—")+"</td><td>"+(l?l.precip.toFixed(0):"—")+
-      "</td><td>+"+(trend(a.map(d=>({year:d.year,v:d.temp})))*10).toFixed(2)+"</td></tr>";}).join("")+"</tbody>";
+      "</td><td>"+((trend(a.map(d=>({year:d.year,v:d.temp})))*10)>=0?"+":"")+(trend(a.map(d=>({year:d.year,v:d.temp})))*10).toFixed(2)+"</td></tr>";}).join("")+"</tbody>";
 }
 document.addEventListener("DOMContentLoaded",load);
 
