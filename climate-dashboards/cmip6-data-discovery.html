@@ -482,8 +482,9 @@ async function fetchWithRetry(pathAndQuery){
 const STAC_NODES=['https://discovery.west.esgf.io','https://discovery.east.esgf.io'];
 const STAC_PROP={activity_id:'cmip6:activity_id',experiment_id:'cmip6:experiment_id',source_id:'cmip6:source_id',variable_id:'cmip6:variable_id',frequency:'cmip6:frequency',nominal_resolution:'cmip6:nominal_resolution',table_id:'cmip6:table_id',variant_label:'cmip6:variant_label'};
 
-async function stacSearch(limit){
-  const args=[];
+async function stacSearch(limit,extraArgs){
+  const args=extraArgs?extraArgs.slice():[];
+  if(!extraArgs){
   FACETS.forEach(f=>{
     const vals=getSelected(f);
     if(!vals.length)return;
@@ -491,6 +492,7 @@ async function stacSearch(limit){
     if(vals.length===1)args.push({op:'=',args:[{property:prop},vals[0]]});
     else args.push({op:'in',args:[{property:prop},vals]});
   });
+  }
   args.push({op:'=',args:[{property:'latest'},true]});
   const body={collections:['cmip6'],limit:limit,'filter-lang':'cql2-json',
     filter:args.length===1?args[0]:{op:'and',args:args}};
@@ -643,9 +645,24 @@ async function searchDatasets(){
   try{
     writeFiltersToURL();
     const sampleLimit=parseInt((document.getElementById('sample-size')||{}).value||'250',10);
-    const json=await stacSearch(sampleLimit);
-    const docs=(json.features||[]).map(stacFeatureToDoc);
-    const numFound=(json.context&&json.context.matched!=null)?json.context.matched:(json.numberMatched!=null?json.numberMatched:docs.length);
+    const matchedOf=j=>(j.context&&j.context.matched!=null)?j.context.matched:(j.numberMatched!=null?j.numberMatched:(j.features||[]).length);
+    let docs,numFound;
+    if(!FACETS.some(f=>FACET_SELECTED[f].size)){
+      // Diverse auto-sample across key experiments, sliced live each load,
+      // so the opening analysis spans many models, not one archive corner.
+      const slices=['historical','ssp245','ssp585','piControl','abrupt-4xCO2'];
+      const per=Math.max(20,Math.floor(sampleLimit/slices.length));
+      const parts=await Promise.all(slices.map(exp=>
+        stacSearch(per,[{op:'=',args:[{property:'cmip6:experiment_id'},exp]}]).catch(()=>null)));
+      const seen=new Set();docs=[];numFound=0;
+      parts.forEach(j=>{if(!j)return;numFound+=matchedOf(j);
+        (j.features||[]).map(stacFeatureToDoc).forEach(d=>{if(!seen.has(d.instance_id)){seen.add(d.instance_id);docs.push(d);}});});
+      if(!docs.length)throw new Error('Could not reach the ESGF discovery service. Please try again in a few minutes.');
+    }else{
+      const json=await stacSearch(sampleLimit);
+      docs=(json.features||[]).map(stacFeatureToDoc);
+      numFound=matchedOf(json);
+    }
     lastResults=docs;
     lastMatched=numFound;
     augmentFacets(docs);
@@ -654,7 +671,7 @@ async function searchDatasets(){
     renderAnalysis();
     const now=new Date();
     document.getElementById('updated-badge').textContent='Updated '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    document.getElementById('sample-note').textContent=`Analysing ${docs.length.toLocaleString()} of ${numFound.toLocaleString()} matched datasets, fetched live at ${now.toLocaleString()}. New ESGF publications appear automatically on refresh — no manual date updates.`;
+    document.getElementById('sample-note').textContent=(FACETS.some(f=>FACET_SELECTED[f].size)?`Analysing ${docs.length.toLocaleString()} of ${numFound.toLocaleString()} matched datasets`:`Auto-sample of ${docs.length.toLocaleString()} datasets sliced live across historical, ssp245, ssp585, piControl and abrupt-4xCO2 (${numFound.toLocaleString()} datasets in those experiments)`)+`, fetched live at ${now.toLocaleString()}. New ESGF publications appear automatically on refresh — no manual date updates.`;
   }catch(err){
     console.error(err);
     showBanner(true,err.message);
@@ -732,7 +749,7 @@ function aggregate(docs,dim,metric){
   docs.forEach(d=>{
     const k=dimValue(d,dim);
     if(!groups[k])groups[k]={count:0,size:0,files:0,cov:0,covN:0};
-    const g=groups[k];g.count++;g.size+=(d.size||0)/1e9;g.files+=(d.number_of_files||0);
+    const g=groups[k];g.count++;g.size+=(d.size||0)/1073741824;g.files+=(d.number_of_files||0);
     const per=docPeriod(d);if(per){g.cov+=per.years;g.covN++;}
   });
   return Object.entries(groups).map(([k,g])=>({label:k,
@@ -786,7 +803,7 @@ function renderInsights(docs){
   const span=periods.length?Math.min(...periods.map(p=>p.y1))+'–'+Math.max(...periods.map(p=>p.y2)):'—';
   const longest=docs.slice().sort((a,b)=>((docPeriod(b)||{}).years||0)-((docPeriod(a)||{}).years||0))[0];
   const largest=docs.slice().sort((a,b)=>(b.size||0)-(a.size||0))[0];
-  const totalGB=(docs.reduce((a,d)=>a+(d.size||0),0)/1e9).toFixed(1);
+  const totalGB=(docs.reduce((a,d)=>a+(d.size||0),0)/1073741824).toFixed(1);
   const cards=[
     ['Coverage span','Sample datasets cover <strong>'+span+'</strong>, computed live from catalogue dates.'],
     ['Leading model','<strong>'+esc(top('source_id').label)+'</strong> contributes the most datasets in this sample ('+top('source_id').count+').'],
@@ -859,7 +876,7 @@ function renderCompare(){
   const labels=compareList.map(d=>dimValue(d,'source_id')+' '+dimValue(d,'experiment_id'));
   const ctx=document.getElementById('chart-compare').getContext('2d');chartCompare=dc(chartCompare);
   chartCompare=new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[
-    {label:'Size (GB)',data:compareList.map(d=>+((d.size||0)/1e9).toFixed(2)),backgroundColor:'#059669CC',borderRadius:4},
+    {label:'Size (GB)',data:compareList.map(d=>+((d.size||0)/1073741824).toFixed(2)),backgroundColor:'#059669CC',borderRadius:4},
     {label:'Files',data:compareList.map(d=>d.number_of_files||0),backgroundColor:'#0891b2CC',borderRadius:4},
     {label:'Coverage (years)',data:compareList.map(d=>(docPeriod(d)||{}).years||0),backgroundColor:'#f59e0bCC',borderRadius:4}
   ]},options:Object.assign(cOpts('',false),{plugins:{legend:{display:true,position:'bottom'}}})});
