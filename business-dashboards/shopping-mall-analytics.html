@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shopping Mall Analytics | AlphaStatLab</title>
+<meta name="description" content="Interactive shopping mall analytics dashboard demo by AlphaStatLab: footfall, tenant sales and occupancy analysis for retail management.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -87,6 +88,15 @@
     
     @media (max-width: 1200px) { .kpi-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 </style>
+<link rel="canonical" href="https://alphastatlab.org/business-dashboards/shopping-mall-analytics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shopping Mall Analytics | AlphaStatLab">
+<meta property="og:description" content="Interactive shopping mall analytics dashboard demo by AlphaStatLab: footfall, tenant sales and occupancy analysis for retail management.">
+<meta property="og:url" content="https://alphastatlab.org/business-dashboards/shopping-mall-analytics.html">
+<meta property="og:image" content="https://alphastatlab.org/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Shopping Mall Analytics | AlphaStatLab", "description": "Interactive shopping mall analytics dashboard demo by AlphaStatLab: footfall, tenant sales and occupancy analysis for retail management.", "url": "https://alphastatlab.org/business-dashboards/shopping-mall-analytics.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
 </head>
 <body>
 <div class="container">
@@ -195,5 +205,6 @@
         { name: 'Decathlon', cat: 'Sports', floor: '2nd', area: 18000, rent: 155000, sales: 280000, spsqft: 15.6, status: 'Expiring Soon' }
     ].map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.cat}</td><td>${t.floor}</td><td>${t.area.toLocaleString()}</td><td>$${t.rent.toLocaleString()}</td><td>$${t.sales.toLocaleString()}</td><td>$${t.spsqft}</td><td class="${t.status === 'Expiring Soon' ? 'status-expiring' : 'status-active'}">${t.status}</td></tr>`).join('');
 </script>
+<nav aria-label="Related dashboards" style="max-width:1100px;margin:28px auto;padding:18px 20px;border-top:1px solid rgba(148,163,184,.25);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:2"><strong style="color:#e2e8f0">Related dashboards:</strong> <a href="airline-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Airline &amp; Air Transport Analytics</a><a href="banking-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Banking &amp; Financial Access Analytics</a><a href="crypto-market-dashboard.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Crypto Intelligence Terminal</a><a href="customer-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Customer Analytics Dashboard</a><a href="../categories/business.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">All business dashboards</a><a href="../index.html" style="color:#7dd3fc;text-decoration:none">AlphaStatLab home</a></nav>
 </body>
 </html>
