@@ -53,6 +53,76 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5p
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Natural Events Live Monitor | AlphaStatLab", "description": "Open wildfires, storms, volcanoes and floods worldwide \u2014 live NASA EONET data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/climate-dashboards/natural-events-live.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
+<style id="studio-redesign">
+/* AlphaStatLab Data Studio — institutional redesign */
+:root{--bg:#fff7ed;--card:#ffffff;--card2:#f8fafc;--border:#e2e8f0;--primary:#ea580c;
+--text:#0b1f3a;--text2:#475569;--muted:#64748b;--accent:#ea580c;--accent2:#b91c1c}
+body{background:linear-gradient(180deg,#fff7ed 0,#ffffff 420px);color:var(--text);
+font-family:'Inter','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+font-feature-settings:'tnum' 1,'cv05' 1;-webkit-font-smoothing:antialiased}
+body::before{display:none}
+.container{max-width:1180px;padding:0 20px 28px}
+.studio-bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+border-bottom:3px solid var(--accent);margin:0 -20px 22px;padding:12px 20px;
+display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.studio-brand{font-weight:900;letter-spacing:-.02em;font-size:18px;color:#0b1f3a;text-decoration:none}
+.studio-brand span{color:var(--accent)}
+.studio-brand small{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.studio-nav{display:flex;gap:16px;font-size:13px;font-weight:600}
+.studio-nav a{color:var(--text2);text-decoration:none}
+.studio-nav a:hover{color:var(--accent)}
+.header{background:transparent;border:none;box-shadow:none;padding:8px 2px 18px;margin-bottom:6px;border-radius:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.header h1{font-size:clamp(28px,4.2vw,42px);line-height:1.08;letter-spacing:-.025em;font-weight:900;
+background:none;-webkit-text-fill-color:#0b1f3a;color:#0b1f3a;max-width:880px}
+.tagline{font-size:16px;line-height:1.65;color:var(--text2);max-width:820px;margin-top:12px}
+.badges{margin-top:16px}
+.badge{background:#ffffff;color:#334155;border:1px solid var(--border);border-radius:999px;
+padding:6px 12px;font-size:11px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.badge.blue{background:var(--accent);border-color:var(--accent);color:#ffffff}
+.card{background:#ffffff;border:1px solid var(--border);border-radius:14px;padding:22px 22px 18px;
+box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px -18px rgba(15,23,42,.18);margin-bottom:18px}
+.card h2{font-size:17px;letter-spacing:-.01em;color:#0b1f3a}
+.card .sub{font-size:12.5px;color:var(--muted);margin:4px 0 16px}
+.kpi-row{gap:14px}
+.kpi{background:#ffffff;border:1px solid var(--border);border-top:4px solid var(--accent);
+border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.kpi:nth-child(2){border-top-color:var(--accent2)}
+.kpi:nth-child(3){border-top-color:#0ea5e9}
+.kpi:nth-child(4){border-top-color:#f59e0b}
+.kpi .label{font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+.kpi .val{font-family:'Inter',system-ui,sans-serif;font-weight:850;letter-spacing:-.03em;
+font-size:clamp(22px,2.6vw,30px);color:#0b1f3a;font-variant-numeric:tabular-nums}
+.kpi .note{font-size:12.5px;color:var(--text2);line-height:1.5}
+.controls{gap:12px}
+.control label{font-size:10.5px;letter-spacing:.12em;color:var(--muted)}
+.control select,.control input{background:#ffffff;color:var(--text);border:1px solid #cbd5e1;
+border-radius:10px;padding:10px 12px;font-size:14px;min-height:42px}
+.control select:focus,.control input:focus{outline:3px solid color-mix(in srgb,var(--accent) 25%,transparent);border-color:var(--accent)}
+.btn{background:var(--accent);border-radius:10px;padding:11px 20px;font-size:14px;min-height:42px;
+box-shadow:0 8px 18px -10px var(--accent)}
+.btn:hover{filter:brightness(1.07)}
+.chip{background:#ffffff;border:1px solid #cbd5e1;color:#334155;border-radius:999px;padding:8px 14px}
+.chip.active{background:var(--accent);color:#ffffff;border-color:var(--accent)}
+.insights{display:grid;gap:12px}
+.insight{background:#f8fafc;border:1px solid var(--border);border-left:5px solid var(--accent);
+border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.7;color:#334155}
+.insight strong,.insight b{color:#0b1f3a}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#0b1f3a;color:#ffffff;text-align:left;padding:11px 12px;
+font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+td{padding:10px 12px;border-bottom:1px solid #eef2f7;color:#1e293b}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:color-mix(in srgb,var(--accent) 6%,#ffffff)}
+.about{font-size:14.5px;line-height:1.8;color:#334155;max-width:900px}
+.footer{border-top:1px solid var(--border);margin-top:26px;padding-top:18px;
+font-size:12.5px;line-height:1.8;color:var(--muted);text-align:left}
+.footer a{color:var(--accent);font-weight:700}
+.banner{border-radius:10px}
+@media(max-width:760px){.studio-nav{display:none}.card{padding:18px 16px}.header h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.studio-bar,.controls,.btn{display:none!important}body{background:#fff}.card,.kpi{box-shadow:none;break-inside:avoid}}
+</style>
 </head><body>
 <div class="container">
 <div class="header"><h1>🌋 Natural Events Live Monitor</h1><div class="tagline">Open wildfires, storms, volcanoes and floods worldwide — live NASA EONET data</div>
@@ -138,4 +208,25 @@ async function load(){
 load();
 
 </script><nav aria-label="Related dashboards" style="max-width:1100px;margin:28px auto;padding:18px 20px;border-top:1px solid rgba(148,163,184,.25);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:2"><strong style="color:#e2e8f0">Related dashboards:</strong> <a href="air-quality-live.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Air Quality Live Monitor — Pakistan &amp; World Cities</a><a href="cmip6-data-discovery.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">AlphaStatLab</a><a href="forest-land-environment.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Forest, Land &amp; Air Environment Analytics</a><a href="global-climate-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Pakistan Climate Analytics</a><a href="../categories/climate.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">All climate dashboards</a><a href="../index.html" style="color:#7dd3fc;text-decoration:none">AlphaStatLab home</a></nav>
+<script id="studio-redesign-js">
+(function(){
+  if(window.Chart){Chart.defaults.font.family="'Inter',system-ui,sans-serif";
+    Chart.defaults.color='#475569';Chart.defaults.borderColor='rgba(100,116,139,.14)';
+    if(Chart.defaults.plugins&&Chart.defaults.plugins.tooltip){
+      Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:'#0b1f3a',titleFont:{weight:'700'},
+      padding:12,cornerRadius:10,displayColors:true});}}
+  var bar=document.createElement('div');bar.className='studio-bar';
+  bar.innerHTML='<a class="studio-brand" href="../index.html">Alpha<span>Stat</span>Lab<small>Data Studio · Real data only</small></a>'+
+   '<nav class="studio-nav"><a href="../index.html">Home</a><a href="../categories/climate.html">Climate</a>'+
+   '<a href="../categories/healthcare.html">Healthcare</a><a href="../categories/agriculture.html">Agriculture</a>'+
+   '<a href="../categories/energy.html">Energy</a><a href="../categories/business.html">Business</a>'+
+   '<a href="../categories/science.html">Science</a></nav>';
+  var cont=document.querySelector('.container');
+  if(cont&&!document.querySelector('.studio-bar'))cont.insertBefore(bar,cont.firstChild);
+  var head=document.querySelector('.header');
+  if(head&&!head.querySelector('.kicker')){
+    var k=document.createElement('div');k.className='kicker';k.textContent='Natural Hazards · NASA EONET';
+    head.insertBefore(k,head.firstChild);}
+})();
+</script>
 </body></html>
