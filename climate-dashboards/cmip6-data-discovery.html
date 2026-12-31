@@ -650,10 +650,10 @@ async function searchDatasets(){
     if(!FACETS.some(f=>FACET_SELECTED[f].size)){
       // Diverse auto-sample across key experiments, sliced live each load,
       // so the opening analysis spans many models, not one archive corner.
-      const slices=['historical','ssp245','ssp585','piControl','abrupt-4xCO2'];
-      const per=Math.max(20,Math.floor(sampleLimit/slices.length));
-      const parts=await Promise.all(slices.map(exp=>
-        stacSearch(per,[{op:'=',args:[{property:'cmip6:experiment_id'},exp]}]).catch(()=>null)));
+      const slices=['BCC-CSM2-MR','CanESM5','CESM2','CNRM-CM6-1','EC-Earth3','GFDL-ESM4','HadGEM3-GC31-LL','IPSL-CM6A-LR','MIROC6','MPI-ESM1-2-HR','MRI-ESM2-0','NorESM2-LM'];
+      const per=Math.max(10,Math.ceil(sampleLimit/slices.length));
+      const parts=await Promise.all(slices.map(model=>
+        stacSearch(per,[{op:'=',args:[{property:'cmip6:source_id'},model]}]).catch(()=>null)));
       const seen=new Set();docs=[];numFound=0;
       parts.forEach(j=>{if(!j)return;numFound+=matchedOf(j);
         (j.features||[]).map(stacFeatureToDoc).forEach(d=>{if(!seen.has(d.instance_id)){seen.add(d.instance_id);docs.push(d);}});});
@@ -671,7 +671,7 @@ async function searchDatasets(){
     renderAnalysis();
     const now=new Date();
     document.getElementById('updated-badge').textContent='Updated '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    document.getElementById('sample-note').textContent=(FACETS.some(f=>FACET_SELECTED[f].size)?`Analysing ${docs.length.toLocaleString()} of ${numFound.toLocaleString()} matched datasets`:`Auto-sample of ${docs.length.toLocaleString()} datasets sliced live across historical, ssp245, ssp585, piControl and abrupt-4xCO2 (${numFound.toLocaleString()} datasets in those experiments)`)+`, fetched live at ${now.toLocaleString()}. New ESGF publications appear automatically on refresh — no manual date updates.`;
+    document.getElementById('sample-note').textContent=(FACETS.some(f=>FACET_SELECTED[f].size)?`Analysing ${docs.length.toLocaleString()} of ${numFound.toLocaleString()} matched datasets`:`Auto-sample of ${docs.length.toLocaleString()} datasets sliced live across 12 CMIP6 models (${numFound.toLocaleString()} datasets from those models)`)+`, fetched live at ${now.toLocaleString()}. New ESGF publications appear automatically on refresh — no manual date updates.`;
   }catch(err){
     console.error(err);
     showBanner(true,err.message);
