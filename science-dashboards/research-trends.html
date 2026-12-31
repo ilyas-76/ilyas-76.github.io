@@ -185,7 +185,7 @@ async function load(){
   const base='https://api.crossref.org/works?query='+encodeURIComponent(q);
   const [f,r]=await Promise.all([
     fetch(base+'&rows=0&facet=published:40').then(x=>x.json()),
-    fetch(base+'&rows=10&sort=published&order=desc&select=DOI,title,published,container-title').then(x=>x.json())]);
+    fetch(base+'&rows=60&sort=published&order=desc&select=DOI,title,published,container-title').then(x=>x.json())]);
   const vals=f.message.facets.published.values,total=f.message['total-results'];
   const years=Object.keys(vals).map(Number).filter(y=>y>=1990&&y<=new Date().getFullYear()).sort((a,b)=>a-b);
   const counts=years.map(y=>vals[y]);
@@ -204,7 +204,7 @@ async function load(){
   const items=(r.message.items||[]).filter(it=>{const y=(it.published||{})['date-parts']?.[0]?.[0];return !y||y<=new Date().getFullYear();});
   document.getElementById('tbl-sub').textContent='Most recent works (click DOI to open)';
   document.getElementById('tbl').innerHTML='<tr><th>Year</th><th>Title</th><th>Venue</th><th>DOI</th></tr>'+
-   items.map(it=>'<tr><td>'+((it.published||{})['date-parts']?.[0]?.[0]||'')+'</td><td>'+esc((it.title||[''])[0])+'</td><td>'+esc((it['container-title']||[''])[0])+'</td><td><a style="color:#7dd3fc" target="_blank" href="https://doi.org/'+encodeURIComponent(it.DOI)+'">'+esc(it.DOI)+'</a></td></tr>').join('');
+   items.slice(0,12).map(it=>'<tr><td>'+((it.published||{})['date-parts']?.[0]?.[0]||'')+'</td><td>'+esc((it.title||[''])[0])+'</td><td>'+esc((it['container-title']||[''])[0])+'</td><td><a style="color:#7dd3fc" target="_blank" href="https://doi.org/'+encodeURIComponent(it.DOI)+'">'+esc(it.DOI)+'</a></td></tr>').join('');
   document.getElementById('insights').innerHTML=
    '<div class="insight">📚 The literature on <b>'+esc(q)+'</b> contains <b>'+fmt(total)+'</b> indexed works; output peaked in <b>'+peak+'</b>.</div>'+
    '<div class="insight">📈 The last five years produced <b>'+fmt(recent)+'</b> works, '+(growth>=0?'<b>'+growth.toFixed(0)+'% more</b> than':'<b>'+Math.abs(growth).toFixed(0)+'% fewer</b> than')+' the previous five — '+(growth>20?'a rapidly growing field.':growth>0?'steady growth.':'a maturing or cooling field.')+'</div>';
