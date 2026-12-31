@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pakistan Climate Analytics | AlphaStatLab</title>
-<meta name="description" content="Annual temperature and rainfall by city — live Open-Meteo ERA5 archive. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta name="description" content="Annual temperature and rainfall by city — live NASA POWER archive. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -46,13 +46,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5p
 .banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
 </style></head><body>
 <div class="container">
-<div class="header"><h1>🌡️ Pakistan Climate Analytics</h1><div class="tagline">Annual temperature and rainfall by city — live Open-Meteo ERA5 archive</div>
-<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Open-Meteo (ERA5)</span>
+<div class="header"><h1>🌡️ Pakistan Climate Analytics</h1><div class="tagline">Annual temperature and rainfall by city — live NASA POWER archive</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: NASA POWER</span>
 <span class="badge blue" id="updated-badge">Fetching latest data…</span>
 <span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
 <div class="banner" id="banner"></div>
 
-<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">Daily ERA5 archive aggregated to annual temperature and rainfall per city.</div>
+<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">Daily NASA POWER aggregated to annual temperature and rainfall per city.</div>
 <div class="controls"><div class="control"><label>Variable</label><select id="var"><option value="temp">Mean temperature (°C)</option><option value="precip">Total precipitation (mm)</option></select></div><button class="btn" onclick="render()">Update view</button></div></div>
 <div class="kpi-row" id="kpis"></div>
 <div class="grid2">
@@ -62,8 +62,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5p
 <div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
 <div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
 
-<div class="card"><h2>About this dashboard</h2><p class="about">Real reanalysis climate data from Open-Meteo (ERA5) for Pakistani cities, fetched live. Annual mean temperature and total precipitation are computed in your browser from daily data, with warming trends estimated by linear regression — updated automatically as new years complete.</p></div>
-<div class="footer">Data: Open-Meteo (ERA5) · fetched live in your browser, no API key<br>
+<div class="card"><h2>About this dashboard</h2><p class="about">Real reanalysis climate data from NASA POWER for Pakistani cities, fetched live. Annual mean temperature and total precipitation are computed in your browser from daily data, with warming trends estimated by linear regression — updated automatically as new years complete.</p></div>
+<div class="footer">Data: NASA POWER · fetched live in your browser, no API key<br>
 Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
 </div>
 <script>
@@ -89,34 +89,35 @@ function lineChart(id,labels,datasets){
 
 const CITIES=[["Islamabad",33.69,73.04],["Karachi",24.86,67.0],["Lahore",31.55,74.34],["Muzaffargarh",30.07,71.19],["Peshawar",34.01,71.58],["Quetta",30.18,66.99]];
 
-async function fetchRetry(url){
+async function fetchCityAnnual(lat,lon){
+  const end=new Date().getFullYear()-1;
+  const url="https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M,PRECTOTCORR&community=AG&longitude="+lon+
+    "&latitude="+lat+"&start=1990&end="+end+"&format=JSON";
   let lastErr;
   for(let attempt=0;attempt<3;attempt++){
     try{
-      const resp=await fetch(url);
-      const j=await resp.json();
-      if(j&&j.daily&&j.daily.time)return j;
-      lastErr=new Error((j&&j.reason)||("Open-Meteo error "+resp.status));
-    }catch(e){lastErr=e;}
-    await new Promise(r=>setTimeout(r,3000*(attempt+1)));
+      const j=await (await fetch(url)).json();
+      const par=j.properties.parameter,byYear={};
+      Object.keys(par.T2M).forEach(k=>{
+        const y=+k.slice(0,4),m=+k.slice(4,6);
+        if(m<1||m>12)return;
+        (byYear[y]=byYear[y]||{t:[],p:0});
+        if(par.T2M[k]>-900)byYear[y].t.push(par.T2M[k]);
+        const days=[31,((y%4===0&&y%100!==0)||y%400===0)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+        if(par.PRECTOTCORR[k]>-900)byYear[y].p+=par.PRECTOTCORR[k]*days;
+      });
+      return Object.entries(byYear).filter(([y,v])=>v.t.length>=10)
+        .map(([y,v])=>({year:+y,temp:v.t.reduce((a,b)=>a+b,0)/v.t.length,precip:v.p}))
+        .sort((a,b)=>a.year-b.year);
+    }catch(e){lastErr=e;await new Promise(r=>setTimeout(r,2000*(attempt+1)));}
   }
-  throw lastErr||new Error("Open-Meteo unavailable");
+  throw lastErr||new Error("NASA POWER unavailable");
 }
 let annual={},c1,c2;
 async function load(){
   try{
-    const end=new Date().getFullYear()-1;
-    for(const [name,lat,lon] of CITIES){
-      const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
-        "&start_date=1990-01-01&end_date="+end+"-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=auto";
-      const j=await fetchRetry(url);
-      const byYear={};
-      j.daily.time.forEach((t,i)=>{const y=+t.slice(0,4);(byYear[y]=byYear[y]||{t:[],p:0});
-        if(j.daily.temperature_2m_mean[i]!=null)byYear[y].t.push(j.daily.temperature_2m_mean[i]);
-        if(j.daily.precipitation_sum[i]!=null)byYear[y].p+=j.daily.precipitation_sum[i];});
-      annual[name]=Object.entries(byYear).map(([y,v])=>({year:+y,temp:v.t.reduce((a,b)=>a+b,0)/v.t.length,precip:v.p})).sort((a,b)=>a.year-b.year);
-    }
-    render();stamp("Open-Meteo ERA5 archive");
+    for(const [name,lat,lon] of CITIES){annual[name]=await fetchCityAnnual(lat,lon);}
+    render();stamp("NASA POWER monthly data");
   }catch(e){fail(e);}
 }
 function trend(pts){const n=pts.length,sx=pts.reduce((a,p)=>a+p.year,0),sy=pts.reduce((a,p)=>a+p.v,0),
@@ -143,8 +144,8 @@ function render(){
   $("insights").innerHTML=[
     "<strong>Fastest warming:</strong> "+esc(trends[0].name)+" at <strong>+"+trends[0].s.toFixed(2)+" °C/decade</strong>.",
     "<strong>Slowest:</strong> "+esc(trends[trends.length-1].name)+" at +"+trends[trends.length-1].s.toFixed(2)+" °C/decade.",
-    "<strong>Method:</strong> ordinary least-squares trend on annual means of daily ERA5 data.",
-    "<strong>Note:</strong> reanalysis grid values, not station observations."
+    "<strong>Method:</strong> ordinary least-squares trend on annual means of monthly NASA POWER data.",
+    "<strong>Note:</strong> gridded satellite/reanalysis values, not station observations."
   ].map(t=>'<div class="insight">'+t+"</div>").join("");
   $("tbl-sub").textContent="Latest year by city";
   $("tbl").innerHTML="<thead><tr><th>City</th><th>Mean temp (°C)</th><th>Precipitation (mm)</th><th>Warming (°C/decade)</th></tr></thead><tbody>"+
