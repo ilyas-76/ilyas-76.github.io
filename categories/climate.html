@@ -89,6 +89,23 @@ font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
 .two{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
 @media(max-width:820px){.two{grid-template-columns:1fr}.hero{padding:44px 0 40px}nav.main a{padding:7px 10px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero-anim{position:absolute;right:4%;top:50%;transform:translateY(-52%);width:min(380px,36vw);aspect-ratio:1;pointer-events:none}
+@media(max-width:900px){.hero-anim{opacity:.25;right:-70px;width:290px}}
+.hero-anim svg{width:100%;height:100%;overflow:visible}
+.float{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bar{transform-origin:bottom;animation:grow 2.8s ease-in-out infinite}
+@keyframes grow{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.drawline{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 4s ease forwards infinite}
+@keyframes draw{0%{stroke-dashoffset:600}55%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+.gear{transform-origin:center;animation:spin 14s linear infinite}
+.gear-r{transform-origin:center;animation:spinr 10s linear infinite}
+.wave{fill:none;stroke-width:5;stroke-linecap:round;opacity:0;animation:wave 2.6s ease-out infinite}
+@keyframes wave{0%{opacity:0;transform:scale(.7)}35%{opacity:.85}100%{opacity:0;transform:scale(1.25)}}
+.plane{animation:plane 6s ease-in-out infinite}
+@keyframes plane{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(26px,-30px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.float,.bar,.drawline,.gear,.gear-r,.wave,.plane{animation:none}}
+
 .sat-wrap{position:absolute;right:4%;top:50%;transform:translateY(-52%);width:min(400px,38vw);aspect-ratio:1;pointer-events:none;opacity:.95}
 @media(max-width:900px){.sat-wrap{opacity:.28;right:-60px;width:300px}}
 .sat-wrap svg{width:100%;height:100%;overflow:visible}

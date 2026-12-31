@@ -89,6 +89,23 @@ font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
 .two{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
 @media(max-width:820px){.two{grid-template-columns:1fr}.hero{padding:44px 0 40px}nav.main a{padding:7px 10px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero-anim{position:absolute;right:4%;top:50%;transform:translateY(-52%);width:min(380px,36vw);aspect-ratio:1;pointer-events:none}
+@media(max-width:900px){.hero-anim{opacity:.25;right:-70px;width:290px}}
+.hero-anim svg{width:100%;height:100%;overflow:visible}
+.float{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bar{transform-origin:bottom;animation:grow 2.8s ease-in-out infinite}
+@keyframes grow{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.drawline{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 4s ease forwards infinite}
+@keyframes draw{0%{stroke-dashoffset:600}55%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+.gear{transform-origin:center;animation:spin 14s linear infinite}
+.gear-r{transform-origin:center;animation:spinr 10s linear infinite}
+.wave{fill:none;stroke-width:5;stroke-linecap:round;opacity:0;animation:wave 2.6s ease-out infinite}
+@keyframes wave{0%{opacity:0;transform:scale(.7)}35%{opacity:.85}100%{opacity:0;transform:scale(1.25)}}
+.plane{animation:plane 6s ease-in-out infinite}
+@keyframes plane{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(26px,-30px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.float,.bar,.drawline,.gear,.gear-r,.wave,.plane{animation:none}}
+
 .sat-wrap{position:absolute;right:4%;top:50%;transform:translateY(-52%);width:min(400px,38vw);aspect-ratio:1;pointer-events:none;opacity:.95}
 @media(max-width:900px){.sat-wrap{opacity:.28;right:-60px;width:300px}}
 .sat-wrap svg{width:100%;height:100%;overflow:visible}
@@ -134,7 +151,20 @@ img,svg,canvas,video{max-width:100%}
 <header class="topbar"><div class="wrap">
 <a class="brand" href="index.html">Alpha<span>Stat</span>Lab<small>Data Studio · Real data only</small></a>
 <nav class="main"><a href="index.html" class="">Home</a><a href="dashboards.html" class="">Dashboards</a><a href="services.html" class="">Services</a><a href="research.html" class="">Research</a><a href="about.html" class="active">About</a><a href="contact.html" class="">Contact</a><a href="contact.html" class="cta">Start a Project</a></nav></div></header>
-<div class="hero"><div class="wrap" style="position:relative;z-index:2">
+<div class="hero"><div class="hero-anim" aria-hidden="true"><svg viewBox="0 0 400 400">
+<g class="float"><circle cx="200" cy="205" r="105" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+<circle cx="200" cy="175" r="38" fill="#f59e0b"/>
+<path d="M140 282 Q200 222 260 282 L260 292 Q200 250 140 292 Z" fill="#92400e"/>
+<g transform="translate(200,128)"><polygon points="0,-16 74,14 0,44 -74,14" fill="#0b1f3a"/>
+<rect x="-34" y="24" width="68" height="26" rx="10" fill="#1e293b"/>
+<line x1="74" y1="14" x2="74" y2="58" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+<circle cx="74" cy="64" r="7" fill="#f59e0b" class="pulse"/></g></g>
+<g class="spin-s"><circle cx="200" cy="205" r="152" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="4 10" opacity=".6"/>
+<circle cx="200" cy="53" r="6" fill="#b45309"/></g>
+<text x="52" y="110" font-size="32" fill="#b45309" font-weight="bold">Σ</text>
+<text x="322" y="120" font-size="30" fill="#92400e" font-weight="bold">π</text>
+<text x="330" y="320" font-size="28" fill="#d97706" font-weight="bold">√</text>
+<text x="48" y="330" font-size="28" fill="#b45309" font-weight="bold">∫</text></svg></div><div class="wrap" style="position:relative;z-index:2">
 <div class="kicker">About · The person behind AlphaStatLab</div><h1>Built by a statistician, for everyone.</h1>
 <p class="lede">AlphaStatLab is a personal research and consulting platform developed by Muhammad Ilyas — a PhD scholar in Statistics at the Department of Statistics, Quaid-i-Azam University, Islamabad, Pakistan.</p>
 <div class="btns"><a class="btn" href="contact.html">Start a Project</a><a class="btn ghost" href="research.html">Research Profile</a></div>
