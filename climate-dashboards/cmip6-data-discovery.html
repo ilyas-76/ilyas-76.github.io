@@ -509,7 +509,7 @@ async function loadFacets(){
     document.getElementById('cnt-'+f).textContent='';
   });
   try{
-    await stacSearch(0);
+    await stacSearch(1);
   }catch(err){
     console.error(err);
     showBanner(true,'The live ESGF discovery service could not be reached just now. Built-in filter lists are shown; search will retry the live service.');
@@ -694,7 +694,7 @@ async function selectDataset(idx,rowEl){
   const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0],freq=(d.frequency||['—'])[0];
   document.getElementById('detail-title').textContent=dsId;
   const variant=(d.variant_label||d.member_id||['—'])[0],res=(d.nominal_resolution||['—'])[0],inst=(d.institution_id||['—'])[0];
-  document.getElementById('detail-sub').textContent=`${inst} · ${model} · ${exp} · ${variant} · ${vr} · ${freq} · ${res} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} files`;
+  document.getElementById('detail-sub').textContent=`${inst} · ${model} · ${exp} · ${variant} · ${vr} · ${freq} · ${res} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} file${d.number_of_files===1?'':'s'}`;
   document.getElementById('detail-card').style.display='block';
   document.getElementById('detail-card').scrollIntoView({behavior:'smooth',block:'nearest'});
 
