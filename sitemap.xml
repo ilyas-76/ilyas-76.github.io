@@ -3,7 +3,6 @@
 
   <!-- MAIN PAGES -->
   <url><loc>https://alphastatlab.org/</loc></url>
-  <url><loc>https://alphastatlab.org/CNAME</loc></url>
 
   <!-- CATEGORY PAGES -->
   <url><loc>https://alphastatlab.org/categories/agriculture.html</loc></url>
@@ -22,8 +21,8 @@
 
   <!-- BUSINESS DASHBOARDS -->
   <url><loc>https://alphastatlab.org/business-dashboards/airline-analytics.html</loc></url>
-  <url><loc>https://alphastatlab.org/business-dashboards/crypto-market-dashboard.html</loc></url>
   <url><loc>https://alphastatlab.org/business-dashboards/banking-analytics.html</loc></url>
+  <url><loc>https://alphastatlab.org/business-dashboards/crypto-market-dashboard.html</loc></url>
   <url><loc>https://alphastatlab.org/business-dashboards/customer-analytics.html</loc></url>
   <url><loc>https://alphastatlab.org/business-dashboards/ecommerce-analytics.html</loc></url>
   <url><loc>https://alphastatlab.org/business-dashboards/education-analytics.html</loc></url>
@@ -39,6 +38,15 @@
   <url><loc>https://alphastatlab.org/business-dashboards/shopping-mall-analytics.html</loc></url>
   <url><loc>https://alphastatlab.org/business-dashboards/travel-analytics.html</loc></url>
 
+  <!-- CLIMATE DASHBOARDS -->
+  <url><loc>https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html</loc></url>
+  <url><loc>https://alphastatlab.org/climate-dashboards/global-climate-analytics.html</loc></url>
+  <url><loc>https://alphastatlab.org/climate-dashboards/sea-level-rise.html</loc></url>
+  <url><loc>https://alphastatlab.org/climate-dashboards/seismic-activity.html</loc></url>
+
+  <!-- DROUGHT DASHBOARD -->
+  <url><loc>https://alphastatlab.org/drought-dashboard/climate-dashboard.html</loc></url>
+
   <!-- ENERGY DASHBOARDS -->
   <url><loc>https://alphastatlab.org/energy-dashboards/carbon-emissions.html</loc></url>
   <url><loc>https://alphastatlab.org/energy-dashboards/energy-consumption.html</loc></url>
@@ -46,6 +54,9 @@
   <url><loc>https://alphastatlab.org/energy-dashboards/energy-trading.html</loc></url>
   <url><loc>https://alphastatlab.org/energy-dashboards/grid-stability.html</loc></url>
   <url><loc>https://alphastatlab.org/energy-dashboards/renewable-energy.html</loc></url>
+
+  <!-- GHG DASHBOARD -->
+  <url><loc>https://alphastatlab.org/ghg-dashboard/ghg-dashboard.html</loc></url>
 
   <!-- HEALTHCARE DASHBOARDS -->
   <url><loc>https://alphastatlab.org/healthcare-dashboards/chronic-disease-analytics.html</loc></url>
@@ -56,13 +67,5 @@
   <url><loc>https://alphastatlab.org/healthcare-dashboards/mental-health-analytics.html</loc></url>
   <url><loc>https://alphastatlab.org/healthcare-dashboards/patient-outcomes.html</loc></url>
   <url><loc>https://alphastatlab.org/healthcare-dashboards/pharmaceutical-analytics.html</loc></url>
-
- <!-- CLIMATE DASHBOARDS -->
-<url><loc>https://alphastatlab.org/drought-dashboard/climate-dashboard.html</loc></url>
-<url><loc>https://alphastatlab.org/ghg-dashboard/ghg-dashboard.html</loc></url>
-<url><loc>https://alphastatlab.org/climate-dashboards/global-climate-analytics.html</loc></url>
-<url><loc>https://alphastatlab.org/climate-dashboards/sea-level-rise.html</loc></url>
-<url><loc>https://alphastatlab.org/climate-dashboards/seismic-activity.html</loc></url>
-<url><loc>https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html</loc></url>  <!-- NEW -->
 
 </urlset>
