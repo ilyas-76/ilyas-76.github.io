@@ -1,920 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GHG Emissions Monitor | Alpha-Stat-Lab</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%); min-height: 100vh; }
-        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-        
-        .header { background: linear-gradient(135deg, #0a2a1a 0%, #1a472a 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; text-align: center; border-bottom: 3px solid #ffd700; }
-        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
-        .header h1 span { color: #ffd700; }
-        .header p { opacity: 0.9; font-size: 1em; }
-        
-        .controls { background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
-        .control-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px; }
-        .control-item label { display: block; margin-bottom: 8px; font-weight: bold; color: #1a472a; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
-        select, input { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all 0.3s; }
-        select:focus, input:focus { outline: none; border-color: #2ecc71; }
-        button { background: linear-gradient(135deg, #1a472a 0%, #2ecc71 100%); color: white; padding: 10px 25px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
-        button:hover { transform: translateY(-2px); }
-        
-        .country-selector { border: 2px solid #e0e0e0; border-radius: 8px; padding: 10px; max-height: 220px; overflow-y: auto; background: white; }
-        .country-checkbox { display: flex; align-items: center; padding: 6px 8px; cursor: pointer; border-radius: 5px; transition: background 0.2s; }
-        .country-checkbox:hover { background: #e8f5e9; }
-        .country-checkbox input { width: 18px; height: 18px; margin-right: 10px; cursor: pointer; }
-        .country-checkbox label { margin: 0; cursor: pointer; font-size: 13px; font-weight: normal; color: #333; flex: 1; }
-        .country-checkbox.selected { background: #c8e6c9; }
-        
-        .selected-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 8px; min-height: 45px; }
-        .badge { background: #2ecc71; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
-        .badge .remove { cursor: pointer; font-weight: bold; color: white; background: rgba(0,0,0,0.2); width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
-        .badge .remove:hover { background: rgba(0,0,0,0.4); }
-        
-        .year-slider { margin-top: 20px; }
-        .year-slider label { font-weight: bold; color: #1a472a; display: block; margin-bottom: 10px; }
-        input[type="range"] { width: 100%; padding: 0; }
-        .year-values { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #666; }
-        
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .stat-card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.1); border-left: 4px solid #2ecc71; }
-        .stat-card h4 { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
-        .stat-card .value { font-size: 28px; font-weight: bold; color: #1a472a; }
-        .stat-card .trend { font-size: 12px; margin-top: 8px; }
-        .trend.up { color: #e74c3c; }
-        .trend.down { color: #2ecc71; }
-        
-        .chart-container { background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
-        .chart-container h3 { margin-bottom: 20px; color: #1a472a; font-size: 1.2em; border-left: 4px solid #2ecc71; padding-left: 15px; }
-        canvas { max-height: 400px; }
-        
-        .info-note { font-size: 11px; color: #666; text-align: center; margin-top: 10px; padding: 8px; background: #f8f9fa; border-radius: 8px; }
-        
-        /* Export buttons styles */
-        .export-buttons {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin: 20px 0 10px;
-            flex-wrap: wrap;
-        }
-        .export-btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .export-btn.png {
-            background: #3498db;
-            color: white;
-        }
-        .export-btn.csv {
-            background: #2ecc71;
-            color: white;
-        }
-        .export-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        
-        /* Sunburst grid */
-        .sunburst-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 30px;
-            justify-content: center;
-            padding: 10px 0;
-        }
-        .sunburst-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: linear-gradient(135deg, #f8fffe 0%, #e8f5e9 100%);
-            border-radius: 16px;
-            padding: 18px 14px 12px;
-            box-shadow: 0 4px 18px rgba(26,71,42,0.10);
-            border: 1.5px solid #c8e6c9;
-            min-width: 230px;
-            max-width: 270px;
-            flex: 1 1 230px;
-            transition: box-shadow 0.2s, transform 0.2s;
-        }
-        .sunburst-card:hover {
-            box-shadow: 0 8px 32px rgba(26,71,42,0.18);
-            transform: translateY(-3px);
-        }
-        .sunburst-card h4 {
-            font-size: 14px;
-            font-weight: bold;
-            color: #1a472a;
-            margin-bottom: 8px;
-            text-align: center;
-            letter-spacing: 0.5px;
-        }
-        .sunburst-card svg { display: block; }
-        .sunburst-legend {
-            margin-top: 12px;
-            width: 100%;
-        }
-        .sunburst-legend-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 11px;
-            color: #333;
-            padding: 2px 0;
-        }
-        .sunburst-legend-dot {
-            width: 11px;
-            height: 11px;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-        .sunburst-tooltip {
-            position: fixed;
-            background: rgba(10,42,26,0.93);
-            color: white;
-            padding: 8px 13px;
-            border-radius: 9px;
-            font-size: 13px;
-            pointer-events: none;
-            z-index: 9999;
-            display: none;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-        }
-        
-        .footer { text-align: center; padding: 20px; color: white; opacity: 0.8; }
-        .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin-top: 15px; overflow: hidden; }
-        .progress-fill { height: 100%; background: #ffd700; width: 0%; transition: width 0.3s; }
-        .data-status { font-size: 12px; color: #27ae60; margin-top: 10px; }
-        
-        .variable-selector { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 5px; }
-        .var-pill { padding: 8px 20px; border-radius: 30px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.2s; background: #f0f0f0; color: #333; border: 2px solid transparent; }
-        .var-pill:hover { transform: scale(1.02); }
-        .var-pill.active { background: #2ecc71; color: white; border-color: #1a472a; }
-        .var-pill.ghg { background: #1a472a; color: white; }
-        .var-pill.co2 { background: #3498db; color: white; }
-        .var-pill.ch4 { background: #e74c3c; color: white; }
-        .var-pill.n2o { background: #9b59b6; color: white; }
-        .var-pill.fgas { background: #f39c12; color: white; }
-        
-        @media (max-width: 768px) { .control-group { grid-template-columns: 1fr; } .stat-card .value { font-size: 20px; } .export-buttons { flex-direction: column; align-items: center; } .export-btn { width: 220px; justify-content: center; } .sunburst-card { min-width: 180px; } }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🌍 <span>GHG Emissions Monitor</span></h1>
-            <p>Greenhouse Gas Emissions by Country | EDGAR Data 1990-2024</p>
-            <p style="font-size: 0.85em;">CO₂ · CH₄ · N₂O · F-gases | IPCC AR5 (GWP-100)</p>
-        </div>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHG & CO₂ Emissions Monitor | AlphaStatLab</title>
+<meta name="description" content="CO₂ emissions per capita by country — Our World in Data / Global Carbon Project. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--card:#0f1422;--card2:#141b2d;--border:rgba(56,189,248,.14);--primary:#38bdf8;--text:#f1f5f9;--text2:#94a3b8;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(56,189,248,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(139,92,246,.08) 0%,transparent 50%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select,.control input{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.btn{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(56,189,248,.08);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+</style></head><body>
+<div class="container">
+<div class="header"><h1>🏭 GHG & CO₂ Emissions Monitor</h1><div class="tagline">CO₂ emissions per capita by country — Our World in Data / Global Carbon Project</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Our World in Data</span>
+<span class="badge blue" id="updated-badge">Fetching latest data…</span>
+<span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
+<div class="banner" id="banner"></div>
 
-        <div class="controls">
-            <div class="control-group">
-                <div class="control-item">
-                    <label>🌍 Select Countries (Click to add/remove)</label>
-                    <div class="country-selector" id="countrySelector">
-                        <input type="text" id="countrySearch" placeholder="🔍 Search country..." style="width: 100%; margin-bottom: 10px; padding: 8px;">
-                        <div id="countryList" style="max-height: 160px; overflow-y: auto;"></div>
-                    </div>
-                    <div class="selected-badges" id="selectedBadges"></div>
-                </div>
-                <div class="control-item">
-                    <label>💨 Gas / Variable</label>
-                    <div class="variable-selector" id="variableSelector">
-                        <div class="var-pill ghg active" data-var="ghg">🌍 Total GHG</div>
-                        <div class="var-pill co2" data-var="co2">🫧 CO₂</div>
-                        <div class="var-pill ch4" data-var="ch4">🔥 CH₄</div>
-                        <div class="var-pill n2o" data-var="n2o">💨 N₂O</div>
-                        <div class="var-pill fgas" data-var="fgas">⚙️ F-gases</div>
-                    </div>
-                </div>
-                <div class="control-item">
-                    <label>🔄 Action</label>
-                    <button id="updateBtn" style="width: 100%;">🔄 Update Dashboard</button>
-                </div>
-            </div>
-            
-            <div class="year-slider">
-                <label>📅 Year Range: <span id="yearStartDisplay">1990</span> - <span id="yearEndDisplay">2024</span></label>
-                <div style="display: flex; gap: 20px;">
-                    <input type="range" id="yearStart" min="1990" max="2024" value="1990" style="flex:1">
-                    <input type="range" id="yearEnd" min="1990" max="2024" value="2024" style="flex:1">
-                </div>
-                <div class="year-values">
-                    <span>1990</span><span>2000</span><span>2010</span><span>2020</span><span>2024</span>
-                </div>
-            </div>
-            
-            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-            <div class="data-status" id="dataStatus">📁 Loading GHG data...</div>
-        </div>
+<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">CO₂ emissions per capita for Pakistan and comparison countries.</div>
+<div class="controls"><div class="control"><label>From year</label><select id="from"><option>1950</option><option>1990</option><option selected>2000</option><option>2010</option></select></div><button class="btn" onclick="render()">Update view</button></div></div>
+<div class="kpi-row" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2 id="chart1-title"></h2><div class="sub" id="chart1-sub"></div><div class="chart-wrap"><canvas id="chart1"></canvas></div></div>
+<div class="card"><h2 id="chart2-title"></h2><div class="sub" id="chart2-sub"></div><div class="chart-wrap"><canvas id="chart2"></canvas></div></div>
+</div>
+<div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
+<div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
 
-        <div class="stats" id="statsContainer">
-            <div class="stat-card"><h4>Total Emissions (Selected Period)</h4><div class="value" id="totalEmissions">—</div><div class="trend" id="trendMsg">Select countries</div></div>
-            <div class="stat-card"><h4>Average Annual</h4><div class="value" id="avgAnnual">—</div><div class="trend">kt CO₂eq</div></div>
-            <div class="stat-card"><h4>Peak Year</h4><div class="value" id="peakYear">—</div><div class="trend" id="peakValue">—</div></div>
-            <div class="stat-card"><h4>Latest Year (2024)</h4><div class="value" id="latestValue">—</div><div class="trend" id="latestChange">vs 1990</div></div>
-        </div>
+<div class="card"><h2>About this dashboard</h2><p class="about">Real carbon-dioxide emissions data from Our World in Data and the Global Carbon Project, fetched live as CSV. Compare Pakistan with regional and global emitters; latest years appear automatically as the dataset is updated.</p></div>
+<div class="footer">Data: Our World in Data · fetched live in your browser, no API key<br>
+Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8","#eab308"];
+function kpi(label,val,note){return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val">'+esc(val)+'</div><div class="note">'+esc(note||"")+"</div></div>";}
+function fail(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";}
+function stamp(extra){$("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(extra?" · "+extra:"");}
+function barChart(id,labels,data,label,horizontal){
+  return new Chart($(id),{type:"bar",data:{labels:labels,datasets:[{label:label||"",data:data,
+    backgroundColor:labels.map((_,i)=>PALETTE[i%PALETTE.length]+"CC"),borderRadius:5}]},
+    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#cbd5e1",font:{size:11}},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+function lineChart(id,labels,datasets){
+  return new Chart($(id),{type:"line",data:{labels:labels,datasets:datasets.map((d,i)=>({label:d.label,data:d.data,
+    borderColor:PALETTE[i%PALETTE.length],backgroundColor:PALETTE[i%PALETTE.length],borderWidth:2.2,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:12},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}}}}});}
 
-        <!-- Time Series Chart -->
-        <div class="chart-container">
-            <h3>📈 Emissions Time Series (National Totals)</h3>
-            <canvas id="emissionsChart"></canvas>
-            <p style="text-align: center; margin-top: 15px; color: #666; font-size: 12px;">💡 Mouse wheel to zoom | Drag to pan | Double-click to reset</p>
-            
-            <!-- Export Buttons for Time Series -->
-            <div class="export-buttons">
-                <button id="downloadTimeSeriesBtn" class="export-btn png">
-                    📸 Download Time Series Chart (PNG)
-                </button>
-                <button id="downloadDataBtn" class="export-btn csv">
-                    📥 Download Emissions Data (CSV)
-                </button>
-            </div>
-        </div>
+const COUNTRIES=[["PAK","Pakistan"],["IND","India"],["CHN","China"],["USA","United States"],["GBR","United Kingdom"],["OWID_WRL","World"]];
+let data={},c1,c2;
+async function load(){
+  try{
+    const txt=await (await fetch("https://ourworldindata.org/grapher/co-emissions-per-capita.csv?csvType=filtered&country=PAK~IND~CHN~USA~GBR~OWID_WRL")).text();
+    txt.trim().split("\n").slice(1).forEach(l=>{const p=l.split(",");const code=p[1],year=+p[2],v=parseFloat(p[3]);
+      if(!isNaN(v)){(data[code]=data[code]||[]).push({year:year,value:v});}});
+    render();stamp("OWID / Global Carbon Project");
+  }catch(e){fail(e);}
+}
+function render(){
+  const from=+$("from").value;
+  const years=[...new Set(COUNTRIES.flatMap(([c])=>(data[c]||[]).map(d=>d.year)))].filter(y=>y>=from).sort((a,b)=>a-b);
+  const latest=c=>{const a=data[c]||[];return a[a.length-1];};
+  const pak=latest("PAK"),wld=latest("OWID_WRL");
+  $("kpis").innerHTML=kpi("Pakistan CO₂ per capita",pak?pak.value.toFixed(2)+" t":"—",pak?pak.year:"")+
+    kpi("World average",wld?wld.value.toFixed(2)+" t":"—",wld?wld.year:"")+
+    kpi("Pakistan vs world",pak&&wld?(100*pak.value/wld.value).toFixed(0)+"%":"—","of global average")+
+    kpi("Countries compared",COUNTRIES.length,"live OWID series");
+  $("chart1-title").textContent="CO₂ emissions per capita";$("chart1-sub").textContent="Tonnes per person · "+from+"–"+years[years.length-1];
+  if(c1)c1.destroy();
+  c1=lineChart("chart1",years,COUNTRIES.map(([code,name])=>{const m=new Map((data[code]||[]).map(d=>[d.year,d.value]));
+    return{label:name,data:years.map(y=>m.has(y)?m.get(y):null)};}));
+  const ranks=COUNTRIES.map(([code,name])=>({name,l:latest(code)})).filter(r=>r.l).sort((a,b)=>b.l.value-a.l.value);
+  $("chart2-title").textContent="Latest ranking";$("chart2-sub").textContent="Tonnes per person";
+  if(c2)c2.destroy();c2=barChart("chart2",ranks.map(r=>r.name),ranks.map(r=>+r.l.value.toFixed(2)),"t",true);
+  $("insights").innerHTML=[
+    "<strong>Pakistan:</strong> <strong>"+(pak?pak.value.toFixed(2):"—")+" tonnes</strong> per person in "+(pak?pak.year:"")+".",
+    "<strong>Context:</strong> that is "+(pak&&wld?(100*pak.value/wld.value).toFixed(0):"—")+"% of the world average.",
+    "<strong>Highest here:</strong> "+esc(ranks[0].name)+" at "+ranks[0].l.value.toFixed(2)+" t ("+ranks[0].l.year+").",
+    "<strong>Source:</strong> Global Carbon Project via Our World in Data."
+  ].map(t=>'<div class="insight">'+t+"</div>").join("");
+  $("tbl-sub").textContent="Latest value per country";
+  $("tbl").innerHTML="<thead><tr><th>Country</th><th>CO₂ per capita (t)</th><th>Year</th></tr></thead><tbody>"+
+    ranks.map(r=>"<tr><td>"+esc(r.name)+"</td><td>"+r.l.value.toFixed(2)+"</td><td>"+r.l.year+"</td></tr>").join("")+"</tbody>";
+}
+document.addEventListener("DOMContentLoaded",load);
 
-        <!-- Sector Sunburst Charts -->
-        <div class="chart-container" id="sectorChartContainer">
-            <h3>🌐 Sector Breakdown — Sunburst Charts by Country</h3>
-            <div id="sectorWarning" class="info-note" style="display: none; background: #fff3cd; color: #856404;">⚠️ Showing up to 10 countries. Please deselect some for clearer view.</div>
-            <div class="sunburst-grid" id="sunburstGrid"></div>
-            <p style="text-align: center; margin-top: 15px; color: #666; font-size: 12px;">🌀 Hover over segments for details · Inner ring = sector group · Outer ring = share · Sectors: Energy | Industry | Transport | Buildings | Agriculture | Waste</p>
-            
-            <!-- Export Button for Sector Chart -->
-            <div class="export-buttons">
-                <button id="downloadSectorChartBtn" class="export-btn png">
-                    📸 Download Sector Charts (PNG)
-                </button>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>Alpha-Stat-Lab | GHG Emissions Monitor | Data: EDGAR 2025 | Source: European Commission, JRC</p>
-            <p style="margin-top: 8px;"><a href="../index.html" style="color: #ffd700;">← Back to Alpha-Stat-Lab Home</a></p>
-        </div>
-    </div>
-
-    <!-- Tooltip for sunburst -->
-    <div class="sunburst-tooltip" id="sunburstTooltip"></div>
-
-    <script>
-        // File mapping for each gas
-        const gasFiles = {
-            ghg: 'country_totals.csv',
-            co2: 'co2_emissions.csv',
-            ch4: 'ch4_emissions.csv',
-            n2o: 'n2o_emissions.csv',
-            fgas: 'fgases_emissions.csv'
-        };
-        
-        let currentGas = 'ghg';
-        let countryTotals = {};
-        let sectorData = {};
-        let countries = [];
-        let selectedCountries = ['China', 'United States', 'India', 'Pakistan'];
-        let currentChart = null;
-        
-        // Major sectors for consistent comparison
-        const majorSectors = ['Energy', 'Industry', 'Transport', 'Buildings', 'Agriculture', 'Waste'];
-        
-        const sectorColors = { 
-            'Energy': '#f39c12', 
-            'Industry': '#e74c3c', 
-            'Transport': '#3498db', 
-            'Buildings': '#2ecc71', 
-            'Agriculture': '#9b59b6', 
-            'Waste': '#1abc9c' 
-        };
-
-        // Lighter shades for outer ring
-        const sectorColorsLight = {
-            'Energy': '#fde8b4',
-            'Industry': '#fadbd8',
-            'Transport': '#d6eaf8',
-            'Buildings': '#d5f5e3',
-            'Agriculture': '#e8daef',
-            'Waste': '#d1f2eb'
-        };
-        
-        // Mapping from detailed sectors to major categories
-        const sectorMapping = {
-            'Energy': 'Energy', 'ENE': 'Energy',
-            'Industry': 'Industry', 'IND': 'Industry', 'CHE': 'Industry', 'IRO': 'Industry',
-            'NMM': 'Industry', 'NFE': 'Industry', 'NEU': 'Industry', 'PRU_SOL': 'Industry', 'REF_TRF': 'Industry',
-            'Transport': 'Transport', 'TRO': 'Transport', 'TNR_Other': 'Transport',
-            'Dom_Avi': 'Transport', 'Dom_Ship': 'Transport', 'Int_Avi': 'Transport', 'Int_Ship': 'Transport',
-            'Buildings': 'Buildings', 'RCO': 'Buildings',
-            'Agriculture': 'Agriculture', 'AGS': 'Agriculture', 'AWB': 'Agriculture', 'ENF': 'Agriculture', 'MNM': 'Agriculture',
-            'Waste': 'Waste', 'SWD_LDF': 'Waste', 'SWD_INC': 'Waste', 'WWT': 'Waste',
-            'Off-shore': null, 'Indirect': null
-        };
-        
-        const gasNames = { ghg: 'Total GHG', co2: 'CO₂', ch4: 'CH₄', n2o: 'N₂O', fgas: 'F-gases' };
-        const gasUnits = { ghg: 'kt CO₂eq', co2: 'kt CO₂', ch4: 'kt CH₄', n2o: 'kt N₂O', fgas: 'kt F-gases' };
-
-        function isValidCountryName(str) {
-            if (!str || str.length < 2) return false;
-            if (/^\d/.test(str)) return false;
-            if (str.includes('.') && !isNaN(parseFloat(str))) return false;
-            if (str.match(/^[\d\.\-\+e]+$/i)) return false;
-            return true;
-        }
-
-        document.querySelectorAll('.var-pill').forEach(pill => {
-            pill.addEventListener('click', async () => {
-                document.querySelectorAll('.var-pill').forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
-                currentGas = pill.dataset.var;
-                document.getElementById('dataStatus').innerHTML = `📁 Loading ${gasNames[currentGas]} data...`;
-                document.getElementById('progressFill').style.width = '0%';
-                await loadData();
-                updateDashboard();
-            });
-        });
-
-        async function loadData() {
-            const filename = gasFiles[currentGas];
-            document.getElementById('progressFill').style.width = '20%';
-            
-            try {
-                const response = await fetch(filename);
-                if (!response.ok) throw new Error(`HTTP ${response.status}: ${filename} not found`);
-                const text = await response.text();
-                document.getElementById('progressFill').style.width = '60%';
-                
-                parseAndAggregateCSV(text);
-                document.getElementById('progressFill').style.width = '80%';
-                
-                if (currentGas !== 'ghg') {
-                    await loadAndMapSectorData(filename);
-                } else {
-                    await loadSectorDataFromFile('ghg_by_sector.csv');
-                }
-                
-                document.getElementById('progressFill').style.width = '100%';
-                document.getElementById('dataStatus').innerHTML = `✅ ${gasNames[currentGas]} data loaded! ${countries.length} countries available.`;
-                renderCountryList();
-                updateSelectedBadges();
-                updateDashboard();
-            } catch (error) {
-                document.getElementById('dataStatus').innerHTML = `❌ Error loading ${filename}. Make sure the file exists.`;
-                console.error(error);
-            }
-        }
-        
-        function parseAndAggregateCSV(csvText) {
-            const lines = csvText.trim().split('\n');
-            const headers = lines[0].split(',');
-            
-            let countryIdx = -1;
-            const yearCols = [];
-            
-            for (let i = 0; i < headers.length; i++) {
-                const h = headers[i].trim().replace(/['"]/g, '');
-                if (h.toLowerCase() === 'country') countryIdx = i;
-                if (h.match(/Y_\d{4}/)) {
-                    yearCols.push({ col: i, year: parseInt(h.substring(2)) });
-                }
-            }
-            yearCols.sort((a,b) => a.year - b.year);
-            
-            const tempAgg = {};
-            const countrySet = new Set();
-            
-            for (let i = 1; i < lines.length; i++) {
-                const values = lines[i].split(',');
-                if (values.length < 5) continue;
-                
-                let country = countryIdx !== -1 ? values[countryIdx].trim().replace(/['"]/g, '') : '';
-                
-                if (!isValidCountryName(country)) continue;
-                
-                country = country.replace(' and ', ' & ');
-                
-                if (!tempAgg[country]) tempAgg[country] = {};
-                
-                for (const yc of yearCols) {
-                    const val = parseFloat(values[yc.col]);
-                    if (!isNaN(val) && val > 0) {
-                        tempAgg[country][yc.year] = (tempAgg[country][yc.year] || 0) + val;
-                    }
-                }
-                countrySet.add(country);
-            }
-            
-            countryTotals = tempAgg;
-            countries = Array.from(countrySet).sort();
-        }
-        
-        async function loadAndMapSectorData(filename) {
-            try {
-                const response = await fetch(filename);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const text = await response.text();
-                parseAndMapSectorCSV(text);
-            } catch (error) {
-                console.warn('Sector mapping not available for this gas:', error);
-            }
-        }
-        
-        async function loadSectorDataFromFile(filename) {
-            try {
-                const response = await fetch(filename);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const text = await response.text();
-                parseAndMapSectorCSV(text);
-            } catch (error) {
-                console.warn('Sector data not available:', error);
-                document.getElementById('sectorChartContainer').style.display = 'none';
-            }
-        }
-        
-        function parseAndMapSectorCSV(csvText) {
-            const lines = csvText.trim().split('\n');
-            const headers = lines[0].split(',');
-            
-            let countryIdx = -1, sectorIdx = -1;
-            const yearCols = [];
-            
-            for (let i = 0; i < headers.length; i++) {
-                const h = headers[i].trim().replace(/['"]/g, '');
-                if (h.toLowerCase() === 'country') countryIdx = i;
-                if (h.toLowerCase() === 'sector') sectorIdx = i;
-                if (h.match(/Y_\d{4}/)) {
-                    yearCols.push({ col: i, year: parseInt(h.substring(2)) });
-                }
-            }
-            yearCols.sort((a,b) => a.year - b.year);
-            
-            const mappedData = {};
-            
-            for (let i = 1; i < lines.length; i++) {
-                const values = lines[i].split(',');
-                if (values.length < 5) continue;
-                
-                let country = countryIdx !== -1 ? values[countryIdx].trim().replace(/['"]/g, '') : '';
-                let sector = sectorIdx !== -1 ? values[sectorIdx].trim().replace(/['"]/g, '') : '';
-                
-                if (!isValidCountryName(country)) continue;
-                if (!country || !sector) continue;
-                
-                country = country.replace(' and ', ' & ');
-                
-                let mappedSector = sectorMapping[sector];
-                if (!mappedSector) continue;
-                
-                const yearlyData = {};
-                for (const yc of yearCols) {
-                    const val = parseFloat(values[yc.col]);
-                    if (!isNaN(val) && val > 0) {
-                        yearlyData[yc.year] = val;
-                    }
-                }
-                
-                if (Object.keys(yearlyData).length === 0) continue;
-                
-                if (!mappedData[country]) mappedData[country] = {};
-                if (!mappedData[country][mappedSector]) mappedData[country][mappedSector] = {};
-                
-                for (const [year, val] of Object.entries(yearlyData)) {
-                    mappedData[country][mappedSector][year] = (mappedData[country][mappedSector][year] || 0) + val;
-                }
-            }
-            
-            sectorData = mappedData;
-        }
-        
-        function renderCountryList() {
-            const container = document.getElementById('countryList');
-            container.innerHTML = '';
-            countries.forEach(country => {
-                const isSelected = selectedCountries.includes(country);
-                const div = document.createElement('div');
-                div.className = 'country-checkbox' + (isSelected ? ' selected' : '');
-                div.innerHTML = `<input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleCountry('${country}', this.checked)"><label>${country}</label>`;
-                container.appendChild(div);
-            });
-            
-            document.getElementById('countrySearch').addEventListener('input', function(e) {
-                const search = e.target.value.toLowerCase();
-                const items = container.querySelectorAll('.country-checkbox');
-                items.forEach(item => {
-                    const label = item.querySelector('label').textContent.toLowerCase();
-                    item.style.display = label.includes(search) ? 'flex' : 'none';
-                });
-            });
-        }
-        
-        function toggleCountry(country, isSelected) {
-            if (isSelected && !selectedCountries.includes(country)) {
-                selectedCountries.push(country);
-            } else if (!isSelected && selectedCountries.includes(country)) {
-                selectedCountries = selectedCountries.filter(c => c !== country);
-            }
-            updateSelectedBadges();
-            renderCountryList();
-            updateDashboard();
-        }
-        
-        function updateSelectedBadges() {
-            const container = document.getElementById('selectedBadges');
-            if (selectedCountries.length === 0) {
-                container.innerHTML = '<span style="color:#999; font-size:12px;">No countries selected. Click on countries above to add.</span>';
-            } else {
-                container.innerHTML = selectedCountries.map(c => `<div class="badge">${c} <span class="remove" onclick="toggleCountry('${c}', false)">×</span></div>`).join('');
-            }
-        }
-        
-        function getTimeSeriesData() {
-            const result = {};
-            for (const country of selectedCountries) {
-                if (countryTotals[country]) {
-                    result[country] = countryTotals[country];
-                }
-            }
-            return result;
-        }
-        
-        function getSectorDataForCountries(startYear, endYear) {
-            const result = {};
-            const displayCountries = selectedCountries.slice(0, 10);
-            
-            for (const country of displayCountries) {
-                if (!sectorData[country]) continue;
-                const sectorAverages = {};
-                for (const sector of majorSectors) {
-                    let total = 0;
-                    let count = 0;
-                    if (sectorData[country] && sectorData[country][sector]) {
-                        for (let y = startYear; y <= endYear; y++) {
-                            if (sectorData[country][sector][y]) {
-                                total += sectorData[country][sector][y];
-                                count++;
-                            }
-                        }
-                    }
-                    sectorAverages[sector] = count > 0 ? total / count : 0;
-                }
-                result[country] = sectorAverages;
-            }
-            return result;
-        }
-
-        // ===================== SUNBURST CHART =====================
-        function drawSunburst(container, country, sectorValues, unit) {
-            const size = 220;
-            const radius = size / 2;
-            const innerR = radius * 0.28;
-            const midR  = radius * 0.62;
-            const outerR = radius * 0.95;
-
-            // Filter sectors with values > 0
-            const sectors = majorSectors.filter(s => sectorValues[s] > 0);
-            const total = sectors.reduce((sum, s) => sum + sectorValues[s], 0);
-            if (total === 0) return;
-
-            // Remove old svg
-            d3.select(container).select('svg').remove();
-
-            const svg = d3.select(container)
-                .append('svg')
-                .attr('width', size)
-                .attr('height', size)
-                .attr('viewBox', `0 0 ${size} ${size}`);
-
-            const g = svg.append('g')
-                .attr('transform', `translate(${radius},${radius})`);
-
-            // Arc generators
-            const innerArc = d3.arc().innerRadius(innerR).outerRadius(midR).padAngle(0.025).cornerRadius(3);
-            const outerArc = d3.arc().innerRadius(midR + 3).outerRadius(outerR).padAngle(0.025).cornerRadius(3);
-
-            // Pie layout
-            const pie = d3.pie().value(d => d.value).sort(null);
-            const pieData = pie(sectors.map(s => ({ name: s, value: sectorValues[s] })));
-
-            const tooltip = document.getElementById('sunburstTooltip');
-
-            // Inner arcs (sector, solid color)
-            g.selectAll('.inner-arc')
-                .data(pieData)
-                .join('path')
-                .attr('class', 'inner-arc')
-                .attr('d', innerArc)
-                .attr('fill', d => sectorColors[d.data.name])
-                .attr('stroke', 'white')
-                .attr('stroke-width', 1.5)
-                .style('cursor', 'pointer')
-                .on('mousemove', (event, d) => {
-                    const pct = (d.data.value / total * 100).toFixed(1);
-                    tooltip.style.display = 'block';
-                    tooltip.style.left = (event.clientX + 14) + 'px';
-                    tooltip.style.top  = (event.clientY - 10) + 'px';
-                    tooltip.innerHTML = `<b>${d.data.name}</b><br>${(d.data.value/1000).toFixed(1)} Mt<br>${pct}% of total`;
-                })
-                .on('mouseleave', () => { tooltip.style.display = 'none'; });
-
-            // Outer arcs (proportion highlight, light color)
-            g.selectAll('.outer-arc')
-                .data(pieData)
-                .join('path')
-                .attr('class', 'outer-arc')
-                .attr('d', outerArc)
-                .attr('fill', d => sectorColorsLight[d.data.name])
-                .attr('stroke', d => sectorColors[d.data.name])
-                .attr('stroke-width', 1)
-                .style('opacity', 0.85)
-                .style('cursor', 'pointer')
-                .on('mousemove', (event, d) => {
-                    const pct = (d.data.value / total * 100).toFixed(1);
-                    tooltip.style.display = 'block';
-                    tooltip.style.left = (event.clientX + 14) + 'px';
-                    tooltip.style.top  = (event.clientY - 10) + 'px';
-                    tooltip.innerHTML = `<b>${d.data.name}</b><br>${(d.data.value/1000).toFixed(1)} Mt<br>${pct}% of total`;
-                })
-                .on('mouseleave', () => { tooltip.style.display = 'none'; });
-
-            // Percentage labels on outer arc
-            g.selectAll('.pct-label')
-                .data(pieData)
-                .join('text')
-                .attr('class', 'pct-label')
-                .attr('transform', d => `translate(${outerArc.centroid(d)})`)
-                .attr('text-anchor', 'middle')
-                .attr('dy', '0.35em')
-                .attr('font-size', '8px')
-                .attr('font-weight', 'bold')
-                .attr('fill', d => sectorColors[d.data.name])
-                .attr('pointer-events', 'none')
-                .text(d => {
-                    const pct = d.data.value / total * 100;
-                    return pct >= 7 ? pct.toFixed(0) + '%' : '';
-                });
-
-            // Center label
-            g.append('text')
-                .attr('text-anchor', 'middle')
-                .attr('dy', '-0.3em')
-                .attr('font-size', '9px')
-                .attr('fill', '#1a472a')
-                .attr('font-weight', 'bold')
-                .text((total/1000).toFixed(0) + ' Mt');
-
-            g.append('text')
-                .attr('text-anchor', 'middle')
-                .attr('dy', '0.9em')
-                .attr('font-size', '7.5px')
-                .attr('fill', '#666')
-                .text('avg/yr');
-        }
-
-        function renderSunburstSection(sectorDataResult, displayCountries) {
-            const grid = document.getElementById('sunburstGrid');
-            grid.innerHTML = '';
-
-            displayCountries.forEach(country => {
-                if (!sectorDataResult[country]) return;
-                const sectorValues = sectorDataResult[country];
-                const total = majorSectors.reduce((sum, s) => sum + (sectorValues[s] || 0), 0);
-                if (total === 0) return;
-
-                const card = document.createElement('div');
-                card.className = 'sunburst-card';
-
-                const title = document.createElement('h4');
-                title.textContent = country;
-                card.appendChild(title);
-
-                const svgContainer = document.createElement('div');
-                card.appendChild(svgContainer);
-
-                // Legend
-                const legend = document.createElement('div');
-                legend.className = 'sunburst-legend';
-                majorSectors.forEach(s => {
-                    const val = sectorValues[s] || 0;
-                    if (val === 0) return;
-                    const pct = (val / total * 100).toFixed(1);
-                    const item = document.createElement('div');
-                    item.className = 'sunburst-legend-item';
-                    item.innerHTML = `<div class="sunburst-legend-dot" style="background:${sectorColors[s]}"></div><span>${s}: ${pct}%</span>`;
-                    legend.appendChild(item);
-                });
-                card.appendChild(legend);
-
-                grid.appendChild(card);
-
-                // Draw after DOM insertion
-                drawSunburst(svgContainer, country, sectorValues, gasUnits[currentGas]);
-            });
-        }
-        
-        function downloadTimeSeriesChart() {
-            if (!currentChart) {
-                alert('Please update the dashboard first.');
-                return;
-            }
-            
-            const canvas = document.getElementById('emissionsChart');
-            const scale = 3;
-            const scaledCanvas = document.createElement('canvas');
-            scaledCanvas.width = canvas.width * scale;
-            scaledCanvas.height = canvas.height * scale;
-            const scaledCtx = scaledCanvas.getContext('2d');
-            scaledCtx.scale(scale, scale);
-            scaledCtx.drawImage(canvas, 0, 0);
-            
-            const link = document.createElement('a');
-            link.download = `ghg_timeseries_${selectedCountries.join('_')}.png`;
-            link.href = scaledCanvas.toDataURL('image/png');
-            link.click();
-        }
-        
-        function downloadSectorChart() {
-            const grid = document.getElementById('sunburstGrid');
-            if (!grid || grid.children.length === 0) {
-                alert('Please update the dashboard first.');
-                return;
-            }
-            // Use html2canvas fallback message
-            alert('To save sunburst charts, right-click each chart and select "Save image as", or use your browser\'s print/screenshot function.');
-        }
-        
-        function downloadDataAsCSV() {
-            const startYear = parseInt(document.getElementById('yearStart').value);
-            const endYear = parseInt(document.getElementById('yearEnd').value);
-            
-            const data = getTimeSeriesData();
-            let years = [];
-            for (let y = startYear; y <= endYear; y++) years.push(y);
-            
-            let csvContent = "Year";
-            for (const country of selectedCountries) {
-                csvContent += `,${country} (${gasUnits[currentGas]})`;
-            }
-            csvContent += "\n";
-            
-            for (const year of years) {
-                csvContent += `${year}`;
-                for (const country of selectedCountries) {
-                    const value = (data[country] || {})[year] || 0;
-                    csvContent += `,${value.toFixed(2)}`;
-                }
-                csvContent += "\n";
-            }
-            
-            csvContent += `\n# Metadata\n`;
-            csvContent += `# Gas Type: ${gasNames[currentGas]}\n`;
-            csvContent += `# Period: ${startYear} to ${endYear}\n`;
-            csvContent += `# Countries: ${selectedCountries.join(', ')}\n`;
-            csvContent += `# Data Source: EDGAR 2025 Database\n`;
-            csvContent += `# Downloaded: ${new Date().toISOString()}\n`;
-            
-            const blob = new Blob([csvContent], { type: 'text/csv' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `ghg_emissions_${selectedCountries.join('_')}_${startYear}_${endYear}.csv`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
-        
-        function updateDashboard() {
-            if (selectedCountries.length === 0) {
-                alert('Please select at least one country');
-                return;
-            }
-            
-            const startYear = parseInt(document.getElementById('yearStart').value);
-            const endYear = parseInt(document.getElementById('yearEnd').value);
-            document.getElementById('yearStartDisplay').textContent = startYear;
-            document.getElementById('yearEndDisplay').textContent = endYear;
-            
-            const warningDiv = document.getElementById('sectorWarning');
-            if (selectedCountries.length > 10) {
-                warningDiv.style.display = 'block';
-                warningDiv.textContent = `⚠️ Showing only top 10 of ${selectedCountries.length} selected countries in sector chart.`;
-            } else {
-                warningDiv.style.display = 'none';
-            }
-            
-            // === TIME SERIES CHART ===
-            const data = getTimeSeriesData();
-            const years = [];
-            for (let y = startYear; y <= endYear; y++) years.push(y);
-            
-            const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#27ae60', '#d35400', '#8e44ad'];
-            const datasets = [];
-            let allValues = [];
-            let idx = 0;
-            
-            for (const country of selectedCountries) {
-                const countryData = data[country] || {};
-                const values = years.map(y => countryData[y] || null);
-                const validValues = values.filter(v => v !== null);
-                allValues.push(...validValues);
-                datasets.push({
-                    label: country,
-                    data: values,
-                    borderColor: colors[idx % colors.length],
-                    backgroundColor: colors[idx % colors.length] + '20',
-                    borderWidth: 2,
-                    fill: false,
-                    tension: 0.1,
-                    pointRadius: 0,
-                    pointHoverRadius: 5
-                });
-                idx++;
-            }
-            
-            const totalAll = allValues.reduce((a,b) => a + (b || 0), 0);
-            const avgAnnual = totalAll / (endYear - startYear + 1) / selectedCountries.length;
-            document.getElementById('totalEmissions').innerHTML = (totalAll / 1000).toFixed(1) + ' Mt';
-            document.getElementById('avgAnnual').innerHTML = (avgAnnual).toFixed(0) + ' kt';
-            
-            let peakYearVal = 0, peakYearName = '';
-            for (let i = 0; i < years.length; i++) {
-                let yearTotal = 0;
-                for (const country of selectedCountries) {
-                    yearTotal += (data[country] || {})[years[i]] || 0;
-                }
-                if (yearTotal > peakYearVal) {
-                    peakYearVal = yearTotal;
-                    peakYearName = years[i];
-                }
-            }
-            document.getElementById('peakYear').innerHTML = peakYearName;
-            document.getElementById('peakValue').innerHTML = (peakYearVal / 1000).toFixed(1) + ' Mt';
-            
-            const latestVal = selectedCountries.reduce((sum, c) => sum + ((data[c] || {})[2024] || 0), 0);
-            const baseVal = selectedCountries.reduce((sum, c) => sum + ((data[c] || {})[1990] || 0), 0);
-            document.getElementById('latestValue').innerHTML = (latestVal / 1000).toFixed(1) + ' Mt';
-            if (baseVal > 0) {
-                const pct = ((latestVal - baseVal) / baseVal * 100).toFixed(1);
-                document.getElementById('latestChange').innerHTML = pct + '% vs 1990';
-                document.getElementById('latestChange').className = pct < 0 ? 'trend down' : 'trend up';
-            }
-            
-            const ctx = document.getElementById('emissionsChart').getContext('2d');
-            if (currentChart) currentChart.destroy();
-            currentChart = new Chart(ctx, {
-                type: 'line',
-                data: { labels: years, datasets: datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${(ctx.raw / 1000)?.toFixed(1) || 0} Mt ${gasUnits[currentGas]}` } },
-                        zoom: { zoom: { wheel: { enabled: true }, mode: 'x' }, pan: { enabled: true, mode: 'x' } }
-                    },
-                    scales: {
-                        x: { title: { display: true, text: 'Year' } },
-                        y: { title: { display: true, text: `Emissions (${gasUnits[currentGas]})` }, beginAtZero: true }
-                    }
-                }
-            });
-            
-            // === SUNBURST SECTOR CHARTS ===
-            const sectorDataResult = getSectorDataForCountries(startYear, endYear);
-            const displayCountries = selectedCountries.slice(0, 10);
-            
-            if (displayCountries.length > 0 && Object.keys(sectorData).length > 0) {
-                document.getElementById('sectorChartContainer').style.display = 'block';
-                renderSunburstSection(sectorDataResult, displayCountries);
-            }
-        }
-        
-        document.getElementById('updateBtn').addEventListener('click', updateDashboard);
-        document.getElementById('yearStart').addEventListener('input', () => {
-            document.getElementById('yearStartDisplay').textContent = document.getElementById('yearStart').value;
-            updateDashboard();
-        });
-        document.getElementById('yearEnd').addEventListener('input', () => {
-            document.getElementById('yearEndDisplay').textContent = document.getElementById('yearEnd').value;
-            updateDashboard();
-        });
-        
-        document.getElementById('downloadTimeSeriesBtn').addEventListener('click', downloadTimeSeriesChart);
-        document.getElementById('downloadSectorChartBtn').addEventListener('click', downloadSectorChart);
-        document.getElementById('downloadDataBtn').addEventListener('click', downloadDataAsCSV);
-        
-        loadData();
-    </script>
-    <!-- GoatCounter Analytics -->
-    <script data-goatcounter="https://alphastatlab.goatcounter.com/count"
-            async src="//gc.zgo.at/count.js"></script>
-</body>
-</html>
+</script></body></html>

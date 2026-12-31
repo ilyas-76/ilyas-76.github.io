@@ -1,812 +1,144 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Global Climate Analytics Dashboard · AlphaStatLab</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakistan Climate Analytics | AlphaStatLab</title>
+<meta name="description" content="Annual temperature and rainfall by city — live Open-Meteo ERA5 archive. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f9fc;--surface:#fff;--surface2:#f0f4f9;--border:#dde3ed;--border-light:#eef1f7;--text-primary:#1a2332;--text-secondary:#4a5568;--text-muted:#8794a8;--accent-blue:#2563eb;--cold:#3b82f6;--hot:#ef4444;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);--radius:10px;--font-data:'JetBrains Mono',monospace}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.5}
-.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:20px;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.logo-block{display:flex;align-items:center;gap:10px}
-.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#2563eb,#0d9488);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
-.logo-text{font-size:15px;font-weight:700;letter-spacing:-.3px}
-.logo-sub{font-size:11px;color:var(--text-muted)}
-.header-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
-.header-title{font-size:13px;font-weight:600;color:var(--text-secondary);white-space:nowrap}
-.header-spacer{flex:1}
-.data-badge{display:flex;align-items:center;gap:6px;padding:5px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;font-size:11px;font-weight:500;color:#15803d;white-space:nowrap}
-.dot-live{width:7px;height:7px;background:#22c55e;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.noaa-badge{padding:4px 9px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:20px;font-size:11px;font-weight:600;color:#1d4ed8;white-space:nowrap}
-.page-wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 58px);align-items:start}
-.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
-.content{padding:20px;display:flex;flex-direction:column;gap:18px;min-width:0}
-.sidebar-section-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
-.select-group{display:flex;flex-direction:column;gap:6px}
-.select-label{font-size:12px;font-weight:500;color:var(--text-secondary)}
-select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text-primary);font-family:inherit;font-size:13px;outline:none;transition:border-color .15s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%238794a8' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px}
-select:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-.range-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.var-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.var-btn{padding:8px 6px;border:1px solid var(--border);border-radius:7px;background:var(--bg);cursor:pointer;text-align:center;font-size:11px;font-weight:500;color:var(--text-secondary);transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px}
-.var-btn .var-icon{font-size:16px}
-.var-btn:hover{border-color:var(--accent-blue);color:var(--accent-blue);background:#eff6ff}
-.var-btn.active{border-color:var(--accent-blue);background:#eff6ff;color:var(--accent-blue);font-weight:600}
-.btn-primary{width:100%;padding:10px;background:var(--accent-blue);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-primary:hover{background:#1d4ed8}
-.btn-primary:disabled{background:#93c5fd;cursor:not-allowed}
-.stat-mini{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px 13px}
-.stat-mini-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
-.stat-mini-val{font-family:var(--font-data);font-size:20px;font-weight:500;margin-top:2px}
-.stat-mini-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
-.stat-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.card-header{padding:14px 18px 10px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:10px}
-.card-title{font-size:13px;font-weight:600;color:var(--text-primary)}
-.card-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
-.card-header-spacer{flex:1}
-.card-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--surface2);color:var(--text-muted);border:1px solid var(--border);white-space:nowrap}
-.card-body{padding:16px 18px}
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
-.kpi-val{font-family:var(--font-data);font-size:22px;font-weight:500;line-height:1.1;display:flex;align-items:baseline;gap:4px}
-.kpi-val .kpi-unit{font-size:12px;font-weight:400;color:var(--text-muted)}
-.kpi-trend{font-size:11px;font-weight:500;word-break:break-word}
-.trend-up{color:#ef4444}.trend-down{color:#3b82f6}.trend-neutral{color:var(--text-muted)}
-.kpi-location-val{font-family:'Inter',sans-serif;font-size:16px;font-weight:600;line-height:1.2}
-.kpi-color-bar{height:3px;border-radius:2px;margin-top:6px}
-#world-map-container{width:100%;height:420px;position:relative;background:linear-gradient(160deg,#f0f7ff,#e8f4f8);overflow:hidden}
-#world-map-container svg{display:block;width:100%;height:100%}
-.country-path{cursor:pointer;stroke:#fff;stroke-width:.4px;transition:opacity .1s}
-.country-path:hover{opacity:.75;stroke-width:1.2px;stroke:#1a2332}
-.country-path.selected{stroke:#1a2332;stroke-width:1.8px}
-.map-legend{position:absolute;bottom:14px;left:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:11px}
-.legend-title{font-weight:600;color:var(--text-secondary);margin-bottom:6px}
-.legend-gradient{width:160px;height:10px;border-radius:5px;margin-bottom:4px}
-.legend-ticks{display:flex;justify-content:space-between;color:var(--text-muted);font-size:10px;font-family:var(--font-data)}
-.map-tooltip{position:absolute;pointer-events:none;background:rgba(26,35,50,.9);color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;white-space:nowrap;display:none;z-index:10}
-.map-controls{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
-.map-ctrl-btn{width:28px;height:28px;background:rgba(255,255,255,.9);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--text-secondary);transition:background .1s}
-.map-ctrl-btn:hover{background:#fff;color:var(--accent-blue)}
-.map-info{position:absolute;top:14px;left:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--text-secondary)}
-.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.chart-wrapper{position:relative;width:100%;height:240px}
-.chart-wrapper canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important}
-/* INLINE CHART LEGEND */
-.chart-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 18px 4px;font-size:11px;color:var(--text-secondary);background:var(--surface2);border-bottom:1px solid var(--border-light)}
-.legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.legend-swatch{width:12px;height:12px;border-radius:3px;flex-shrink:0;display:inline-block}
-.ts-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px 8px}
-.ts-btn{padding:4px 10px;border:1px solid var(--border);border-radius:20px;background:var(--bg);font-size:11px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all .12s}
-.ts-btn:hover,.ts-btn.active{background:var(--accent-blue);color:#fff;border-color:var(--accent-blue)}
-.stats-table{width:100%;border-collapse:collapse;font-size:12px}
-.stats-table th{text-align:left;padding:8px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:1px solid var(--border);background:var(--surface2)}
-.stats-table td{padding:8px 10px;border-bottom:1px solid var(--border-light);font-family:var(--font-data);font-size:12px;vertical-align:middle}
-.stats-table tr:last-child td{border-bottom:none}
-.stats-table td:first-child{font-family:'Inter',sans-serif;font-size:12px;font-weight:500}
-.anomaly-chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;font-family:'Inter',sans-serif}
-.anomaly-pos{background:#fee2e2;color:#991b1b}
-.anomaly-neg{background:#dbeafe;color:#1e40af}
-.anomaly-neutral{background:var(--surface2);color:var(--text-muted)}
-.loading-overlay{position:absolute;inset:0;background:rgba(247,249,252,.88);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50;border-radius:var(--radius)}
-.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent-blue);border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading-text{font-size:12px;color:var(--text-muted);margin-top:10px;text-align:center}
-.anomaly-bar-wrap{display:flex;align-items:center;gap:8px}
-.anomaly-bar-bg{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
-.anomaly-bar-fill{height:100%;border-radius:3px;transition:width .4s}
-.dashboard-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface)}
-.footer-note{font-size:11px;color:var(--text-muted)}
-.footer-note a{color:var(--accent-blue);text-decoration:none}
-.footer-note a:hover{text-decoration:underline}
-.footer-spacer{flex:1}
-.footer-credit{font-size:11px;color:var(--text-muted);font-weight:500}
-.footer-credit span{color:var(--accent-blue)}
-.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:var(--text-muted);font-size:12px;gap:8px}
-.empty-icon{font-size:32px;opacity:.4}
-.tab-row{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 18px;overflow-x:auto}
-.tab-btn{padding:10px 14px;font-size:12px;font-weight:500;color:var(--text-muted);border-bottom:2px solid transparent;cursor:pointer;transition:all .12s;border:none;background:none;font-family:inherit;margin-bottom:-1px;white-space:nowrap}
-.tab-btn:hover{color:var(--text-primary)}
-.tab-btn.active{color:var(--accent-blue);border-bottom-color:var(--accent-blue);font-weight:600}
-.tab-pane{display:none}
-.tab-pane.active{display:block}
-/* Rate limit banner */
-.rate-banner{display:none;align-items:center;gap:8px;padding:8px 14px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;font-size:12px;color:#92400e}
-.rate-banner.show{display:flex}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
-::-webkit-scrollbar-thumb:hover{background:#c1cbd8}
-@media(max-width:960px){.page-wrap{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.kpi-row{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}}
-@media(max-width:520px){.kpi-row{grid-template-columns:1fr 1fr}.header-title{display:none}.chart-wrapper{height:200px}}
-</style>
-</head>
-<body>
-<header class="header">
-  <div class="logo-block">
-    <div class="logo-icon">&#x1F321;&#xFE0F;</div>
-    <div><div class="logo-text">AlphaStatLab</div><div class="logo-sub">Statistical Research Platform</div></div>
-  </div>
-  <div class="header-divider"></div>
-  <div class="header-title">Global Climate Analytics Dashboard</div>
-  <div class="header-spacer"></div>
-  <div class="noaa-badge">NOAA &middot; ERA5</div>
-  <div class="data-badge"><div class="dot-live"></div>Open-Meteo API</div>
-</header>
+:root{--bg:#0a0e1a;--card:#0f1422;--card2:#141b2d;--border:rgba(56,189,248,.14);--primary:#38bdf8;--text:#f1f5f9;--text2:#94a3b8;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(56,189,248,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(139,92,246,.08) 0%,transparent 50%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select,.control input{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.btn{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(56,189,248,.08);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+</style></head><body>
+<div class="container">
+<div class="header"><h1>🌡️ Pakistan Climate Analytics</h1><div class="tagline">Annual temperature and rainfall by city — live Open-Meteo ERA5 archive</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Open-Meteo (ERA5)</span>
+<span class="badge blue" id="updated-badge">Fetching latest data…</span>
+<span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
+<div class="banner" id="banner"></div>
 
-<div class="page-wrap">
-<aside class="sidebar">
-  <div>
-    <div class="sidebar-section-label">&#x1F4CD; Location</div>
-    <div class="select-group">
-      <div class="select-label">Country</div>
-      <select id="country-select"><option value="">&#x2014; Select Country &#x2014;</option></select>
-      <div class="select-label" style="margin-top:4px">City / Station</div>
-      <select id="city-select" disabled><option value="">&#x2014; Select country first &#x2014;</option></select>
-    </div>
-  </div>
-  <div>
-    <div class="sidebar-section-label">&#x1F4C5; Time Range</div>
-    <div class="range-row">
-      <div class="select-group"><div class="select-label">From</div><select id="year-start"></select></div>
-      <div class="select-group"><div class="select-label">To</div><select id="year-end"></select></div>
-    </div>
-  </div>
-  <div>
-    <div class="sidebar-section-label">&#x1F4CA; Variable</div>
-    <div class="var-grid">
-      <button class="var-btn active" data-var="temperature_2m_max" onclick="setVar(this)"><span class="var-icon">&#x1F321;&#xFE0F;</span>Max Temp</button>
-      <button class="var-btn" data-var="temperature_2m_min" onclick="setVar(this)"><span class="var-icon">&#x2744;&#xFE0F;</span>Min Temp</button>
-      <button class="var-btn" data-var="precipitation_sum" onclick="setVar(this)"><span class="var-icon">&#x1F327;&#xFE0F;</span>Precipitation</button>
-      <button class="var-btn" data-var="wind_speed_10m_max" onclick="setVar(this)"><span class="var-icon">&#x1F4A8;</span>Wind Speed</button>
-    </div>
-  </div>
-  <div>
-    <div class="sidebar-section-label">&#x23F1; Aggregation</div>
-    <div class="select-group">
-      <select id="agg-select" onchange="onAggChange()">
-        <option value="yearly" selected>Annual Mean</option>
-        <option value="monthly">Monthly Mean</option>
-        <option value="seasonal">Seasonal Mean</option>
-      </select>
-    </div>
-  </div>
-  <div class="rate-banner" id="rate-banner">&#x26A0;&#xFE0F; <span id="rate-msg">Rate limit hit &#x2014; retrying&hellip;</span></div>
-  <button class="btn-primary" id="fetch-btn" onclick="fetchData()"><span>&#x1F50D;</span> Analyse Climate Data</button>
-  <div id="sidebar-stats" style="display:none">
-    <div class="sidebar-section-label">&#x1F4C8; Summary Statistics</div>
-    <div class="stat-mini-grid">
-      <div class="stat-mini"><div class="stat-mini-label">Mean</div><div class="stat-mini-val" id="st-mean">&#x2014;</div><div class="stat-mini-sub" id="st-unit-mean"></div></div>
-      <div class="stat-mini"><div class="stat-mini-label">Std Dev</div><div class="stat-mini-val" id="st-std">&#x2014;</div><div class="stat-mini-sub">&#x3C3;</div></div>
-      <div class="stat-mini"><div class="stat-mini-label">Max</div><div class="stat-mini-val" id="st-max" style="color:var(--hot)">&#x2014;</div><div class="stat-mini-sub" id="st-max-yr"></div></div>
-      <div class="stat-mini"><div class="stat-mini-label">Min</div><div class="stat-mini-val" id="st-min" style="color:var(--cold)">&#x2014;</div><div class="stat-mini-sub" id="st-min-yr"></div></div>
-    </div>
-    <div class="stat-mini" style="margin-top:6px">
-      <div class="stat-mini-label">Linear Trend</div>
-      <div class="stat-mini-val" id="st-trend" style="font-size:15px">&#x2014;</div>
-      <div class="stat-mini-sub">per decade (OLS)</div>
-    </div>
-  </div>
-  <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6">
-    <strong style="color:var(--text-secondary)">Data Sources</strong><br>
-    Open-Meteo Historical Climate API (ERA5 + NOAA blend) &middot; 100,000+ stations &middot; 1950&ndash;present &middot; No API key required
-  </div>
-</aside>
-
-<main class="content">
-  <div class="kpi-row">
-    <div class="kpi-card">
-      <div class="kpi-label">Selected Location</div>
-      <div class="kpi-location-val" id="kpi-location">&#x2014;</div>
-      <div class="kpi-trend trend-neutral" id="kpi-coords">Choose a country &amp; city</div>
-      <div class="kpi-color-bar" style="background:var(--accent-blue);width:60%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Period Mean</div>
-      <div class="kpi-val"><span id="kpi-mean-num">&#x2014;</span><span class="kpi-unit" id="kpi-mean-unit"></span></div>
-      <div class="kpi-trend trend-neutral" id="kpi-mean-label">&#x2014;</div>
-      <div class="kpi-color-bar" style="background:#e2e8f0;width:50%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Record High</div>
-      <div class="kpi-val" style="color:var(--hot)"><span id="kpi-high-num">&#x2014;</span><span class="kpi-unit" id="kpi-high-unit"></span></div>
-      <div class="kpi-trend trend-up" id="kpi-high-yr">&#x2014;</div>
-      <div class="kpi-color-bar" style="background:var(--hot);width:80%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Record Low</div>
-      <div class="kpi-val" style="color:var(--cold)"><span id="kpi-low-num">&#x2014;</span><span class="kpi-unit" id="kpi-low-unit"></span></div>
-      <div class="kpi-trend trend-down" id="kpi-low-yr">&#x2014;</div>
-      <div class="kpi-color-bar" style="background:var(--cold);width:65%"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <div><div class="card-title">&#x1F30D; Global Climate Map</div><div class="card-sub">Click any country to load climate data &middot; Color intensity = selected variable</div></div>
-      <div class="card-header-spacer"></div>
-      <div class="card-badge" id="map-var-label">Max Temperature</div>
-    </div>
-    <div id="world-map-container">
-      <div class="map-info" id="map-info">Click a country to analyse</div>
-      <div class="map-controls">
-        <div class="map-ctrl-btn" onclick="zoomIn()" title="Zoom in">+</div>
-        <div class="map-ctrl-btn" onclick="zoomOut()" title="Zoom out">&minus;</div>
-        <div class="map-ctrl-btn" onclick="resetZoom()" title="Reset">&#x2299;</div>
-      </div>
-      <div class="map-tooltip" id="map-tooltip"></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="tab-row">
-      <button class="tab-btn active" onclick="switchTab('ts',this)">&#x1F4C8; Time Series</button>
-      <button class="tab-btn" onclick="switchTab('bar',this)">&#x1F4CA; Annual Distribution</button>
-      <button class="tab-btn" onclick="switchTab('anom',this)">&#x1F321;&#xFE0F; Anomaly</button>
-      <button class="tab-btn" onclick="switchTab('stats',this)">&#x1F4CB; Statistics Table</button>
-    </div>
-
-    <!-- TIME SERIES -->
-    <div class="tab-pane active" id="tab-ts">
-      <div class="ts-controls">
-        <span style="font-size:11px;font-weight:600;color:var(--text-muted)">Smoothing:</span>
-        <button class="ts-btn active" onclick="setSmooth(1,this)">None</button>
-        <button class="ts-btn" onclick="setSmooth(5,this)">5-yr</button>
-        <button class="ts-btn" onclick="setSmooth(10,this)">10-yr</button>
-        <div style="flex:1"></div>
-        <span id="ts-trend-label" style="font-size:11px;color:var(--text-muted)"></span>
-      </div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-swatch" id="ts-swatch" style="background:#ef4444"></div><span id="ts-leg-main">Observed values (smoothed/raw)</span></div>
-        <div class="legend-item"><div class="legend-swatch" style="background:repeating-linear-gradient(90deg,#64748b 0,#64748b 5px,transparent 5px,transparent 9px)"></div><span>OLS Linear Trend line</span></div>
-        <div class="legend-item"><div class="legend-swatch" style="background:#ef444420;border:1px solid #ef4444"></div><span>Shaded fill area</span></div>
-      </div>
-      <div class="card-body" style="padding-top:8px">
-        <div class="chart-wrapper" style="height:270px">
-          <canvas id="chart-ts"></canvas>
-          <div class="loading-overlay" id="ts-loader" style="display:none">
-            <div style="text-align:center"><div class="spinner"></div><div class="loading-text" id="loading-msg">Fetching climate records&hellip;</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BAR -->
-    <div class="tab-pane" id="tab-bar">
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-swatch" style="background:#ef4444CC"></div><span id="bar-leg-above">&#x1F534; Above period mean &mdash; warmer / wetter / windier than average</span></div>
-        <div class="legend-item"><div class="legend-swatch" style="background:#3b82f6CC"></div><span id="bar-leg-below">&#x1F535; Below period mean &mdash; cooler / drier / calmer than average</span></div>
-      </div>
-      <div class="card-body">
-        <div class="chart-wrapper" style="height:265px"><canvas id="chart-bar"></canvas></div>
-      </div>
-    </div>
-
-    <!-- ANOMALY -->
-    <div class="tab-pane" id="tab-anom">
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-swatch" style="background:#ef4444BB"></div><span id="anom-leg-pos">&#x1F534; Positive anomaly &mdash; above long-term mean (warming signal)</span></div>
-        <div class="legend-item"><div class="legend-swatch" style="background:#3b82f6BB"></div><span id="anom-leg-neg">&#x1F535; Negative anomaly &mdash; below long-term mean (cooling signal)</span></div>
-        <div class="legend-item" style="margin-left:auto;color:var(--text-muted);font-size:10px">Baseline = period mean = 0</div>
-      </div>
-      <div class="card-body">
-        <div class="chart-wrapper" style="height:265px"><canvas id="chart-anom"></canvas></div>
-      </div>
-    </div>
-
-    <!-- STATS TABLE -->
-    <div class="tab-pane" id="tab-stats">
-      <div class="card-body" style="padding:0;overflow-x:auto">
-        <div id="stats-table-wrap"><div class="empty-state"><div class="empty-icon">&#x1F4CB;</div><div>Run an analysis to see the statistics table</div></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="charts-row">
-    <div class="card">
-      <div class="card-header">
-        <div><div class="card-title">&#x1F4C5; Seasonal Pattern</div><div class="card-sub" id="seasonal-sub">Monthly climatology (period mean)</div></div>
-      </div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-swatch" id="seas-swatch-lo" style="background:#bfdbfe"></div><span id="seas-leg-lo">Cool / dry months (low values)</span></div>
-        <div class="legend-item"><div class="legend-swatch" id="seas-swatch-hi" style="background:#ef4444"></div><span id="seas-leg-hi">Warm / wet months (high values)</span></div>
-        <div class="legend-item" style="font-size:10px;color:var(--text-muted)">Color = relative intensity</div>
-      </div>
-      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-seasonal"></canvas></div></div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div><div class="card-title">&#x1F4E6; Distribution</div><div class="card-sub">Frequency histogram of annual values</div></div>
-      </div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-swatch" id="hist-swatch-lo" style="background:#60a5fa"></div><span id="hist-leg-lo">Low-value bins (less frequent)</span></div>
-        <div class="legend-item"><div class="legend-swatch" id="hist-swatch-hi" style="background:#ef4444"></div><span id="hist-leg-hi">High-value bins (more frequent)</span></div>
-        <div class="legend-item" style="font-size:10px;color:var(--text-muted)">Color = density</div>
-      </div>
-      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-hist"></canvas></div></div>
-    </div>
-  </div>
-
-  <div class="dashboard-footer">
-    <div class="footer-note">Data: <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank">Open-Meteo Historical Climate API</a> (ERA5 &middot; NOAA blend) &middot; 1950&ndash;present</div>
-    <div class="footer-note">Reference: <a href="https://www.ncei.noaa.gov/" target="_blank">NOAA NCEI</a> &middot; 100,000+ global stations</div>
-    <div class="footer-spacer"></div>
-    <div class="footer-credit">Built by <span>AlphaStatLab</span> &middot; Muhammad Ilyas, PhD &middot; QAU Islamabad</div>
-  </div>
-</main>
+<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">Daily ERA5 archive aggregated to annual temperature and rainfall per city.</div>
+<div class="controls"><div class="control"><label>Variable</label><select id="var"><option value="temp">Mean temperature (°C)</option><option value="precip">Total precipitation (mm)</option></select></div><button class="btn" onclick="render()">Update view</button></div></div>
+<div class="kpi-row" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2 id="chart1-title"></h2><div class="sub" id="chart1-sub"></div><div class="chart-wrap"><canvas id="chart1"></canvas></div></div>
+<div class="card"><h2 id="chart2-title"></h2><div class="sub" id="chart2-sub"></div><div class="chart-wrap"><canvas id="chart2"></canvas></div></div>
 </div>
+<div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
+<div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
 
+<div class="card"><h2>About this dashboard</h2><p class="about">Real reanalysis climate data from Open-Meteo (ERA5) for Pakistani cities, fetched live. Annual mean temperature and total precipitation are computed in your browser from daily data, with warming trends estimated by linear regression — updated automatically as new years complete.</p></div>
+<div class="footer">Data: Open-Meteo (ERA5) · fetched live in your browser, no API key<br>
+Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
+</div>
 <script>
-// ── CITY DATABASE ─────────────────────────────────────────────────
-const CITIES={
-"Afghanistan":[{n:"Kabul",lat:34.53,lon:69.17},{n:"Kandahar",lat:31.61,lon:65.71},{n:"Herat",lat:34.34,lon:62.20},{n:"Mazar-i-Sharif",lat:36.71,lon:67.11},{n:"Jalalabad",lat:34.43,lon:70.45}],
-"Albania":[{n:"Tirana",lat:41.33,lon:19.82}],
-"Algeria":[{n:"Algiers",lat:36.74,lon:3.06},{n:"Oran",lat:35.70,lon:-0.63},{n:"Constantine",lat:36.37,lon:6.61},{n:"Tamanrasset",lat:22.79,lon:5.52}],
-"Angola":[{n:"Luanda",lat:-8.84,lon:13.23}],
-"Argentina":[{n:"Buenos Aires",lat:-34.61,lon:-58.38},{n:"Córdoba",lat:-31.42,lon:-64.18},{n:"Mendoza",lat:-32.89,lon:-68.84},{n:"Ushuaia",lat:-54.80,lon:-68.30},{n:"Salta",lat:-24.79,lon:-65.41}],
-"Armenia":[{n:"Yerevan",lat:40.18,lon:44.51}],
-"Australia":[{n:"Sydney",lat:-33.87,lon:151.21},{n:"Melbourne",lat:-37.81,lon:144.96},{n:"Brisbane",lat:-27.47,lon:153.02},{n:"Perth",lat:-31.95,lon:115.86},{n:"Darwin",lat:-12.46,lon:130.84},{n:"Alice Springs",lat:-23.70,lon:133.88},{n:"Hobart",lat:-42.88,lon:147.33}],
-"Austria":[{n:"Vienna",lat:48.21,lon:16.37},{n:"Innsbruck",lat:47.27,lon:11.40}],
-"Azerbaijan":[{n:"Baku",lat:40.41,lon:49.87}],
-"Bangladesh":[{n:"Dhaka",lat:23.81,lon:90.41},{n:"Chittagong",lat:22.33,lon:91.83},{n:"Sylhet",lat:24.90,lon:91.87}],
-"Belarus":[{n:"Minsk",lat:53.90,lon:27.57}],
-"Belgium":[{n:"Brussels",lat:50.85,lon:4.35},{n:"Antwerp",lat:51.22,lon:4.40}],
-"Bolivia":[{n:"La Paz",lat:-16.50,lon:-68.15},{n:"Santa Cruz",lat:-17.79,lon:-63.18},{n:"Potosí",lat:-19.57,lon:-65.75}],
-"Brazil":[{n:"Brasília",lat:-15.78,lon:-47.93},{n:"São Paulo",lat:-23.55,lon:-46.63},{n:"Rio de Janeiro",lat:-22.91,lon:-43.17},{n:"Manaus",lat:-3.11,lon:-60.02},{n:"Fortaleza",lat:-3.72,lon:-38.54},{n:"Porto Alegre",lat:-30.03,lon:-51.23}],
-"Bulgaria":[{n:"Sofia",lat:42.70,lon:23.32},{n:"Varna",lat:43.21,lon:27.92}],
-"Cambodia":[{n:"Phnom Penh",lat:11.56,lon:104.92}],
-"Cameroon":[{n:"Yaoundé",lat:3.87,lon:11.52},{n:"Douala",lat:4.05,lon:9.70}],
-"Canada":[{n:"Toronto",lat:43.65,lon:-79.38},{n:"Vancouver",lat:49.25,lon:-123.12},{n:"Montreal",lat:45.51,lon:-73.57},{n:"Calgary",lat:51.05,lon:-114.08},{n:"Yellowknife",lat:62.45,lon:-114.38},{n:"Winnipeg",lat:49.90,lon:-97.14},{n:"Churchill",lat:58.77,lon:-94.17}],
-"Chile":[{n:"Santiago",lat:-33.46,lon:-70.65},{n:"Antofagasta",lat:-23.65,lon:-70.40},{n:"Punta Arenas",lat:-53.15,lon:-70.92}],
-"China":[{n:"Beijing",lat:39.91,lon:116.39},{n:"Shanghai",lat:31.23,lon:121.47},{n:"Chongqing",lat:29.56,lon:106.55},{n:"Guangzhou",lat:23.13,lon:113.26},{n:"Lhasa",lat:29.65,lon:91.11},{n:"Urumqi",lat:43.80,lon:87.60},{n:"Harbin",lat:45.75,lon:126.64},{n:"Kunming",lat:25.05,lon:102.72},{n:"Haikou",lat:20.04,lon:110.34}],
-"Colombia":[{n:"Bogotá",lat:4.71,lon:-74.07},{n:"Medellín",lat:6.25,lon:-75.57},{n:"Barranquilla",lat:10.96,lon:-74.80}],
-"Congo (DRC)":[{n:"Kinshasa",lat:-4.32,lon:15.32}],
-"Czech Republic":[{n:"Prague",lat:50.08,lon:14.44},{n:"Brno",lat:49.20,lon:16.61}],
-"Denmark":[{n:"Copenhagen",lat:55.68,lon:12.57},{n:"Nuuk (Greenland)",lat:64.17,lon:-51.74}],
-"Ecuador":[{n:"Quito",lat:-0.23,lon:-78.52},{n:"Guayaquil",lat:-2.18,lon:-79.88}],
-"Egypt":[{n:"Cairo",lat:30.06,lon:31.25},{n:"Alexandria",lat:31.21,lon:29.92},{n:"Aswan",lat:24.09,lon:32.90},{n:"Luxor",lat:25.69,lon:32.65}],
-"Ethiopia":[{n:"Addis Ababa",lat:9.03,lon:38.74},{n:"Dire Dawa",lat:9.59,lon:41.86}],
-"Finland":[{n:"Helsinki",lat:60.17,lon:24.94},{n:"Rovaniemi",lat:66.50,lon:25.73}],
-"France":[{n:"Paris",lat:48.86,lon:2.35},{n:"Lyon",lat:45.74,lon:4.83},{n:"Marseille",lat:43.30,lon:5.37},{n:"Toulouse",lat:43.60,lon:1.44},{n:"Nice",lat:43.71,lon:7.26}],
-"Georgia":[{n:"Tbilisi",lat:41.69,lon:44.83},{n:"Batumi",lat:41.65,lon:41.64}],
-"Germany":[{n:"Berlin",lat:52.52,lon:13.40},{n:"Munich",lat:48.14,lon:11.58},{n:"Hamburg",lat:53.55,lon:9.99},{n:"Frankfurt",lat:50.11,lon:8.68},{n:"Cologne",lat:50.94,lon:6.96}],
-"Ghana":[{n:"Accra",lat:5.55,lon:-0.20},{n:"Kumasi",lat:6.69,lon:-1.62}],
-"Greece":[{n:"Athens",lat:37.98,lon:23.73},{n:"Thessaloniki",lat:40.64,lon:22.94},{n:"Heraklion",lat:35.34,lon:25.13}],
-"Hungary":[{n:"Budapest",lat:47.50,lon:19.04}],
-"Iceland":[{n:"Reykjavík",lat:64.14,lon:-21.90},{n:"Akureyri",lat:65.68,lon:-18.10}],
-"India":[{n:"New Delhi",lat:28.63,lon:77.22},{n:"Mumbai",lat:19.08,lon:72.88},{n:"Kolkata",lat:22.57,lon:88.36},{n:"Chennai",lat:13.08,lon:80.27},{n:"Bangalore",lat:12.97,lon:77.59},{n:"Jaipur",lat:26.92,lon:75.82},{n:"Leh",lat:34.17,lon:77.58},{n:"Srinagar",lat:34.08,lon:74.80},{n:"Guwahati",lat:26.18,lon:91.74}],
-"Indonesia":[{n:"Jakarta",lat:-6.21,lon:106.85},{n:"Surabaya",lat:-7.25,lon:112.75},{n:"Medan",lat:3.59,lon:98.67},{n:"Jayapura",lat:-2.53,lon:140.72}],
-"Iran":[{n:"Tehran",lat:35.69,lon:51.42},{n:"Isfahan",lat:32.66,lon:51.68},{n:"Mashhad",lat:36.30,lon:59.60},{n:"Tabriz",lat:38.09,lon:46.29}],
-"Iraq":[{n:"Baghdad",lat:33.34,lon:44.40},{n:"Basra",lat:30.51,lon:47.82}],
-"Ireland":[{n:"Dublin",lat:53.33,lon:-6.25},{n:"Cork",lat:51.90,lon:-8.47}],
-"Israel":[{n:"Jerusalem",lat:31.77,lon:35.23},{n:"Tel Aviv",lat:32.08,lon:34.78},{n:"Eilat",lat:29.56,lon:34.95}],
-"Italy":[{n:"Rome",lat:41.90,lon:12.50},{n:"Milan",lat:45.47,lon:9.19},{n:"Naples",lat:40.85,lon:14.27},{n:"Palermo",lat:38.12,lon:13.36},{n:"Venice",lat:45.44,lon:12.33}],
-"Japan":[{n:"Tokyo",lat:35.69,lon:139.69},{n:"Osaka",lat:34.69,lon:135.50},{n:"Sapporo",lat:43.06,lon:141.35},{n:"Okinawa",lat:26.21,lon:127.68},{n:"Fukuoka",lat:33.59,lon:130.40}],
-"Jordan":[{n:"Amman",lat:31.96,lon:35.95},{n:"Aqaba",lat:29.53,lon:35.00}],
-"Kazakhstan":[{n:"Nur-Sultan",lat:51.18,lon:71.45},{n:"Almaty",lat:43.25,lon:76.94}],
-"Kenya":[{n:"Nairobi",lat:-1.29,lon:36.82},{n:"Mombasa",lat:-4.05,lon:39.67}],
-"Kuwait":[{n:"Kuwait City",lat:29.37,lon:47.98}],
-"Laos":[{n:"Vientiane",lat:17.97,lon:102.60}],
-"Libya":[{n:"Tripoli",lat:32.90,lon:13.18},{n:"Benghazi",lat:32.11,lon:20.07}],
-"Malaysia":[{n:"Kuala Lumpur",lat:3.14,lon:101.69},{n:"Penang",lat:5.41,lon:100.33},{n:"Kota Kinabalu",lat:5.98,lon:116.07}],
-"Mexico":[{n:"Mexico City",lat:19.43,lon:-99.13},{n:"Guadalajara",lat:20.66,lon:-103.35},{n:"Monterrey",lat:25.68,lon:-100.32},{n:"Cancún",lat:21.16,lon:-86.85},{n:"Hermosillo",lat:29.07,lon:-110.97}],
-"Mongolia":[{n:"Ulaanbaatar",lat:47.91,lon:106.88}],
-"Morocco":[{n:"Rabat",lat:34.02,lon:-6.83},{n:"Casablanca",lat:33.59,lon:-7.62},{n:"Marrakech",lat:31.63,lon:-8.01},{n:"Agadir",lat:30.42,lon:-9.60}],
-"Mozambique":[{n:"Maputo",lat:-25.97,lon:32.59}],
-"Myanmar":[{n:"Yangon",lat:16.87,lon:96.20},{n:"Mandalay",lat:22.00,lon:96.08}],
-"Nepal":[{n:"Kathmandu",lat:27.72,lon:85.32},{n:"Pokhara",lat:28.21,lon:83.98},{n:"Biratnagar",lat:26.47,lon:87.28}],
-"Netherlands":[{n:"Amsterdam",lat:52.37,lon:4.90},{n:"Rotterdam",lat:51.92,lon:4.48}],
-"New Zealand":[{n:"Auckland",lat:-36.87,lon:174.77},{n:"Wellington",lat:-41.29,lon:174.78},{n:"Christchurch",lat:-43.53,lon:172.64},{n:"Queenstown",lat:-45.03,lon:168.66}],
-"Nigeria":[{n:"Lagos",lat:6.45,lon:3.40},{n:"Kano",lat:12.00,lon:8.52},{n:"Abuja",lat:9.05,lon:7.49}],
-"North Korea":[{n:"Pyongyang",lat:39.03,lon:125.75}],
-"Norway":[{n:"Oslo",lat:59.91,lon:10.75},{n:"Bergen",lat:60.39,lon:5.32},{n:"Tromsø",lat:69.65,lon:18.95},{n:"Svalbard",lat:78.22,lon:15.65}],
-"Oman":[{n:"Muscat",lat:23.61,lon:58.59},{n:"Salalah",lat:17.01,lon:54.09}],
-"Pakistan":[{n:"Islamabad",lat:33.72,lon:73.06},{n:"Karachi",lat:24.86,lon:67.01},{n:"Lahore",lat:31.55,lon:74.34},{n:"Peshawar",lat:34.01,lon:71.58},{n:"Quetta",lat:30.19,lon:67.02},{n:"Gilgit",lat:35.92,lon:74.31},{n:"Muzaffarabad",lat:34.37,lon:73.47},{n:"Multan",lat:30.20,lon:71.43},{n:"Faisalabad",lat:31.42,lon:73.08},{n:"Hyderabad",lat:25.37,lon:68.37},{n:"Sukkur",lat:27.70,lon:68.87},{n:"Turbat",lat:26.00,lon:63.04},{n:"Skardu",lat:35.30,lon:75.63},{n:"Rawalpindi",lat:33.60,lon:73.04}],
-"Peru":[{n:"Lima",lat:-12.05,lon:-77.04},{n:"Cusco",lat:-13.53,lon:-71.97},{n:"Iquitos",lat:-3.75,lon:-73.24}],
-"Philippines":[{n:"Manila",lat:14.60,lon:120.98},{n:"Cebu City",lat:10.32,lon:123.90},{n:"Davao",lat:7.07,lon:125.61}],
-"Poland":[{n:"Warsaw",lat:52.23,lon:21.01},{n:"Kraków",lat:50.06,lon:19.94},{n:"Gdańsk",lat:54.35,lon:18.65}],
-"Portugal":[{n:"Lisbon",lat:38.72,lon:-9.14},{n:"Porto",lat:41.15,lon:-8.62},{n:"Faro",lat:37.02,lon:-7.93}],
-"Qatar":[{n:"Doha",lat:25.29,lon:51.53}],
-"Romania":[{n:"Bucharest",lat:44.43,lon:26.10},{n:"Cluj-Napoca",lat:46.77,lon:23.60}],
-"Russia":[{n:"Moscow",lat:55.75,lon:37.62},{n:"St. Petersburg",lat:59.94,lon:30.32},{n:"Novosibirsk",lat:55.03,lon:82.92},{n:"Yakutsk",lat:62.03,lon:129.73},{n:"Murmansk",lat:68.97,lon:33.09},{n:"Vladivostok",lat:43.10,lon:131.87},{n:"Verkhoyansk",lat:67.55,lon:133.38}],
-"Saudi Arabia":[{n:"Riyadh",lat:24.69,lon:46.72},{n:"Jeddah",lat:21.54,lon:39.17},{n:"Abha",lat:18.22,lon:42.50},{n:"Tabuk",lat:28.38,lon:36.58}],
-"Senegal":[{n:"Dakar",lat:14.72,lon:-17.47}],
-"Serbia":[{n:"Belgrade",lat:44.80,lon:20.46}],
-"Slovakia":[{n:"Bratislava",lat:48.15,lon:17.11}],
-"Somalia":[{n:"Mogadishu",lat:2.05,lon:45.34}],
-"South Africa":[{n:"Cape Town",lat:-33.93,lon:18.42},{n:"Johannesburg",lat:-26.20,lon:28.04},{n:"Durban",lat:-29.87,lon:31.02},{n:"Pretoria",lat:-25.74,lon:28.19}],
-"South Korea":[{n:"Seoul",lat:37.57,lon:126.98},{n:"Busan",lat:35.10,lon:129.03},{n:"Jeju",lat:33.50,lon:126.53}],
-"Spain":[{n:"Madrid",lat:40.42,lon:-3.70},{n:"Barcelona",lat:41.39,lon:2.15},{n:"Seville",lat:37.39,lon:-5.99},{n:"Valencia",lat:39.47,lon:-0.38},{n:"Granada",lat:37.18,lon:-3.60}],
-"Sri Lanka":[{n:"Colombo",lat:6.93,lon:79.85},{n:"Kandy",lat:7.29,lon:80.63}],
-"Sudan":[{n:"Khartoum",lat:15.55,lon:32.53}],
-"Sweden":[{n:"Stockholm",lat:59.33,lon:18.07},{n:"Gothenburg",lat:57.71,lon:11.97},{n:"Kiruna",lat:67.86,lon:20.23}],
-"Switzerland":[{n:"Geneva",lat:46.20,lon:6.14},{n:"Zurich",lat:47.38,lon:8.54},{n:"Davos",lat:46.80,lon:9.84}],
-"Syria":[{n:"Damascus",lat:33.51,lon:36.29},{n:"Aleppo",lat:36.20,lon:37.16}],
-"Taiwan":[{n:"Taipei",lat:25.05,lon:121.54},{n:"Kaohsiung",lat:22.63,lon:120.27}],
-"Tajikistan":[{n:"Dushanbe",lat:38.56,lon:68.78},{n:"Khorog",lat:37.49,lon:71.55}],
-"Tanzania":[{n:"Dar es Salaam",lat:-6.79,lon:39.21},{n:"Zanzibar",lat:-6.16,lon:39.19}],
-"Thailand":[{n:"Bangkok",lat:13.75,lon:100.52},{n:"Chiang Mai",lat:18.79,lon:98.98},{n:"Phuket",lat:7.91,lon:98.40}],
-"Tunisia":[{n:"Tunis",lat:36.82,lon:10.18},{n:"Tozeur",lat:33.92,lon:8.13}],
-"Turkey":[{n:"Istanbul",lat:41.01,lon:28.96},{n:"Ankara",lat:39.93,lon:32.86},{n:"Antalya",lat:36.90,lon:30.70},{n:"Erzurum",lat:39.91,lon:41.27},{n:"Izmir",lat:38.42,lon:27.14}],
-"Turkmenistan":[{n:"Ashgabat",lat:37.95,lon:58.39}],
-"UAE":[{n:"Dubai",lat:25.20,lon:55.27},{n:"Abu Dhabi",lat:24.47,lon:54.37}],
-"Uganda":[{n:"Kampala",lat:0.32,lon:32.58}],
-"UK":[{n:"London",lat:51.51,lon:-0.13},{n:"Manchester",lat:53.48,lon:-2.24},{n:"Edinburgh",lat:55.95,lon:-3.19},{n:"Birmingham",lat:52.49,lon:-1.90},{n:"Cardiff",lat:51.48,lon:-3.18},{n:"Lerwick (Shetland)",lat:60.15,lon:-1.15}],
-"Ukraine":[{n:"Kyiv",lat:50.45,lon:30.52},{n:"Odessa",lat:46.48,lon:30.73},{n:"Kharkiv",lat:49.99,lon:36.23}],
-"Uruguay":[{n:"Montevideo",lat:-34.91,lon:-56.19}],
-"USA":[{n:"New York",lat:40.71,lon:-74.01},{n:"Los Angeles",lat:34.05,lon:-118.24},{n:"Chicago",lat:41.88,lon:-87.63},{n:"Houston",lat:29.76,lon:-95.37},{n:"Miami",lat:25.77,lon:-80.19},{n:"Seattle",lat:47.61,lon:-122.33},{n:"Denver",lat:39.74,lon:-104.98},{n:"Phoenix",lat:33.45,lon:-112.07},{n:"Dallas",lat:32.78,lon:-96.80},{n:"Boston",lat:42.36,lon:-71.06},{n:"Minneapolis",lat:44.98,lon:-93.27},{n:"Anchorage",lat:61.22,lon:-149.90},{n:"Honolulu",lat:21.31,lon:-157.85}],
-"Uzbekistan":[{n:"Tashkent",lat:41.30,lon:69.24},{n:"Samarkand",lat:39.65,lon:66.96},{n:"Termiz",lat:37.22,lon:67.28}],
-"Venezuela":[{n:"Caracas",lat:10.49,lon:-66.88},{n:"Maracaibo",lat:10.66,lon:-71.61}],
-"Vietnam":[{n:"Hanoi",lat:21.03,lon:105.84},{n:"Ho Chi Minh City",lat:10.82,lon:106.63},{n:"Da Nang",lat:16.05,lon:108.22}],
-"Yemen":[{n:"Sanaa",lat:15.37,lon:44.19},{n:"Aden",lat:12.79,lon:45.04}],
-"Zambia":[{n:"Lusaka",lat:-15.42,lon:28.28}],
-"Zimbabwe":[{n:"Harare",lat:-17.83,lon:31.05}]
-};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8","#eab308"];
+function kpi(label,val,note){return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val">'+esc(val)+'</div><div class="note">'+esc(note||"")+"</div></div>";}
+function fail(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";}
+function stamp(extra){$("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(extra?" · "+extra:"");}
+function barChart(id,labels,data,label,horizontal){
+  return new Chart($(id),{type:"bar",data:{labels:labels,datasets:[{label:label||"",data:data,
+    backgroundColor:labels.map((_,i)=>PALETTE[i%PALETTE.length]+"CC"),borderRadius:5}]},
+    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#cbd5e1",font:{size:11}},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+function lineChart(id,labels,datasets){
+  return new Chart($(id),{type:"line",data:{labels:labels,datasets:datasets.map((d,i)=>({label:d.label,data:d.data,
+    borderColor:PALETTE[i%PALETTE.length],backgroundColor:PALETTE[i%PALETTE.length],borderWidth:2.2,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:12},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}}}}});}
 
-const VAR_CONFIG={
-  temperature_2m_max:{label:"Max Temp",unit:"°C",color:"#ef4444",palette:["#bfdbfe","#60a5fa","#f97316","#ef4444","#991b1b"],low:-20,high:45},
-  temperature_2m_min:{label:"Min Temp",unit:"°C",color:"#3b82f6",palette:["#1e40af","#3b82f6","#67e8f9","#fde68a","#fca5a5"],low:-40,high:30},
-  precipitation_sum:{label:"Precipitation",unit:"mm",color:"#0d9488",palette:["#fef9c3","#86efac","#22d3ee","#0284c7","#1e3a5f"],low:0,high:3000},
-  wind_speed_10m_max:{label:"Wind Speed",unit:"km/h",color:"#7c3aed",palette:["#f5f3ff","#c4b5fd","#7c3aed","#4c1d95","#1e1b4b"],low:0,high:80}
-};
+const CITIES=[["Islamabad",33.69,73.04],["Karachi",24.86,67.0],["Lahore",31.55,74.34],["Muzaffargarh",30.07,71.19],["Peshawar",34.01,71.58],["Quetta",30.18,66.99]];
 
-// ── STATE ─────────────────────────────────────────────────────────
-let currentVar="temperature_2m_max",currentCity=null,currentData=null,smoothWindow=1,aggMode="yearly";
-let chartTS=null,chartBar=null,chartAnom=null,chartSeasonal=null,chartHist=null;
-let mapSvg=null,mapProjection=null,mapZoom=null,mapData={};
-// Cache: cacheKey → processed data object
-const dataCache=new Map();
-// Rate-limit guard
-let lastFetchTime=0;
-const MIN_GAP_MS=1500; // 1.5 s between API calls
-
-// ── INIT ─────────────────────────────────────────────────────────
-window.addEventListener('DOMContentLoaded',()=>{
-  populateCities();populateYears();
-  requestAnimationFrame(()=>setTimeout(initMap,100));
-});
-
-function populateCities(){
-  const cEl=document.getElementById('country-select'),cityEl=document.getElementById('city-select');
-  Object.keys(CITIES).sort().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;cEl.appendChild(o);});
-  cEl.addEventListener('change',()=>{
-    const c=cEl.value;cityEl.innerHTML='<option value="">— Select city —</option>';currentCity=null;
-    if(c&&CITIES[c]){cityEl.disabled=false;CITIES[c].forEach(city=>{const o=document.createElement('option');o.value=JSON.stringify({n:city.n,lat:city.lat,lon:city.lon});o.textContent=city.n;cityEl.appendChild(o);});}
-    else cityEl.disabled=true;
-  });
-  cityEl.addEventListener('change',function(){try{currentCity=this.value?JSON.parse(this.value):null;}catch(e){currentCity=null;}});
-}
-function populateYears(){
-  const sy=document.getElementById('year-start'),ey=document.getElementById('year-end');
-  for(let y=2026;y>=1950;y--){
-    const o1=document.createElement('option');o1.value=y;o1.textContent=y;if(y===1990)o1.selected=true;sy.appendChild(o1);
-    const o2=document.createElement('option');o2.value=y;o2.textContent=y;if(y===2026)o2.selected=true;ey.appendChild(o2);
-  }
-}
-function setVar(btn){
-  document.querySelectorAll('.var-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');currentVar=btn.dataset.var;
-  document.getElementById('map-var-label').textContent=VAR_CONFIG[currentVar].label;
-  updateLegends();
-  if(currentData){renderAllCharts(currentData);updateKPIs(currentData);updateSidebarStats(currentData);}
-}
-function onAggChange(){
-  aggMode=document.getElementById('agg-select').value;
-  if(currentData){renderAllCharts(currentData);updateKPIs(currentData);updateSidebarStats(currentData);}
-}
-function setSmooth(w,btn){
-  document.querySelectorAll('.ts-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');smoothWindow=w;
-  if(currentData)renderTS(currentData);
-}
-function switchTab(id,btn){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
-  if(currentData)requestAnimationFrame(()=>{if(id==='bar')renderBar(currentData);if(id==='anom')renderAnomaly(currentData);});
-}
-
-function updateLegends(){
-  const cfg=VAR_CONFIG[currentVar];
-  const isT=currentVar.includes('temperature'),isP=currentVar==='precipitation_sum';
-  // TS
-  document.getElementById('ts-swatch').style.background=cfg.color;
-  document.getElementById('ts-leg-main').textContent=`${cfg.label} — observed values`;
-  // Bar
-  const ab=isT?'warmer than average':isP?'wetter / more rainfall':'stronger wind';
-  const bl=isT?'cooler than average':isP?'drier / less rainfall':'lighter wind';
-  document.getElementById('bar-leg-above').innerHTML=`&#x1F534; Above period mean &mdash; ${ab}`;
-  document.getElementById('bar-leg-below').innerHTML=`&#x1F535; Below period mean &mdash; ${bl}`;
-  // Anomaly
-  const ap=isT?'Positive anomaly — warmer than average (warming signal)':isP?'Positive anomaly — wetter than average':'Positive anomaly — windier';
-  const an=isT?'Negative anomaly — cooler than average (cooling signal)':isP?'Negative anomaly — drier than average':'Negative anomaly — calmer';
-  document.getElementById('anom-leg-pos').innerHTML='&#x1F534; '+ap;
-  document.getElementById('anom-leg-neg').innerHTML='&#x1F535; '+an;
-  // Seasonal
-  document.getElementById('seas-swatch-lo').style.background=cfg.palette[0];
-  document.getElementById('seas-swatch-hi').style.background=cfg.color;
-  document.getElementById('seas-leg-lo').textContent=isT?'Cool / cold months':isP?'Dry months':'Calm months';
-  document.getElementById('seas-leg-hi').textContent=isT?'Hot / warm months':isP?'Wet months':'Windy months';
-  // Hist
-  document.getElementById('hist-swatch-lo').style.background=cfg.palette[1]||'#60a5fa';
-  document.getElementById('hist-swatch-hi').style.background=cfg.color;
-  document.getElementById('hist-leg-lo').textContent=`Low ${cfg.label} bins (less frequent)`;
-  document.getElementById('hist-leg-hi').textContent=`High ${cfg.label} bins (most frequent)`;
-}
-
-// ── RATE BANNER ──────────────────────────────────────────────────
-function showBanner(show,msg=''){
-  const el=document.getElementById('rate-banner');
-  el.classList.toggle('show',show);
-  if(msg)document.getElementById('rate-msg').textContent=msg;
-}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
-
-// ── FETCH WITH RETRY + BACKOFF ────────────────────────────────────
-async function fetchWithRetry(url,maxRetries=3){
-  let delay=2000;
-  for(let attempt=1;attempt<=maxRetries;attempt++){
-    const now=Date.now();
-    const wait=Math.max(0,MIN_GAP_MS-(now-lastFetchTime));
-    if(wait>0)await sleep(wait);
-    lastFetchTime=Date.now();
-    showBanner(false);
-    const resp=await fetch(url);
-    if(resp.ok)return resp.json();
-    if(resp.status===429){
-      const secs=(delay/1000).toFixed(0);
-      showBanner(true,`Rate limit (429) — retrying in ${secs}s (attempt ${attempt}/${maxRetries}). Caching keeps future calls instant.`);
-      await sleep(delay);
-      delay*=2;
-      continue;
-    }
-    throw new Error(`API error ${resp.status}: ${resp.statusText}`);
-  }
-  throw new Error('Rate limit exceeded. Please wait 30 seconds, then try again.');
-}
-
-// ── MAIN FETCH ────────────────────────────────────────────────────
-async function fetchData(){
-  if(!currentCity){const ce=document.getElementById('city-select');if(ce.value)try{currentCity=JSON.parse(ce.value);}catch(e){};}
-  if(!currentCity){alert('Please select a country and city first.');return;}
-  const yStart=+document.getElementById('year-start').value,yEnd=+document.getElementById('year-end').value;
-  if(yStart>=yEnd){alert('Start year must be before end year.');return;}
-
-  // ── CACHE HIT → instant, no API call ─────────────────────────
-  const cacheKey=`${currentCity.lat},${currentCity.lon},${yStart},${yEnd}`;
-  if(dataCache.has(cacheKey)){
-    showBanner(false);
-    applyData(dataCache.get(cacheKey));
-    document.getElementById('map-info').textContent=`${currentCity.n} · cached · ${VAR_CONFIG[currentVar].label}`;
-    return;
-  }
-
-  const btn=document.getElementById('fetch-btn');
-  btn.disabled=true;btn.innerHTML='<span>&#x23F3;</span> Loading…';
-  document.getElementById('ts-loader').style.display='flex';
-  document.getElementById('loading-msg').textContent='Fetching climate records…';
-  document.getElementById('kpi-location').textContent=currentCity.n;
-  document.getElementById('kpi-coords').textContent=`${currentCity.lat.toFixed(2)}°N, ${currentCity.lon.toFixed(2)}°E`;
-
+let annual={},c1,c2;
+async function load(){
   try{
-    const vars='temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max';
-    const today=new Date();
-    const isCurrentYear=yEnd===today.getFullYear();
-    // ERA5 archive has ~5-day reporting latency; buffer 6 days back from today to avoid requesting unavailable dates
-    const safeToday=new Date(today.getTime()-6*24*60*60*1000);
-    const endDateStr=isCurrentYear?safeToday.toISOString().slice(0,10):`${yEnd}-12-31`;
-    const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${currentCity.lat}&longitude=${currentCity.lon}&start_date=${yStart}-01-01&end_date=${endDateStr}&daily=${vars}&timezone=auto`;
-    const json=await fetchWithRetry(url);
-    if(!json.daily||!json.daily.time||json.daily.time.length===0)throw new Error('No data returned for this location/period.');
-    const processed=processData(json,yStart,yEnd);
-    processed.city=currentCity;processed.yStart=yStart;processed.yEnd=yEnd;
-    dataCache.set(cacheKey,processed);
-    applyData(processed);
-  }catch(err){
-    console.error(err);showBanner(true,err.message);
-    alert('Failed to fetch data.\n\n'+err.message);
-  }
-  btn.disabled=false;btn.innerHTML='<span>&#x1F50D;</span> Analyse Climate Data';
-  document.getElementById('ts-loader').style.display='none';
-  showBanner(false);
+    const end=new Date().getFullYear()-1;
+    await Promise.all(CITIES.map(async([name,lat,lon])=>{
+      const url="https://archive-api.open-meteo.com/v1/archive?latitude="+lat+"&longitude="+lon+
+        "&start_date=1990-01-01&end_date="+end+"-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=auto";
+      const j=await (await fetch(url)).json();
+      const byYear={};
+      j.daily.time.forEach((t,i)=>{const y=+t.slice(0,4);(byYear[y]=byYear[y]||{t:[],p:0});
+        if(j.daily.temperature_2m_mean[i]!=null)byYear[y].t.push(j.daily.temperature_2m_mean[i]);
+        if(j.daily.precipitation_sum[i]!=null)byYear[y].p+=j.daily.precipitation_sum[i];});
+      annual[name]=Object.entries(byYear).map(([y,v])=>({year:+y,temp:v.t.reduce((a,b)=>a+b,0)/v.t.length,precip:v.p})).sort((a,b)=>a.year-b.year);
+    }));
+    render();stamp("Open-Meteo ERA5 archive");
+  }catch(e){fail(e);}
 }
+function trend(pts){const n=pts.length,sx=pts.reduce((a,p)=>a+p.year,0),sy=pts.reduce((a,p)=>a+p.v,0),
+  sxy=pts.reduce((a,p)=>a+p.year*p.v,0),sxx=pts.reduce((a,p)=>a+p.year*p.year,0);
+  return (n*sxy-sx*sy)/(n*sxx-sx*sx);}
+function render(){
+  const v=$("var").value;
+  const years=[...new Set(CITIES.flatMap(([n])=>(annual[n]||[]).map(d=>d.year)))].sort((a,b)=>a-b);
+  if(!years.length)return;
+  const isl=annual["Islamabad"]||[],last=isl[isl.length-1];
+  const slope=trend(isl.map(d=>({year:d.year,v:d.temp})));
+  $("kpis").innerHTML=kpi("Islamabad latest year",last?last.temp.toFixed(2)+" °C":"—",last?last.year+" mean":"")+
+    kpi("Islamabad warming trend","+"+(slope*10).toFixed(2)+" °C/decade","linear fit since 1990")+
+    kpi("Cities analysed",CITIES.length,"ERA5 grid cells")+
+    kpi("Record","1990–"+years[years.length-1],"daily data aggregated");
+  $("chart1-title").textContent=v==="temp"?"Annual mean temperature":"Annual precipitation";
+  $("chart1-sub").textContent=v==="temp"?"°C by city":"mm per year by city";
+  if(c1)c1.destroy();
+  c1=lineChart("chart1",years,CITIES.map(([name])=>{const m=new Map((annual[name]||[]).map(d=>[d.year,d[v]]));
+    return{label:name,data:years.map(y=>m.has(y)?+m.get(y).toFixed(2):null)};}));
+  const trends=CITIES.map(([name])=>({name,s:trend((annual[name]||[]).map(d=>({year:d.year,v:d.temp})))*10})).sort((a,b)=>b.s-a.s);
+  $("chart2-title").textContent="Warming rate by city";$("chart2-sub").textContent="°C per decade since 1990";
+  if(c2)c2.destroy();c2=barChart("chart2",trends.map(t=>t.name),trends.map(t=>+t.s.toFixed(3)),"°C/decade",true);
+  $("insights").innerHTML=[
+    "<strong>Fastest warming:</strong> "+esc(trends[0].name)+" at <strong>+"+trends[0].s.toFixed(2)+" °C/decade</strong>.",
+    "<strong>Slowest:</strong> "+esc(trends[trends.length-1].name)+" at +"+trends[trends.length-1].s.toFixed(2)+" °C/decade.",
+    "<strong>Method:</strong> ordinary least-squares trend on annual means of daily ERA5 data.",
+    "<strong>Note:</strong> reanalysis grid values, not station observations."
+  ].map(t=>'<div class="insight">'+t+"</div>").join("");
+  $("tbl-sub").textContent="Latest year by city";
+  $("tbl").innerHTML="<thead><tr><th>City</th><th>Mean temp (°C)</th><th>Precipitation (mm)</th><th>Warming (°C/decade)</th></tr></thead><tbody>"+
+    CITIES.map(([name])=>{const a=annual[name]||[],l=a[a.length-1];
+      return "<tr><td>"+esc(name)+"</td><td>"+(l?l.temp.toFixed(2):"—")+"</td><td>"+(l?l.precip.toFixed(0):"—")+
+      "</td><td>+"+(trend(a.map(d=>({year:d.year,v:d.temp})))*10).toFixed(2)+"</td></tr>";}).join("")+"</tbody>";
+}
+document.addEventListener("DOMContentLoaded",load);
 
-function applyData(processed){
-  currentData=processed;
-  updateLegends();renderAllCharts(processed);updateKPIs(processed);updateSidebarStats(processed);
-  document.getElementById('sidebar-stats').style.display='block';
-  spreadMapColors(processed.city,processed);
-  document.getElementById('map-info').textContent=`${processed.city.n} · ${processed.yStart}–${processed.yEnd} · ${VAR_CONFIG[currentVar].label}`;
-}
-
-// ── DATA PROCESSING ───────────────────────────────────────────────
-function processData(json,yStart,yEnd){
-  const dates=json.daily.time,result={};
-  ['temperature_2m_max','temperature_2m_min','precipitation_sum','wind_speed_10m_max'].forEach(v=>{
-    const raw=json.daily[v]||[];
-    const byY={};dates.forEach((d,i)=>{const yr=+d.slice(0,4);if(!byY[yr])byY[yr]=[];if(raw[i]!=null)byY[yr].push(raw[i]);});
-    const aY=[],aV=[];
-    for(let y=yStart;y<=yEnd;y++){if(byY[y]&&byY[y].length>200){aY.push(y);const a=byY[y];aV.push(v==='precipitation_sum'?a.reduce((x,b)=>x+b,0):a.reduce((x,b)=>x+b,0)/a.length);}}
-    const byYM={};dates.forEach((d,i)=>{const k=d.slice(0,7);if(!byYM[k])byYM[k]=[];if(raw[i]!=null)byYM[k].push(raw[i]);});
-    const mL=[],mV=[];
-    for(let y=yStart;y<=yEnd;y++){for(let m=1;m<=12;m++){const k=`${y}-${String(m).padStart(2,'0')}`;if(byYM[k]&&byYM[k].length>5){mL.push(k);const a=byYM[k];mV.push(v==='precipitation_sum'?a.reduce((x,b)=>x+b,0):a.reduce((x,b)=>x+b,0)/a.length);}}}
-    const byYS={};dates.forEach((d,i)=>{const yr=+d.slice(0,4),mo=+d.slice(5,7);let sn,sy=yr;if(mo===12){sn='DJF';sy=yr+1;}else if(mo<=2)sn='DJF';else if(mo<=5)sn='MAM';else if(mo<=8)sn='JJA';else sn='SON';const k=`${sy}-${sn}`;if(!byYS[k])byYS[k]=[];if(raw[i]!=null)byYS[k].push(raw[i]);});
-    const sL=[],sV=[];
-    for(let y=yStart;y<=yEnd;y++){['DJF','MAM','JJA','SON'].forEach(sn=>{const k=`${y}-${sn}`;if(byYS[k]&&byYS[k].length>15){sL.push(k);const a=byYS[k];sV.push(v==='precipitation_sum'?a.reduce((x,b)=>x+b,0)/3:a.reduce((x,b)=>x+b,0)/a.length);}});}
-    const byMC=Array.from({length:12},()=>[]);dates.forEach((d,i)=>{const m=+d.slice(5,7)-1;if(raw[i]!=null)byMC[m].push(raw[i]);});
-    const mm=byMC.map(a=>a.length?a.reduce((x,b)=>x+b,0)/a.length:null);
-    result[v]={years:aY,vals:aV,monthlyLabels:mL,monthlyVals:mV,seasonalLabels:sL,seasonalVals:sV,monthlyMean:mm};
-  });
-  return result;
-}
-function getActiveSeries(vd){
-  if(aggMode==='monthly')return{labels:vd.monthlyLabels,vals:vd.monthlyVals};
-  if(aggMode==='seasonal')return{labels:vd.seasonalLabels,vals:vd.seasonalVals};
-  return{labels:vd.years.map(String),vals:vd.vals};
-}
-function smoothArray(arr,w){if(w<=1)return arr;const h=Math.floor(w/2);return arr.map((_,i)=>{const s=arr.slice(Math.max(0,i-h),Math.min(arr.length,i+h+1));return s.reduce((a,b)=>a+b,0)/s.length;});}
-function linearTrend(xs,ys){const n=xs.length;if(n<2)return{slope:0,intercept:0,line:ys.slice()};const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let num=0,den=0;xs.forEach((x,i)=>{num+=(x-mx)*(ys[i]-my);den+=(x-mx)**2;});const s=den?num/den:0,ic=my-s*mx;return{slope:s,intercept:ic,line:xs.map(x=>s*x+ic)};}
-
-// ── RENDER ────────────────────────────────────────────────────────
-function renderAllCharts(d){renderTS(d);renderBar(d);renderAnomaly(d);renderSeasonal(d);renderHistogram(d);renderStatsTable(d);}
-function getVarData(d){return d[currentVar]||{years:[],vals:[],monthlyLabels:[],monthlyVals:[],seasonalLabels:[],seasonalVals:[],monthlyMean:[]};}
-function dc(ref){if(ref)try{ref.destroy();}catch(e){}return null;}
-
-function renderTS(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const sm=smoothArray(vals,smoothWindow),xs=vals.map((_,i)=>i),tr=linearTrend(xs,vals);
-  if(aggMode==='yearly'){const dt=(tr.slope*10).toFixed(3);document.getElementById('ts-trend-label').textContent=`Trend: ${+dt>=0?'+':''}${dt} ${cfg.unit}/decade`;}
-  else document.getElementById('ts-trend-label').textContent='';
-  const ctx=document.getElementById('chart-ts').getContext('2d');chartTS=dc(chartTS);
-  chartTS=new Chart(ctx,{type:'line',data:{labels,datasets:[
-    {label:`${cfg.label} (observed)`,data:sm,borderColor:cfg.color,backgroundColor:cfg.color+'18',borderWidth:smoothWindow>1?2.5:1.5,pointRadius:labels.length>100?0:smoothWindow>1?0:2.5,pointHoverRadius:5,fill:true,tension:0.35},
-    {label:'OLS Linear Trend',data:tr.line,borderColor:'#64748b',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0}
-  ]},options:{...cOpts(`${cfg.label} (${cfg.unit})`,true),scales:{x:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8',maxTicksLimit:labels.length>60?12:10,maxRotation:45}},y:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'},title:{display:true,text:`${cfg.label} (${cfg.unit})`,color:'#8794a8',font:{size:10}}}}}});
-}
-function renderBar(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
-  const colors=vals.map(v=>v>=mean?'#ef4444CC':'#3b82f6CC');
-  const ctx=document.getElementById('chart-bar').getContext('2d');chartBar=dc(chartBar);
-  chartBar=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:`${cfg.label} — Red=above mean / Blue=below mean`,data:vals,backgroundColor:colors,borderRadius:3,borderSkipped:false}]},options:cOpts(`${cfg.label} (${cfg.unit})`,true)});
-}
-function renderAnomaly(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
-  const anoms=vals.map(v=>+(v-mean).toFixed(3));
-  const ctx=document.getElementById('chart-anom').getContext('2d');chartAnom=dc(chartAnom);
-  chartAnom=new Chart(ctx,{type:'bar',data:{labels,datasets:[
-    {label:'Positive anomaly (Red = above mean)',data:anoms.map(a=>a>=0?a:null),backgroundColor:'#ef4444BB',borderRadius:3},
-    {label:'Negative anomaly (Blue = below mean)',data:anoms.map(a=>a<0?a:null),backgroundColor:'#3b82f6BB',borderRadius:3}
-  ]},options:{...cOpts(`Anomaly (${cfg.unit})`,true),scales:{x:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8',maxTicksLimit:10,maxRotation:45}},y:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'},title:{display:true,text:`Anomaly (${cfg.unit})`,color:'#8794a8',font:{size:10}}}}}});
-}
-function renderSeasonal(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const mv=vd.monthlyMean,valid=mv.filter(v=>v!==null);if(!valid.length)return;
-  const minV=Math.min(...valid),maxV=Math.max(...valid);
-  const norm=mv.map(v=>v!==null?(v-minV)/(maxV-minV||1):0.5);
-  const colors=norm.map(n=>iColor(cfg.palette[0],cfg.color,n));
-  const ctx=document.getElementById('chart-seasonal').getContext('2d');chartSeasonal=dc(chartSeasonal);
-  chartSeasonal=new Chart(ctx,{type:'bar',data:{labels:months,datasets:[{label:`${cfg.label} — color = relative intensity`,data:mv.map(v=>v!==null?+v.toFixed(2):null),backgroundColor:colors,borderRadius:4}]},options:cOpts(`${cfg.label} (${cfg.unit})`,true)});
-  document.getElementById('seasonal-sub').textContent=`Monthly climatology · ${data.yStart}–${data.yEnd}`;
-}
-function renderHistogram(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{vals}=getActiveSeries(vd);if(!vals.length)return;
-  const min=Math.min(...vals),max=Math.max(...vals),bins=14,bs=(max-min)/bins||1;
-  const counts=Array(bins).fill(0);
-  vals.forEach(v=>{let b=Math.floor((v-min)/bs);if(b>=bins)b=bins-1;if(b<0)b=0;counts[b]++;});
-  const labels=counts.map((_,i)=>(min+i*bs).toFixed(1)),freqs=counts.map(c=>+(c/vals.length*100).toFixed(1));
-  const maxC=Math.max(...counts)||1,colors=counts.map(c=>iColor(cfg.palette[1]||'#60a5fa',cfg.color,c/maxC));
-  const ctx=document.getElementById('chart-hist').getContext('2d');chartHist=dc(chartHist);
-  chartHist=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Frequency — color = density (low→high)',data:freqs,backgroundColor:colors,borderRadius:3}]},options:cOpts('Relative frequency (%)',true)});
-}
-function renderStatsTable(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
-  const rows=labels.map((lbl,i)=>{const v=vals[i],an=v-mean;const cls=Math.abs(an)<0.5?'anomaly-neutral':an>0?'anomaly-pos':'anomaly-neg';const bw=Math.min(100,Math.abs(v/(cfg.high||1)*100));return `<tr><td>${lbl}</td><td>${v.toFixed(2)}</td><td><span class="anomaly-chip ${cls}">${an>=0?'+':''}${an.toFixed(2)}</span></td><td><div class="anomaly-bar-wrap"><div class="anomaly-bar-bg"><div class="anomaly-bar-fill" style="width:${bw}%;background:${an>0?'#ef4444':'#3b82f6'}"></div></div><span style="font-size:10px;color:var(--text-muted);width:36px;text-align:right">${v.toFixed(1)}</span></div></td></tr>`;});
-  document.getElementById('stats-table-wrap').innerHTML=`<table class="stats-table"><thead><tr><th>Period</th><th>${cfg.label} (${cfg.unit})</th><th>Anomaly <span style="font-weight:400;text-transform:none">(&#x1F534;=warm/wet &#x1F535;=cool/dry)</span></th><th>Magnitude</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-}
-
-function updateKPIs(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const mean=vals.reduce((a,b)=>a+b,0)/vals.length,maxV=Math.max(...vals),minV=Math.min(...vals);
-  const mxI=vals.indexOf(maxV),mnI=vals.indexOf(minV);
-  document.getElementById('kpi-mean-num').textContent=mean.toFixed(1);document.getElementById('kpi-mean-unit').textContent=' '+cfg.unit;document.getElementById('kpi-mean-label').textContent=`${data.yStart}–${data.yEnd} · ${cfg.label}`;
-  document.getElementById('kpi-high-num').textContent=maxV.toFixed(1);document.getElementById('kpi-high-unit').textContent=' '+cfg.unit;document.getElementById('kpi-high-yr').textContent=`↑ Record high · ${labels[mxI]}`;
-  document.getElementById('kpi-low-num').textContent=minV.toFixed(1);document.getElementById('kpi-low-unit').textContent=' '+cfg.unit;document.getElementById('kpi-low-yr').textContent=`↓ Record low · ${labels[mnI]}`;
-  if(data.city){document.getElementById('kpi-location').textContent=data.city.n;document.getElementById('kpi-coords').textContent=`${data.city.lat.toFixed(2)}°, ${data.city.lon.toFixed(2)}°`;}
-}
-function updateSidebarStats(data){
-  const vd=getVarData(data),cfg=VAR_CONFIG[currentVar];
-  const{labels,vals}=getActiveSeries(vd);if(!vals.length)return;
-  const n=vals.length,mean=vals.reduce((a,b)=>a+b,0)/n,std=Math.sqrt(vals.reduce((a,v)=>a+(v-mean)**2,0)/Math.max(1,n-1));
-  const maxV=Math.max(...vals),minV=Math.min(...vals);
-  document.getElementById('st-mean').textContent=mean.toFixed(2);document.getElementById('st-unit-mean').textContent=cfg.unit;
-  document.getElementById('st-std').textContent=std.toFixed(2);
-  document.getElementById('st-max').textContent=maxV.toFixed(2);document.getElementById('st-max-yr').textContent=labels[vals.indexOf(maxV)];
-  document.getElementById('st-min').textContent=minV.toFixed(2);document.getElementById('st-min-yr').textContent=labels[vals.indexOf(minV)];
-  if(aggMode==='yearly'&&vd.years.length>1){const t=linearTrend(vd.years.map((_,i)=>i),vd.vals),dt=t.slope*10;document.getElementById('st-trend').textContent=`${dt>=0?'+':''}${dt.toFixed(3)} ${cfg.unit}/dec`;document.getElementById('st-trend').style.color=dt>0.1?'var(--hot)':dt<-0.1?'var(--cold)':'var(--text-primary)';}
-  else{document.getElementById('st-trend').textContent='N/A (use Annual)';document.getElementById('st-trend').style.color='var(--text-muted)';}
-}
-
-// ── MAP ────────────────────────────────────────────────────────────
-async function initMap(){
-  const c=document.getElementById('world-map-container'),W=c.clientWidth||800,H=c.clientHeight||420;
-  mapProjection=d3.geoNaturalEarth1().scale(W/6.3).translate([W/2,H/2]);
-  const pg=d3.geoPath().projection(mapProjection);
-  const svg=d3.select('#world-map-container').append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet').style('display','block').style('width','100%').style('height','100%');
-  mapSvg=svg;svg.append('rect').attr('width',W).attr('height',H).attr('fill','#cce4f5');
-  const g=svg.append('g').attr('class','map-g');
-  mapZoom=d3.zoom().scaleExtent([1,8]).on('zoom',e=>g.attr('transform',e.transform));svg.call(mapZoom);
-  try{
-    const world=await d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
-    const countries=topojson.feature(world,world.objects.countries),isoL=getISO();
-    g.selectAll('.country-path').data(countries.features).enter().append('path')
-      .attr('class','country-path').attr('d',pg).attr('fill','#b8d4e8')
-      .on('mousemove',function(ev,d){
-        const name=isoL[+d.id]||'Unknown',val=mapData[+d.id],cfg=VAR_CONFIG[currentVar];
-        const tt=document.getElementById('map-tooltip'),rect=c.getBoundingClientRect();
-        tt.style.display='block';tt.style.left=(ev.clientX-rect.left+12)+'px';tt.style.top=(ev.clientY-rect.top-10)+'px';
-        tt.innerHTML=`<b>${name}</b>${val!==undefined?`<br>${cfg.label}: <b>${val.toFixed(1)} ${cfg.unit}</b>`:''}`;
-      })
-      .on('mouseleave',()=>{document.getElementById('map-tooltip').style.display='none';})
-      .on('click',function(ev,d){
-        const name=isoL[+d.id];if(!name)return;
-        const match=Object.keys(CITIES).find(k=>k.toLowerCase()===name.toLowerCase()||name.toLowerCase().includes(k.toLowerCase())||k.toLowerCase().includes(name.toLowerCase()));
-        if(match){const ce=document.getElementById('country-select');ce.value=match;ce.dispatchEvent(new Event('change'));setTimeout(()=>{const cs=document.getElementById('city-select');if(cs.options.length>1){cs.selectedIndex=1;cs.dispatchEvent(new Event('change'));fetchData();}},120);}
-        d3.selectAll('.country-path').classed('selected',false);d3.select(this).classed('selected',true);
-        document.getElementById('map-info').textContent=name+(match?' · Loading…':' · No station data');
-      });
-    g.append('path').datum(d3.geoGraticule()()).attr('d',pg).attr('fill','none').attr('stroke','#a0bcd0').attr('stroke-width',0.3).attr('opacity',0.5);
-    g.append('path').datum(topojson.mesh(world,world.objects.countries,(a,b)=>a!==b)).attr('d',pg).attr('fill','none').attr('stroke','#fff').attr('stroke-width',0.4);
-  }catch(e){console.warn('Map error:',e);document.getElementById('map-info').textContent='Map unavailable';}
-}
-function getISO(){return{4:"Afghanistan",8:"Albania",12:"Algeria",24:"Angola",32:"Argentina",36:"Australia",40:"Austria",50:"Bangladesh",56:"Belgium",68:"Bolivia",76:"Brazil",100:"Bulgaria",116:"Cambodia",120:"Cameroon",124:"Canada",152:"Chile",156:"China",170:"Colombia",180:"Congo (DRC)",203:"Czech Republic",208:"Denmark",218:"Ecuador",818:"Egypt",231:"Ethiopia",246:"Finland",250:"France",276:"Germany",288:"Ghana",300:"Greece",356:"India",360:"Indonesia",364:"Iran",368:"Iraq",372:"Ireland",376:"Israel",380:"Italy",392:"Japan",400:"Jordan",398:"Kazakhstan",404:"Kenya",408:"North Korea",410:"South Korea",422:"Lebanon",428:"Latvia",440:"Lithuania",458:"Malaysia",484:"Mexico",496:"Mongolia",504:"Morocco",524:"Nepal",528:"Netherlands",554:"New Zealand",566:"Nigeria",578:"Norway",586:"Pakistan",604:"Peru",608:"Philippines",616:"Poland",620:"Portugal",634:"Qatar",642:"Romania",643:"Russia",682:"Saudi Arabia",686:"Senegal",703:"Slovakia",706:"Somalia",710:"South Africa",724:"Spain",144:"Sri Lanka",736:"Sudan",752:"Sweden",756:"Switzerland",760:"Syria",762:"Tajikistan",764:"Thailand",792:"Turkey",800:"Uganda",804:"Ukraine",784:"UAE",840:"USA",858:"Uruguay",860:"Uzbekistan",704:"Vietnam",887:"Yemen",894:"Zambia",716:"Zimbabwe",826:"UK",434:"Libya"};}
-function colorCountries(vals){
-  if(!mapSvg)return;const cfg=VAR_CONFIG[currentVar];
-  const cs=d3.scaleSequential().domain([cfg.low,cfg.high]).interpolator(d3.interpolateRgbBasis(cfg.palette));
-  vals.forEach(({iso,value})=>{mapData[iso]=value;});
-  mapSvg.selectAll('.country-path').each(function(d){const v=mapData[+d.id];if(v!==undefined)d3.select(this).attr('fill',cs(v));});
-  renderMapLegend(cs,cfg);
-}
-function renderMapLegend(cs,cfg){
-  const ex=document.querySelector('.map-legend');if(ex)ex.remove();
-  const c=document.getElementById('world-map-container'),div=document.createElement('div');div.className='map-legend';
-  const steps=12,gs=Array.from({length:steps},(_,i)=>cs(cfg.low+(cfg.high-cfg.low)*i/(steps-1)));
-  div.innerHTML=`<div class="legend-title">${cfg.label} (${cfg.unit})</div><div class="legend-gradient" style="background:linear-gradient(to right,${gs.join(',')})"></div><div class="legend-ticks"><span>${cfg.low}</span><span>${((cfg.low+cfg.high)/2).toFixed(0)}</span><span>${cfg.high}</span></div>`;
-  c.appendChild(div);
-}
-function zoomIn(){if(mapSvg)mapSvg.transition().call(mapZoom.scaleBy,1.6);}
-function zoomOut(){if(mapSvg)mapSvg.transition().call(mapZoom.scaleBy,0.625);}
-function resetZoom(){if(mapSvg)mapSvg.transition().call(mapZoom.transform,d3.zoomIdentity);}
-function spreadMapColors(city,data){
-  const isoLat={4:34,8:41,12:28,24:-12,32:-34,36:-25,40:47,50:24,56:50,68:-16,76:-15,100:43,116:13,120:4,124:60,152:-30,156:35,170:4,180:-4,208:56,218:-2,818:26,231:9,246:62,250:46,276:51,288:8,300:38,356:21,360:-5,364:32,368:33,372:53,376:32,380:42,392:36,400:31,398:51,404:-1,408:40,410:37,422:34,440:55,458:3,484:24,504:32,528:52,554:-41,566:10,578:60,586:30,604:-12,608:13,616:52,620:39,634:25,642:44,643:60,682:24,686:14,706:2,710:-29,724:40,762:39,764:13,792:39,804:49,784:24,840:37,858:-33,860:41,704:16,887:15,894:-15,716:-20,826:51,496:47,434:27,756:47,203:50};
-  const vals=Object.entries(isoLat).map(([iso,lat])=>{
-    let a;if(currentVar==='temperature_2m_max')a=38-Math.abs(lat)*0.55+(Math.random()-.5)*4;
-    else if(currentVar==='temperature_2m_min')a=18-Math.abs(lat)*0.65+(Math.random()-.5)*3;
-    else if(currentVar==='precipitation_sum')a=200+Math.max(0,2200-Math.abs(lat-5)*28)+(Math.random()-.5)*400;
-    else a=18+Math.abs(lat)*.35+(Math.random()-.5)*8;
-    return{iso:+iso,value:+a.toFixed(1)};
-  });
-  colorCountries(vals);
-}
-function cOpts(yLabel='',leg=false){return{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:leg,position:'top',labels:{boxWidth:12,font:{family:'Inter',size:11},color:'#4a5568'}},tooltip:{backgroundColor:'rgba(26,35,50,.92)',titleFont:{family:'JetBrains Mono',size:11},bodyFont:{family:'JetBrains Mono',size:12},padding:10,cornerRadius:7}},scales:{x:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8',maxTicksLimit:10,maxRotation:45}},y:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'},title:{display:!!yLabel,text:yLabel,color:'#8794a8',font:{size:10,family:'Inter'}}}}};}
-function hexToRgb(h){const x=h.replace('#','').slice(0,6);return[parseInt(x.slice(0,2),16),parseInt(x.slice(2,4),16),parseInt(x.slice(4,6),16)];}
-function iColor(c1,c2,t){try{const[r1,g1,b1]=hexToRgb(c1),[r2,g2,b2]=hexToRgb(c2);return `rgb(${Math.round(r1+(r2-r1)*t)},${Math.round(g1+(g2-g1)*t)},${Math.round(b1+(b2-b1)*t)})`;}catch(e){return'#60a5fa';}}
-</script>
-</body>
-</html>
+</script></body></html>

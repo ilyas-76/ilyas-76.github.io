@@ -3,345 +3,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Energy Storage & Battery Analytics | AlphaStatLab</title>
+<title>Electricity Mix & Storage Readiness Analytics | AlphaStatLab</title>
+<meta name="description" content="Generation mix that storage must balance — live World Bank data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta property="og:title" content="Electricity Mix & Storage Readiness Analytics | AlphaStatLab">
+<meta property="og:description" content="Generation mix that storage must balance — live World Bank data">
+<meta property="og:type" content="website">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#010d1a;--bg2:#021022;--surface:rgba(0,220,130,0.03);
-  --border:rgba(0,220,130,0.1);--border2:rgba(0,220,130,0.06);
-  --green:#00dc82;--green2:#00f594;--teal:#00b4d8;
-  --yellow:#f0c040;--red:#f05060;--purple:#b060f0;
-  --text:#b8d8c8;--muted:#2a5a3a;--dim:#061418;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden;}
-
-/* Animated background */
-body::before{
-  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
-  background-image:linear-gradient(rgba(0,220,130,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,130,0.025) 1px,transparent 1px);
-  background-size:60px 60px;pointer-events:none;z-index:0;
-}
-body::after{
-  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
-  background:radial-gradient(ellipse 80% 50% at 30% 20%, rgba(0,220,130,0.08) 0%, transparent 60%);
-  pointer-events:none;z-index:0;
-}
-
-/* Header */
-.header{
-  background:var(--bg2);border-bottom:1px solid var(--border);
-  padding:0 36px;display:flex;align-items:stretch;
-  position:relative;z-index:5;
-}
-.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),var(--teal),var(--green2),transparent);opacity:0.6;}
-.h-brand{padding:20px 28px 20px 0;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;margin-right:28px;}
-.h-brand h1{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--green2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0.02em;}
-.h-brand p{font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;}
-.h-tickers{display:flex;flex:1;gap:0;overflow-x:auto;}
-.ticker{
-  padding:12px 22px;border-right:1px solid var(--border2);
-  display:flex;flex-direction:column;justify-content:center;min-width:130px;
-  transition:all 0.3s ease;cursor:default;
-}
-.ticker:hover{background:rgba(0,220,130,0.04);transform:translateY(-2px);}
-.ticker-label{font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);}
-.ticker-val{font-family:'Space Mono',monospace;font-size:1rem;line-height:1.4;margin-top:2px;}
-.tv-up{color:var(--green2);}
-.tv-dn{color:var(--red);}
-.tv-neu{color:var(--teal);}
-.tv-warn{color:var(--yellow);}
-.ticker-delta{font-size:10px;margin-top:1px;}
-.h-time{padding:12px 0 12px 28px;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--green);opacity:0.6;display:flex;align-items:center;margin-left:auto;}
-
-.wrap{max-width:1440px;margin:0 auto;padding:22px 36px;position:relative;z-index:1;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(15px);}to{opacity:1;transform:none;}}
-@keyframes pulseGlow{0%,100%{box-shadow:0 0 5px rgba(0,220,130,0.2);}50%{box-shadow:0 0 20px rgba(0,220,130,0.4);}}
-
-.panel{background:var(--surface);border:1px solid var(--border);padding:20px;animation:fadeIn 0.6s ease both;position:relative;transition:all 0.3s ease;}
-.panel:hover{border-color:rgba(0,220,130,0.3);box-shadow:0 0 30px rgba(0,220,130,0.05);}
-.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--teal),transparent);opacity:0.4;}
-.pt{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--green);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
-.pt i{font-size:1rem;}
-.pt::after{content:'';flex:1;height:1px;background:var(--border);}
-.pm{font-size:9px;color:var(--muted);}
-
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
-.grid-21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
-
-/* KPI boxes */
-.kbox{
-  background:rgba(0,220,130,0.03);border:1px solid var(--border);
-  padding:16px 14px;animation:fadeIn 0.5s ease both;
-  position:relative;overflow:hidden;transition:all 0.3s ease;
-}
-.kbox:hover{transform:translateY(-3px);border-color:rgba(0,220,130,0.4);}
-.kbox::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
-.kbox:nth-child(1)::after{background:linear-gradient(90deg,var(--green),var(--green2));}
-.kbox:nth-child(2)::after{background:linear-gradient(90deg,var(--teal),var(--cyan));}
-.kbox:nth-child(3)::after{background:linear-gradient(90deg,var(--yellow),var(--orange));}
-.kbox:nth-child(4)::after{background:linear-gradient(90deg,var(--purple),var(--violet));}
-.kbox:nth-child(5)::after{background:linear-gradient(90deg,var(--red),var(--coral));}
-.kbox:nth-child(6)::after{background:linear-gradient(90deg,var(--green2),var(--green));}
-.kl{font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
-.kv{font-family:'Space Mono',monospace;font-size:1.5rem;line-height:1;color:var(--green2);font-weight:700;}
-.kv.t{color:var(--teal);}
-.kv.y{color:var(--yellow);}
-.kv.p{color:var(--purple);}
-.kv.r{color:var(--red);}
-.ks{font-size:10px;color:var(--muted);margin-top:5px;}
-.kd{font-size:10px;font-weight:600;margin-top:5px;}
-.ku{color:var(--green2);}
-.kdn{color:var(--red);}
-
-/* Battery visual */
-.batt-visual{display:flex;flex-direction:column;gap:10px;max-height:350px;overflow-y:auto;}
-.batt-row{display:flex;align-items:center;gap:10px;padding:4px 0;}
-.batt-name{font-size:10px;color:var(--text);width:85px;flex-shrink:0;font-family:'Space Mono',monospace;}
-.batt-outer{flex:1;height:14px;background:rgba(0,220,130,0.06);border:1px solid var(--border);border-radius:4px;overflow:hidden;position:relative;}
-.batt-fill{height:100%;transition:width 1.5s cubic-bezier(0.4,0,0.2,1);position:relative;border-radius:3px;}
-.batt-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,transparent,transparent 6px,rgba(0,0,0,0.15) 6px,rgba(0,0,0,0.15) 7px);}
-.batt-pct{font-family:'Space Mono',monospace;font-size:10px;width:44px;text-align:right;font-weight:600;}
-.batt-state{font-size:9px;width:70px;text-align:right;}
-
-/* SoH degradation */
-.soh-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:4px 0;}
-.soh-site{font-size:10px;width:100px;color:var(--muted);font-family:'Space Mono',monospace;}
-.soh-bar{flex:1;height:8px;background:rgba(0,220,130,0.08);border-radius:4px;overflow:hidden;}
-.soh-fill{height:100%;border-radius:4px;transition:width 1.5s cubic-bezier(0.4,0,0.2,1);}
-.soh-val{font-family:'Space Mono',monospace;font-size:10px;width:44px;text-align:right;font-weight:600;}
-
-.chart-h{position:relative;height:240px;}
-.chart-sm{height:200px;}
-
-/* Arbitrage table */
-.arb-table{width:100%;border-collapse:collapse;}
-.arb-table th{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;}
-.arb-table td{padding:8px 10px;border-bottom:1px solid var(--border2);font-size:11px;font-family:'Space Mono',monospace;}
-.arb-table tr:hover td{background:rgba(0,220,130,0.05);}
-.profit{color:var(--green2);font-weight:600;}
-.loss{color:var(--red);font-weight:600;}
-.neutral{color:var(--yellow);}
-
-.source-note{margin-top:20px;padding:14px 18px;background:rgba(0,220,130,0.02);border:1px solid var(--border);border-radius:8px;font-size:10px;color:var(--muted);line-height:1.8;font-family:'Space Mono',monospace;}
-.source-note strong{color:var(--green);}
-
-/* Scrollbar */
-::-webkit-scrollbar{width:6px;height:6px;}
-::-webkit-scrollbar-track{background:var(--dim);}
-::-webkit-scrollbar-thumb{background:var(--green);border-radius:3px;}
-
-@media (max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3,.grid-2,.grid-21{grid-template-columns:1fr;}}
+:root{--bg:#0a0e1a;--card:#0f1422;--card2:#141b2d;--border:rgba(56,189,248,.14);--primary:#38bdf8;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--purple:#8b5cf6;--text:#f1f5f9;--text2:#94a3b8;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(56,189,248,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(139,92,246,.08) 0%,transparent 50%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:600;padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card2);color:var(--text2);cursor:pointer;font-family:inherit}
+.chip.active{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:transparent}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.up{color:#34d399}.down{color:#f87171}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid rgba(56,189,248,.08)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
 </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="h-brand">
-    <h1><i class="fas fa-battery-full"></i> BESS Analytics</h1>
-    <p>AlphaStatLab · Energy Storage Intelligence</p>
-  </div>
-  <div class="h-tickers">
-    <div class="ticker"><div class="ticker-label">Total BESS Capacity</div><div class="ticker-val tv-up">48.2 GWh</div><div class="ticker-delta"><i class="fas fa-arrow-up"></i> +22.4% YoY</div></div>
-    <div class="ticker"><div class="ticker-label">Round-Trip Efficiency</div><div class="ticker-val tv-up">87.3%</div><div class="ticker-delta"><i class="fas fa-arrow-up"></i> +0.8pp</div></div>
-    <div class="ticker"><div class="ticker-label">Avg SoC (Fleet)</div><div class="ticker-val tv-warn">62.4%</div><div class="ticker-delta">Moderate</div></div>
-    <div class="ticker"><div class="ticker-label">Avg Cycle Count</div><div class="ticker-val tv-neu">1,234</div><div class="ticker-delta">of 4,000 rated</div></div>
-    <div class="ticker"><div class="ticker-label">Arbitrage Revenue</div><div class="ticker-val tv-up">$24.8M</div><div class="ticker-delta"><i class="fas fa-arrow-up"></i> +31.2%</div></div>
-    <div class="ticker"><div class="ticker-label">Avg Degradation</div><div class="ticker-val tv-dn">−4.2%</div><div class="ticker-delta"><i class="fas fa-arrow-down"></i> SoH decline</div></div>
-    <div class="ticker"><div class="ticker-label">Active Sites</div><div class="ticker-val tv-up">24</div><div class="ticker-delta">Global fleet</div></div>
-  </div>
-  <div class="h-time" id="clk">--:--:--</div>
-</div>
-
-<div class="wrap">
-
-  <!-- KPI boxes -->
-  <div class="grid-4">
-    <div class="kbox"><div class="kl"><i class="fas fa-database"></i> Installed Capacity</div><div class="kv">48.2 GWh</div><div class="ks">Global BESS fleet · 24 sites</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +8.6 GWh vs 2022</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-bolt"></i> Peak Discharge Power</div><div class="kv t">18.4 GW</div><div class="ks">4-hr equivalent duration</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +24.3% YoY</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-chart-line"></i> Yearly Energy Throughput</div><div class="kv y">89.4 TWh</div><div class="ks">Charge + discharge cycles</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +18.2% vs 2022</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-dollar-sign"></i> Total Arbitrage Revenue</div><div class="kv" style="color:var(--green2)">$24.8M</div><div class="ks">Annualized · all projects</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +31.2% YoY</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-chart-simple"></i> Round-Trip Efficiency</div><div class="kv">87.3%</div><div class="ks">Fleet average · LiFePO4</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +0.8pp vs baseline</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-heartbeat"></i> State of Health (avg)</div><div class="kv t">95.8%</div><div class="ks">Fleet avg · Best: 98.2%</div><div class="kd" style="color:var(--yellow)"><i class="fas fa-chart-line"></i> Monitoring 2 sites</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-chart-line"></i> LCOS (Lifecycle)</div><div class="kv y">$0.089/kWh</div><div class="ks">Levelized storage cost</div><div class="kd ku"><i class="fas fa-arrow-down"></i> −12.4% vs 2022</div></div>
-    <div class="kbox"><div class="kl"><i class="fas fa-chart-line"></i> Demand Charge Savings</div><div class="kv p">$8.4M</div><div class="ks">Peak shaving · commercial</div><div class="kd ku"><i class="fas fa-arrow-up"></i> +14.2% YoY</div></div>
-  </div>
-
-  <!-- SoC profiles + Charge-Discharge Chart -->
-  <div class="grid-21">
-    <div class="panel">
-      <div class="pt"><i class="fas fa-chart-line"></i> Charge/Discharge Cycle Profile <span class="pm">Site: Mojave-04 (Li-ion 120 MWh) · 72 Hours</span></div>
-      <div class="chart-h"><canvas id="cycleChart"></canvas></div>
-    </div>
-    <div class="panel">
-      <div class="pt"><i class="fas fa-battery-quarter"></i> Fleet SoC Status <span class="pm">Real-time · 8 Global Sites</span></div>
-      <div class="batt-visual" id="batt-vis"></div>
+<div class="container">
+  <div class="header">
+    <h1>🔋 Electricity Mix & Storage Readiness Analytics</h1>
+    <div class="tagline">Generation mix that storage must balance — live World Bank data</div>
+    <div class="badges">
+      <span class="badge">● LIVE REAL DATA</span>
+      <span class="badge blue">Source: World Bank WDI</span>
+      <span class="badge blue" id="updated-badge">Fetching latest data…</span>
+      <span class="badge blue"><a href="../categories/energy.html">← Back to dashboards</a></span>
     </div>
   </div>
 
-  <!-- Arbitrage + SoH + Revenue -->
-  <div class="grid-3">
-    <div class="panel">
-      <div class="pt"><i class="fas fa-chart-bar"></i> Price Arbitrage Opportunities <span class="pm">Monthly Avg Spread ($/MWh)</span></div>
-      <div class="chart-h chart-sm"><canvas id="arbChart"></canvas></div>
-    </div>
-    <div class="panel">
-      <div class="pt"><i class="fas fa-heartbeat"></i> State of Health by Site <span class="pm">% of Nominal Capacity</span></div>
-      <div id="soh-container"></div>
-    </div>
-    <div class="panel">
-      <div class="pt"><i class="fas fa-chart-pie"></i> Revenue by Service Type <span class="pm">2023 Annual · $M</span></div>
-      <div class="chart-h chart-sm"><canvas id="revChart"></canvas></div>
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <h2>🎛️ Interactive Analysis</h2>
+    <div class="sub">Pick an indicator and focus country — trends, rankings and insights update from live data. Latest years appear automatically.</div>
+    <div class="controls">
+      <div class="control"><label>Indicator</label><div class="chips" id="ind-chips"></div></div>
+      <div class="control"><label for="focus">Focus country</label><select id="focus"></select></div>
+      <div class="control"><label for="from-year">From year</label><select id="from-year"></select></div>
     </div>
   </div>
 
-  <!-- Degradation + Arbitrage Table -->
-  <div class="grid-2">
-    <div class="panel">
-      <div class="pt"><i class="fas fa-chart-line"></i> Capacity Degradation vs Cycle Count <span class="pm">4 Chemistry Types</span></div>
-      <div class="chart-h"><canvas id="degradChart"></canvas></div>
-    </div>
-    <div class="panel">
-      <div class="pt"><i class="fas fa-exchange-alt"></i> Top Arbitrage Events — 2023 <span class="pm">Buy Low / Sell High</span></div>
-      <div style="overflow-x:auto">
-        <table class="arb-table">
-          <thead><tr><th>Date</th><th>Market</th><th>Buy ($)</th><th>Sell ($)</th><th>Spread</th><th>Volume</th><th>Profit</th></tr></thead>
-          <tbody id="arbTableBody"></tbody>
-        </table>
-      </div>
-    </div>
+  <div class="kpi-row" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card"><h2 id="trend-title">Trend</h2><div class="sub" id="trend-sub"></div>
+      <div class="chart-wrap"><canvas id="chart-trend"></canvas></div></div>
+    <div class="card"><h2>Latest Ranking</h2><div class="sub">Most recent value per country (year shown in table)</div>
+      <div class="chart-wrap"><canvas id="chart-rank"></canvas></div></div>
   </div>
 
-  <div class="source-note">
-    <i class="fas fa-database"></i> <strong>// SYNTHETIC DATA NOTICE:</strong> All battery storage metrics, SoC values, arbitrage revenues, cycle counts, degradation curves, SoH data, market prices, and site-level performance data are <strong>randomly generated synthetic data</strong> for portfolio demonstration. No real BESS project or energy market is represented.<br>
-    <i class="fas fa-chart-line"></i> <strong>// METHODS:</strong> Charge/discharge cycles modeled with price-dispatch logic · Degradation curves from battery aging models · Arbitrage spreads from price spike distribution · Chart.js v4.4.1
-  </div>
+  <div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div>
+    <div class="insights" id="insights"></div></div>
+
+  <div class="card"><h2>📋 Data Table</h2><div class="sub">Latest value, previous decade comparison and long-run change</div>
+    <div style="overflow-x:auto"><table id="tbl"></table></div></div>
+
+  <div class="card"><h2>About this dashboard</h2><p class="about">Real electricity-system data from the World Bank: hydro, nuclear, fossil and renewable generation shares and electricity access — the mix that determines storage and flexibility needs — for Pakistan and peer countries.</p>
+    <p class="about" style="margin-top:10px">Method: annual World Bank World Development Indicators are fetched in your browser from the World Bank API (no key required) for Pakistan and peer economies. “Latest” always means the most recent published observation for each country, so the dashboard stays current year after year without manual editing. Missing observations are shown as gaps, never imputed.</p></div>
+
+  <div class="footer">Data: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank World Development Indicators</a> · fetched live, no API key<br>
+  Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
 </div>
 
 <script>
-// Clock
-document.getElementById('clk').textContent = new Date().toTimeString().substr(0,8);
-setInterval(()=>{document.getElementById('clk').textContent=new Date().toTimeString().substr(0,8);},1000);
-
-// Battery SoC visual
-const fleet = [
-  {name:'Mojave-04',soc:78,state:'Charging',color:'#00dc82'},
-  {name:'ERCOT-TX-01',soc:92,state:'Full',color:'#00f594'},
-  {name:'PJM-PA-07',soc:44,state:'Discharging',color:'#f0c040'},
-  {name:'NYISO-NY-02',soc:61,state:'Idle',color:'#00b4d8'},
-  {name:'MISO-IL-03',soc:28,state:'Charging',color:'#f05060'},
-  {name:'CAISO-CA-09',soc:85,state:'Idle',color:'#00dc82'},
-  {name:'UK-GB-05',soc:53,state:'Discharging',color:'#b060f0'},
-  {name:'AUS-SA-01',soc:71,state:'Charging',color:'#00b4d8'},
-];
-const bv = document.getElementById('batt-vis');
-fleet.forEach(f=>{
-  const row = document.createElement('div');
-  row.className='batt-row';
-  row.innerHTML=`<span class="batt-name">${f.name}</span><div class="batt-outer"><div class="batt-fill" style="width:0%;background:${f.color};opacity:0.85;"></div></div><span class="batt-pct" style="color:${f.color}">0%</span><span class="batt-state" style="color:${f.color}">${f.state}</span>`;
-  bv.appendChild(row);
-  setTimeout(()=>{
-    const fill = row.querySelector('.batt-fill');
-    const pct = row.querySelector('.batt-pct');
-    fill.style.width = `${f.soc}%`;
-    pct.textContent = `${f.soc}%`;
-  }, 100);
-});
-
-// SoH container
-const sohSites = [
-  {name:'Mojave-04',soh:98.2,color:'#00f594'},
-  {name:'ERCOT-TX-01',soh:96.8,color:'#00dc82'},
-  {name:'PJM-PA-07',soh:95.1,color:'#00dc82'},
-  {name:'NYISO-NY-02',soh:94.3,color:'#f0c040'},
-  {name:'MISO-IL-03',soh:91.2,color:'#f0c040'},
-  {name:'CAISO-CA-09',soh:88.4,color:'#f05060'},
-  {name:'UK-GB-05',soh:97.1,color:'#00dc82'},
-  {name:'AUS-SA-01',soh:93.8,color:'#f0c040'},
-];
-const sohC = document.getElementById('soh-container');
-sohSites.forEach(s=>{
-  const row = document.createElement('div');
-  row.className='soh-row';
-  row.innerHTML=`<span class="soh-site">${s.name}</span><div class="soh-bar"><div class="soh-fill" style="width:0%;background:${s.color};"></div></div><span class="soh-val" style="color:${s.color}">0%</span>`;
-  sohC.appendChild(row);
-  setTimeout(()=>{
-    const fill = row.querySelector('.soh-fill');
-    const val = row.querySelector('.soh-val');
-    fill.style.width = `${s.soh}%`;
-    val.textContent = `${s.soh}%`;
-  }, 200);
-});
-
-// Cycle Chart
-function socProfile(){
-  const pts=[];let soc=45;
-  const prices=[80,70,60,50,45,48,55,70,90,110,120,115,108,112,118,130,148,160,145,120,100,85,75,72];
-  for(let h=0;h<72;h++){
-    const price=prices[h%24];
-    if(price<80 && soc<90) soc+=6+Math.random()*4;
-    else if(price>120 && soc>15) soc-=8+Math.random()*4;
-    else soc+=(Math.random()-0.5)*2;
-    soc=Math.max(10,Math.min(95,soc));
-    pts.push(parseFloat(soc.toFixed(1)));
-  }
-  return pts;
+const INDICATORS=[{"code": "EG.ELC.HYRO.ZS", "label": "Hydro electricity", "unit": "% of electricity", "dec": 1, "higher": true}, {"code": "EG.ELC.RNEW.ZS", "label": "Renewable electricity", "unit": "% of electricity", "dec": 1, "higher": true}, {"code": "EG.ELC.FOSL.ZS", "label": "Fossil electricity", "unit": "% of electricity", "dec": 1, "higher": false}, {"code": "EG.ELC.NUCL.ZS", "label": "Nuclear electricity", "unit": "% of electricity", "dec": 1, "higher": null}, {"code": "EG.ELC.ACCS.ZS", "label": "Access to electricity", "unit": "% of population", "dec": 1, "higher": true}];
+const COUNTRIES=[["PAK","Pakistan"],["IND","India"],["BGD","Bangladesh"],["LKA","Sri Lanka"],["NPL","Nepal"],["CHN","China"],["USA","United States"],["GBR","United Kingdom"],["WLD","World"]];
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8"];
+let current=0, cache={}, chartTrend=null, chartRank=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v,dec){if(v==null||isNaN(v))return"—";
+  if(Math.abs(v)>=1e12)return(v/1e12).toFixed(2)+" T";
+  if(Math.abs(v)>=1e9)return(v/1e9).toFixed(2)+" B";
+  if(Math.abs(v)>=1e6)return(v/1e6).toFixed(2)+" M";
+  return v.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+async function fetchIndicator(code){
+  if(cache[code])return cache[code];
+  const endYear=new Date().getFullYear();
+  const url="https://api.worldbank.org/v2/country/"+COUNTRIES.map(c=>c[0]).join(";")+
+    "/indicator/"+code+"?format=json&per_page=5000&date=1990:"+endYear;
+  const resp=await fetch(url);
+  if(!resp.ok)throw new Error("World Bank API error "+resp.status);
+  const json=await resp.json();
+  const rows=(json[1]||[]).filter(r=>r.value!=null);
+  const byCountry={};
+  COUNTRIES.forEach(([iso])=>byCountry[iso]=[]);
+  rows.forEach(r=>{if(byCountry[r.countryiso3code])byCountry[r.countryiso3code].push({year:+r.date,value:r.value});});
+  Object.values(byCountry).forEach(a=>a.sort((x,y)=>x.year-y.year));
+  cache[code]={byCountry,lastUpdated:(json[0]||{}).lastupdated||""};
+  return cache[code];
 }
-const priceData72=Array.from({length:72},(_,h)=>{const p=[80,70,60,50,45,48,55,70,90,110,120,115,108,112,118,130,148,160,145,120,100,85,75,72];return p[h%24]+(Math.random()-0.5)*12;});
-new Chart(document.getElementById('cycleChart'),{
-  type:'line',
-  data:{labels:Array.from({length:72},(_,i)=>`${Math.floor(i/24)+1}d ${i%24}h`),datasets:[
-    {label:'SoC (%)',data:socProfile(),borderColor:'#00dc82',backgroundColor:'rgba(0,220,130,0.1)',borderWidth:2.5,pointRadius:0,fill:true,tension:0.4,yAxisID:'y'},
-    {label:'Price ($/MWh)',data:priceData72,borderColor:'#f0c040',borderWidth:2,pointRadius:0,fill:false,tension:0.4,borderDash:[5,3],yAxisID:'y2'}
-  ]},
-  options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:'#2a5a3a',font:{size:8},maxTicksLimit:12},grid:{color:'rgba(0,220,130,0.03)'}},y:{position:'left',ticks:{color:'#00dc82',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(0,220,130,0.04)'},min:0,max:100},y2:{position:'right',ticks:{color:'#f0c040',font:{size:9},callback:v=>'$'+v},grid:{display:false}}},plugins:{legend:{labels:{color:'#2a5a3a',font:{size:10},boxWidth:10}},tooltip:{backgroundColor:'#010d1a',borderColor:'rgba(0,220,130,0.2)',borderWidth:1}},animation:{duration:1500}}
+function latest(arr){return arr.length?arr[arr.length-1]:null;}
+function valueAtOrBefore(arr,year){let best=null;for(const p of arr){if(p.year<=year)best=p;}return best;}
+async function render(){
+  const ind=INDICATORS[current];
+  document.querySelectorAll("#ind-chips .chip").forEach((c,i)=>c.classList.toggle("active",i===current));
+  let data;
+  try{data=await fetchIndicator(ind.code);}
+  catch(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";return;}
+  $("banner").style.display="none";
+  $("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(data.lastUpdated?" · World Bank release "+data.lastUpdated:"");
+  const focus=$("focus").value, fromYear=+$("from-year").value;
+  const focusName=(COUNTRIES.find(c=>c[0]===focus)||[])[1];
+  const fArr=data.byCountry[focus]||[], fLatest=latest(fArr);
+  const wLatest=latest(data.byCountry["WLD"]||[]);
+  const decadeAgo=fLatest?valueAtOrBefore(fArr,fLatest.year-10):null;
+  const change=(fLatest&&decadeAgo&&decadeAgo.value!==0)?(fLatest.value-decadeAgo.value)/Math.abs(decadeAgo.value)*100:null;
+  const good=ind.higher==null||change==null?null:((change>0)===ind.higher);
+  $("kpis").innerHTML=
+    kpi(focusName+" — "+ind.label,fLatest?fmt(fLatest.value,ind.dec):"—",(fLatest?fLatest.year:"")+" · "+ind.unit)+
+    kpi("World average",wLatest?fmt(wLatest.value,ind.dec):"—",(wLatest?wLatest.year:"")+" · "+ind.unit)+
+    kpi("Change vs 10 years earlier",change==null?"—":(change>0?"+":"")+change.toFixed(1)+"%",
+        decadeAgo?("from "+fmt(decadeAgo.value,ind.dec)+" in "+decadeAgo.year):"",good)+
+    kpi("Countries tracked",COUNTRIES.length-1+" + World","live World Bank series");
+  // trend
+  const years=[...new Set(COUNTRIES.flatMap(([iso])=>(data.byCountry[iso]||[]).map(p=>p.year)))].filter(y=>y>=fromYear).sort((a,b)=>a-b);
+  $("trend-title").textContent="📈 "+ind.label+" trend";
+  $("trend-sub").textContent=ind.unit+" · "+fromYear+"–"+(years[years.length-1]||"")+" · gaps = unpublished years";
+  if(chartTrend)chartTrend.destroy();
+  chartTrend=new Chart($("chart-trend"),{type:"line",data:{labels:years,datasets:COUNTRIES.map(([iso,name],i)=>{
+    const m=new Map((data.byCountry[iso]||[]).map(p=>[p.year,p.value]));
+    return{label:name,data:years.map(y=>m.has(y)?m.get(y):null),borderColor:PALETTE[i%PALETTE.length],
+      backgroundColor:PALETTE[i%PALETTE.length],borderWidth:iso===focus?3.5:1.6,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true};
+  })},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:10},grid:{color:"rgba(148,163,184,.07)"}},
+            y:{ticks:{color:"#64748b",callback:v=>fmt(v,ind.dec)},grid:{color:"rgba(148,163,184,.07)"}}}}});
+  // ranking
+  const ranks=COUNTRIES.filter(([iso])=>iso!=="WLD").map(([iso,name])=>({iso,name,l:latest(data.byCountry[iso]||[])}))
+    .filter(r=>r.l).sort((a,b)=>b.l.value-a.l.value);
+  if(chartRank)chartRank.destroy();
+  chartRank=new Chart($("chart-rank"),{type:"bar",data:{labels:ranks.map(r=>r.name),
+    datasets:[{data:ranks.map(r=>r.l.value),backgroundColor:ranks.map(r=>r.iso===focus?"#38bdf8":"rgba(139,92,246,.75)"),borderRadius:5}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>fmt(c.parsed.x,ind.dec)+" "+ind.unit+" ("+ranks[c.dataIndex].l.year+")"}}},
+      scales:{x:{ticks:{color:"#64748b",callback:v=>fmt(v,ind.dec)},grid:{color:"rgba(148,163,184,.07)"}},
+              y:{ticks:{color:"#cbd5e1",font:{size:11}},grid:{display:false}}}}});
+  // insights
+  const top=ranks[0],bottom=ranks[ranks.length-1];
+  const fRank=ranks.findIndex(r=>r.iso===focus)+1;
+  const peak=fArr.length?fArr.reduce((a,b)=>b.value>a.value?b:a):null;
+  $("insights").innerHTML=[
+    "<strong>"+esc(focusName)+" today:</strong> "+esc(ind.label.toLowerCase())+" is <strong>"+(fLatest?fmt(fLatest.value,ind.dec):"—")+" "+esc(ind.unit)+"</strong>"+(fLatest?" ("+fLatest.year+")":"")+", ranking <strong>#"+fRank+" of "+ranks.length+"</strong> tracked countries.",
+    "<strong>Regional spread:</strong> highest is <strong>"+esc(top.name)+"</strong> at "+fmt(top.l.value,ind.dec)+" "+esc(ind.unit)+" ("+top.l.year+"); lowest is <strong>"+esc(bottom.name)+"</strong> at "+fmt(bottom.l.value,ind.dec)+" ("+bottom.l.year+").",
+    "<strong>Long-run peak:</strong> "+esc(focusName)+"'s highest recorded value since 1990 is <strong>"+(peak?fmt(peak.value,ind.dec):"—")+" "+esc(ind.unit)+"</strong>"+(peak?" in "+peak.year:"")+".",
+    "<strong>Direction:</strong> versus ten years earlier, "+esc(focusName)+" has moved <strong>"+(change==null?"—":(change>0?"+":"")+change.toFixed(1)+"%")+"</strong>"+(ind.higher==null?".":(good?" — an improvement on this indicator.":" — a deterioration on this indicator."))
+  ].map(t=>'<div class="insight">'+t+"</div>").join("");
+  // table
+  let html="<thead><tr><th>Country</th><th>Latest</th><th>Year</th><th>10 yrs earlier</th><th>Change</th><th>Since 2000</th></tr></thead><tbody>";
+  COUNTRIES.forEach(([iso,name])=>{
+    const arr=data.byCountry[iso]||[],l=latest(arr);
+    const d10=l?valueAtOrBefore(arr,l.year-10):null, y2000=valueAtOrBefore(arr,2000);
+    const ch=(l&&d10&&d10.value!==0)?(l.value-d10.value)/Math.abs(d10.value)*100:null;
+    const ch2=(l&&y2000&&y2000.value!==0)?(l.value-y2000.value)/Math.abs(y2000.value)*100:null;
+    html+="<tr"+(iso===focus?' style="background:rgba(56,189,248,.07)"':"")+"><td>"+esc(name)+"</td><td>"+(l?fmt(l.value,ind.dec):"—")+
+      "</td><td>"+(l?l.year:"—")+"</td><td>"+(d10?fmt(d10.value,ind.dec)+" ("+d10.year+")":"—")+
+      "</td><td>"+(ch==null?"—":(ch>0?"+":"")+ch.toFixed(1)+"%")+"</td><td>"+(ch2==null?"—":(ch2>0?"+":"")+ch2.toFixed(1)+"%")+"</td></tr>";
+  });
+  $("tbl").innerHTML=html+"</tbody>";
+}
+function kpi(label,val,note,good){
+  const cls=good==null?"":(good?" up":" down");
+  return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val'+cls+'">'+esc(val)+'</div><div class="note">'+esc(note)+"</div></div>";
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("ind-chips").innerHTML=INDICATORS.map((ind,i)=>'<button class="chip" onclick="current='+i+';render()">'+esc(ind.label)+"</button>").join("");
+  $("focus").innerHTML=COUNTRIES.filter(c=>c[0]!=="WLD").map(c=>'<option value="'+c[0]+'">'+c[1]+"</option>").join("");
+  const thisYear=new Date().getFullYear();
+  $("from-year").innerHTML=[1990,2000,2005,2010,2015].filter(y=>y<thisYear).map(y=>'<option value="'+y+'"'+(y===2000?" selected":"")+">"+y+"</option>").join("");
+  $("focus").addEventListener("change",render);
+  $("from-year").addEventListener("change",render);
+  render();
+  setInterval(()=>{if(!document.hidden){cache={};render();}},30*60*1000);
 });
-
-// Arbitrage Chart
-new Chart(document.getElementById('arbChart'),{
-  type:'bar',
-  data:{labels:['J','F','M','A','M','J','J','A','S','O','N','D'],datasets:[{label:'Avg Spread ($/MWh)',data:[78,62,84,56,91,112,198,178,134,89,72,68],backgroundColor:['#00f59433','#00dc8233','#00f59433','#00dc8233','#00b4d833','#f0c04033','#f0506033','#f0c04033','#00b4d833','#00dc8233','#00f59433','#00dc8233'],borderColor:'#00dc82',borderWidth:1,borderRadius:6}]},
-  options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:v=>'$'+v},grid:{color:'rgba(0,220,130,0.05)'}}},plugins:{legend:{display:false}},animation:{duration:1200}}
-});
-
-// Revenue Donut
-new Chart(document.getElementById('revChart'),{
-  type:'doughnut',
-  data:{labels:['Energy Arbitrage','Freq. Regulation','Capacity Market','Demand Reduction','Ancillary Services'],datasets:[{data:[24.8,8.4,12.1,8.4,4.2],backgroundColor:['#00f594','#00b4d8','#b060f0','#f0c040','#f05060'],borderColor:'#010d1a',borderWidth:2}]},
-  options:{cutout:'60%',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#2a5a3a',font:{size:9},boxWidth:10}},tooltip:{callbacks:{label:ctx=>`$${ctx.raw}M (${((ctx.raw/57.9)*100).toFixed(1)}%)`}}},animation:{duration:1200}}
-});
-
-// Degradation Curves
-const cycles=Array.from({length:50},(_,i)=>i*80);
-function degradCurve(a,b){return cycles.map(c=>Math.max(70,100-a*Math.pow(c/1000,b)-(Math.random()*0.2)));}
-new Chart(document.getElementById('degradChart'),{
-  type:'line',
-  data:{labels:cycles,datasets:[
-    {label:'LiFePO4',data:degradCurve(8,1.1),borderColor:'#00f594',borderWidth:2.5,pointRadius:0,fill:false,tension:0.3},
-    {label:'NMC 811',data:degradCurve(14,1.2),borderColor:'#00b4d8',borderWidth:2,pointRadius:0,fill:false,tension:0.3},
-    {label:'NCA',data:degradCurve(18,1.3),borderColor:'#f0c040',borderWidth:2,pointRadius:0,fill:false,tension:0.3,borderDash:[5,3]},
-    {label:'Lead Acid',data:degradCurve(32,1.5),borderColor:'#f05060',borderWidth:1.5,pointRadius:0,fill:false,tension:0.3,borderDash:[3,3]}
-  ]},
-  options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{callback:v=>v+' cy'},grid:{color:'rgba(0,220,130,0.03)'}},y:{ticks:{callback:v=>v+'%'},min:65,max:102,grid:{color:'rgba(0,220,130,0.04)'}}},plugins:{legend:{labels:{color:'#2a5a3a',boxWidth:10}}},animation:{duration:1500}}
-});
-
-// Arbitrage Table
-const arbitrageData = [
-  {date:'Jul 28',market:'CAISO',buy:18.40,sell:412.30,spread:393.90,volume:48.0,profit:18.91,type:'profit'},
-  {date:'Aug 14',market:'ERCOT',buy:22.10,sell:389.40,spread:367.30,volume:120.0,profit:44.08,type:'profit'},
-  {date:'Jan 17',market:'PJM',buy:45.20,sell:356.80,spread:311.60,volume:80.0,profit:24.93,type:'profit'},
-  {date:'Dec 23',market:'NYISO',buy:38.90,sell:298.40,spread:259.50,volume:60.0,profit:15.57,type:'profit'},
-  {date:'Mar 12',market:'MISO',buy:24.10,sell:189.30,spread:165.20,volume:90.0,profit:14.87,type:'profit'},
-  {date:'Apr 08',market:'CAISO',buy:82.40,sell:94.20,spread:11.80,volume:120.0,profit:1.42,type:'neutral'},
-  {date:'Jun 15',market:'ERCOT',buy:134.20,sell:98.40,spread:-35.80,volume:60.0,profit:-2.15,type:'loss'},
-];
-document.getElementById('arbTableBody').innerHTML = arbitrageData.map(d => `
-  <tr><td>${d.date}</td><td>${d.market}</td><td>$${d.buy.toFixed(2)}</td><td>$${d.sell.toFixed(2)}</td><td class="${d.type}">${d.spread>0?'+':''}$${d.spread.toFixed(2)}</td><td>${d.volume} MWh</td><td class="${d.type}">${d.profit>0?'+':''}$${Math.abs(d.profit).toFixed(2)}K</td></tr>
-`).join('');
 </script>
 </body>
 </html>
