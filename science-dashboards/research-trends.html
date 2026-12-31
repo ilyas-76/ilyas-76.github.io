@@ -185,7 +185,7 @@ async function load(){
   const base='https://api.crossref.org/works?query='+encodeURIComponent(q);
   const [f,r]=await Promise.all([
     fetch(base+'&rows=0&facet=published:40').then(x=>x.json()),
-    fetch(base+'&rows=60&sort=published&order=desc&select=DOI,title,published,container-title').then(x=>x.json())]);
+    fetch(base+'&rows=12&sort=published&order=desc&filter=until-pub-date:'+new Date().getFullYear()+'-12-31&select=DOI,title,published,container-title').then(x=>x.json())]);
   const vals=f.message.facets.published.values,total=f.message['total-results'];
   const years=Object.keys(vals).map(Number).filter(y=>y>=1990&&y<=new Date().getFullYear()).sort((a,b)=>a-b);
   const counts=years.map(y=>vals[y]);
