@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weather Live Forecast — Pakistan & World Cities | AlphaStatLab</title>
-<meta name="description" content="Live temperature, rain and 7-day forecast for major cities — Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta name="description" content="Live temperature, rain and 7-day forecast for major cities — MET Norway data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -47,16 +47,16 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5p
 </style><link rel="canonical" href="https://alphastatlab.org/climate-dashboards/weather-live-forecast.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Weather Live Forecast — Pakistan &amp; World Cities | AlphaStatLab">
-<meta property="og:description" content="Live temperature, rain and 7-day forecast for major cities — Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta property="og:description" content="Live temperature, rain and 7-day forecast for major cities — MET Norway data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
 <meta property="og:url" content="https://alphastatlab.org/climate-dashboards/weather-live-forecast.html">
 <meta property="og:image" content="https://alphastatlab.org/og-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Weather Live Forecast \u2014 Pakistan & World Cities | AlphaStatLab", "description": "Live temperature, rain and 7-day forecast for major cities \u2014 Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/climate-dashboards/weather-live-forecast.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Weather Live Forecast \u2014 Pakistan & World Cities | AlphaStatLab", "description": "Live temperature, rain and 7-day forecast for major cities \u2014 MET Norway data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/climate-dashboards/weather-live-forecast.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
 </head><body>
 <div class="container">
-<div class="header"><h1>🌦️ Weather Live Forecast — Pakistan & World Cities</h1><div class="tagline">Live temperature, rain and 7-day forecast for major cities — Open-Meteo data</div>
-<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Open-Meteo Forecast API</span>
+<div class="header"><h1>🌦️ Weather Live Forecast — Pakistan & World Cities</h1><div class="tagline">Live temperature, rain and 7-day forecast for major cities — MET Norway data</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: MET Norway Locationforecast API</span>
 <span class="badge blue" id="updated-badge">Fetching latest data…</span>
 <span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
 <div class="banner" id="banner"></div>
@@ -71,8 +71,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5p
 <div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
 <div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
 
-<div class="card"><h2>About this dashboard</h2><p class="about">Live weather analysis from the Open-Meteo forecast service: current temperature, humidity, wind and conditions for Pakistani and world cities, plus a 7-day temperature and rainfall outlook for a selected city. Fetched live on every visit, so it is always today's weather.</p></div>
-<div class="footer">Data: Open-Meteo Forecast API · fetched live in your browser, no API key<br>
+<div class="card"><h2>About this dashboard</h2><p class="about">Live weather analysis from the MET Norway (Norwegian Meteorological Institute) forecast service: current temperature, humidity, wind and conditions for Pakistani and world cities, plus a 7-day temperature and rainfall outlook for a selected city. Fetched live on every visit, so it is always today's weather.</p></div>
+<div class="footer">Data: MET Norway Locationforecast API · fetched live in your browser, no API key<br>
 Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
 </div>
 <script>
@@ -112,12 +112,19 @@ const CITIES=[['Muzaffargarh',30.07,71.19],['Lahore',31.55,74.34],['Karachi',24.
 const sel=document.getElementById('city');
 sel.innerHTML=CITIES.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
 async function fetchCity(c){
- const u='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+
-  '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation'+
-  '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=7&timezone=auto';
+ const u='https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+c[1]+'&lon='+c[2];
  const d=await fetch(u).then(x=>x.json());
- return {name:c[0],temp:d.current.temperature_2m,hum:d.current.relative_humidity_2m,wind:d.current.wind_speed_10m,
-  rain:d.current.precipitation,days:d.daily.time,tmax:d.daily.temperature_2m_max,tmin:d.daily.temperature_2m_min,psum:d.daily.precipitation_sum};
+ const ts=d.properties.timeseries,now=ts[0].data.instant.details;
+ const byDay={};
+ ts.forEach(t=>{const day=t.time.slice(0,10);byDay[day]=byDay[day]||{temps:[],rain:0};
+  byDay[day].temps.push(t.data.instant.details.air_temperature);
+  const nx=t.data.next_1_hours||t.data.next_6_hours;
+  if(nx&&nx.details&&nx.details.precipitation_amount)byDay[day].rain+=nx.details.precipitation_amount;});
+ const days=Object.keys(byDay).sort().slice(0,7);
+ return {name:c[0],temp:now.air_temperature,hum:Math.round(now.relative_humidity),wind:now.wind_speed*3.6,
+  rain:(ts[0].data.next_1_hours&&ts[0].data.next_1_hours.details.precipitation_amount)||0,
+  days:days,tmax:days.map(dy=>Math.max(...byDay[dy].temps)),tmin:days.map(dy=>Math.min(...byDay[dy].temps)),
+  psum:days.map(dy=>+byDay[dy].rain.toFixed(1))};
 }
 async function load(){
  document.getElementById('insights').innerHTML='<div class="insight">Fetching live weather city by city…</div>';
