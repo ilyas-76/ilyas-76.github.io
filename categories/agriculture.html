@@ -13,7 +13,18 @@
     <title>Agriculture Dashboards | AlphaStatLab</title>
     <meta name="description" content="Interactive agriculture dashboards for crop yield forecasts, soil conditions, irrigation monitoring, and agricultural analytics.">
     <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#020810">
     <link rel="canonical" href="https://alphastatlab.org/categories/agriculture.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://alphastatlab.org/categories/agriculture.html">
+    <meta property="og:title" content="Agriculture Dashboards | AlphaStatLab">
+    <meta property="og:description" content="Interactive agriculture dashboards for crop yield forecasts, soil conditions, irrigation monitoring, and agricultural analytics.">
+    <meta property="og:site_name" content="AlphaStatLab">
+    <meta property="og:image" content="https://alphastatlab.org/og-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agriculture Dashboards | AlphaStatLab">
+    <meta name="twitter:description" content="Interactive agriculture dashboards for crop yield forecasts, soil conditions, irrigation monitoring, and agricultural analytics.">
+    <meta name="twitter:image" content="https://alphastatlab.org/og-preview.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='shine' cx='30%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.6'/%3E%3Cstop offset='100%25' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='20' fill='%23000000'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%23ffffff' font-family='Georgia, serif' font-weight='bold'%3Eα%3C/text%3E%3Cline x1='25' y1='30' x2='75' y2='70' stroke='%23e74c3c' stroke-width='6' stroke-linecap='round' /%3E%3Crect width='100' height='100' rx='20' fill='url(%23shine)'/%3E%3C/svg%3E">
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <style>
@@ -118,6 +129,28 @@
         .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.75s ease, transform 0.75s ease; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
         @media (max-width: 768px) { nav { padding: 0 20px; } .nav-links { display: none; } .container { padding: 0 20px; } footer { flex-direction: column; text-align: center; } .hero h1 { font-size: clamp(40px, 7vw, 70px); white-space: normal; } .card-grid { grid-template-columns: 1fr; } }
+
+        /* Phase 1: accessibility, mobile, anchor offset */
+        :root { --muted: #8b9bb4; --muted2: #aebdd1; }
+        section[id], .hero[id] { scroll-margin-top: 84px; }
+        a:focus-visible, .dash-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .nav-link { padding: 10px 12px; }
+        .footer-center a { padding: 8px 2px; }
+        @media (max-width: 1180px) { .nav-email { display: none; } }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: clamp(34px, 11vw, 56px); }
+            .hero-descriptor { font-size: 16px; }
+            .back-link { display: inline-flex; align-items: center; min-height: 44px; }
+            .card-grid { grid-template-columns: minmax(0, 1fr); }
+            .container { padding: 0 20px; }
+            footer { padding: 24px 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            .reveal { opacity: 1; transform: none; }
+            .bg-symbols-layer, .solar-system { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -126,11 +159,11 @@
 <div class="solar-system solar1"><div class="orbit-ring"></div><div class="orbit-ring2"></div><div class="orbit-center">🌐</div><div class="planet p1"></div><div class="planet p2"></div></div>
 <div class="solar-system solar2"><div class="orbit-ring"></div><div class="orbit-center">📡</div><div class="planet p1"></div><div class="planet p2"></div></div>
 <div class="solar-system solar3"><div class="orbit-ring"></div><div class="orbit-center">⚡</div><div class="planet p1"></div><div class="planet p2"></div></div>
-<nav><a href="../index.html" class="nav-logo"><span class="alpha">Alpha</span><span class="stat">Stat</span><span class="lab">Lab</span></a><div class="nav-links"><a href="../index.html#categories" class="nav-link">Categories</a><a href="../index.html#services" class="nav-link">Services</a><a href="../index.html#about" class="nav-link">About</a></div><a href="mailto:alphastatlab.org@gmail.com" class="nav-email">✉ alphastatlab.org@gmail.com</a></nav>
+<nav><a href="../index.html" class="nav-logo"><span class="alpha">Alpha</span><span class="stat">Stat</span><span class="lab">Lab</span></a><div class="nav-links"><a href="../index.html#categories" class="nav-link">Interactive Dashboards</a><a href="../index.html#services" class="nav-link">Services</a><a href="../index.html#research" class="nav-link">Research</a><a href="../index.html#about" class="nav-link">About</a><a href="../index.html#contact" class="nav-link">Contact</a></div><a href="mailto:alphastatlab.org@gmail.com" class="nav-email">✉ alphastatlab.org@gmail.com</a></nav>
 <section class="hero" id="home"><h1><span class="alpha">Agriculture</span><span class="stat"> &amp; </span><span class="lab">Farming</span></h1><p class="hero-descriptor">Interactive dashboards for crop yield forecasts, soil conditions, irrigation monitoring, and agricultural analytics.</p><a href="../index.html#categories" class="back-link">← Back to Categories</a></section>
-<section id="dashboards"><div class="container"><div class="reveal"><p class="section-tag">// agriculture dashboards</p><h2 class="section-title">Agriculture & Farming Dashboards</h2><div class="section-divider"></div><p class="section-desc">Interactive dashboards for agricultural analytics, crop monitoring, and farming intelligence.</p></div><div class="card-grid reveal">
+<section id="dashboards"><div class="container"><div class="reveal"><p class="section-tag">// agriculture dashboards</p><h2 class="section-title">Agriculture & Farming Dashboards</h2><div class="section-divider"></div><p class="section-desc">6 Live Demo dashboards in this category, built with sample or illustrative data to show what a custom dashboard can do — a dashboard for your project would use your own data. Interactive dashboards for agricultural analytics, crop monitoring, and farming intelligence.</p></div><div class="card-grid reveal">
 <!-- CROP YIELD FORECAST DASHBOARD - LIVE -->
-<div class="dash-card featured" onclick="window.open('../agriculture-dashboards/crop-yield-forecast.html','_blank')">
+<div class="dash-card featured" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/crop-yield-forecast.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/crop-yield-forecast.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">🌾</span>
         <div class="mini-chart">
@@ -161,7 +194,7 @@
 </div>
 
 <!-- SOIL HEALTH MONITOR - LIVE -->
-<div class="dash-card" onclick="window.open('../agriculture-dashboards/soil-health-monitor.html','_blank')">
+<div class="dash-card" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/soil-health-monitor.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/soil-health-monitor.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">🪴</span>
         <div class="mini-chart">
@@ -192,7 +225,7 @@
 </div>
 
 <!-- IRRIGATION & WATER MANAGEMENT - LIVE -->
-<div class="dash-card" onclick="window.open('../agriculture-dashboards/irrigation-water-management.html','_blank')">
+<div class="dash-card" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/irrigation-water-management.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/irrigation-water-management.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">💧</span>
         <div class="mini-chart">
@@ -222,7 +255,7 @@
     </div>
 </div>
 <!-- FISHERIES & AQUACULTURE DASHBOARD - LIVE -->
-<div class="dash-card" onclick="window.open('../agriculture-dashboards/fisheries-aquaculture.html','_blank')">
+<div class="dash-card" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/fisheries-aquaculture.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/fisheries-aquaculture.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">🐟</span>
         <div class="mini-chart">
@@ -252,7 +285,7 @@
     </div>
 </div>
 <!-- LIVESTOCK ANALYTICS DASHBOARD - LIVE -->
-<div class="dash-card" onclick="window.open('../agriculture-dashboards/livestock-analytics.html','_blank')">
+<div class="dash-card" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/livestock-analytics.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/livestock-analytics.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">🐄</span>
         <div class="mini-chart">
@@ -283,7 +316,7 @@
 </div>
     
 <!-- AGRICULTURAL COMMODITY DASHBOARD - LIVE -->
-<div class="dash-card featured" onclick="window.open('../agriculture-dashboards/agricultural-commodity.html','_blank')">
+<div class="dash-card featured" role="link" tabindex="0" onclick="window.location.href='../agriculture-dashboards/agricultural-commodity.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../agriculture-dashboards/agricultural-commodity.html';}">
     <div class="dash-card-visual">
         <span class="dash-card-icon">📊</span>
         <div class="mini-chart">
@@ -313,7 +346,7 @@
     </div>
 </div>
 </div></div></section>
-<footer><div class="footer-logo"><span class="alpha">Alpha</span><span class="stat">Stat</span><span class="lab">Lab</span></div><div class="footer-center"><a href="https://www.linkedin.com/in/muhammad-ilyas-statistics" target="_blank">LinkedIn</a><a href="https://www.researchgate.net/profile/Muhammad-Ilyas-144" target="_blank">ResearchGate</a><a href="mailto:alphastatlab.org@gmail.com">Email</a></div><p>© 2025 AlphaStatLab · Statistical Consulting &amp; Data Science · Islamabad, Pakistan</p></footer>
+<footer><div class="footer-logo"><span class="alpha">Alpha</span><span class="stat">Stat</span><span class="lab">Lab</span></div><div class="footer-center"><a href="../index.html#categories">Dashboards</a><a href="../index.html#services">Services</a><a href="../index.html#research">Research</a><a href="../index.html#contact">Contact</a><a href="https://www.linkedin.com/in/muhammad-ilyas-statistics" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.researchgate.net/profile/Muhammad-Ilyas-144" target="_blank" rel="noopener noreferrer">ResearchGate</a><a href="mailto:alphastatlab.org@gmail.com">Email</a></div><p>© 2026 AlphaStatLab · Statistical Consulting &amp; Data Science · Islamabad, Pakistan</p></footer>
 <script data-goatcounter="https://alphastatlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 const reveals=document.querySelectorAll('.reveal');const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('visible');});},{threshold:0.1});reveals.forEach(reveal=>observer.observe(reveal));
