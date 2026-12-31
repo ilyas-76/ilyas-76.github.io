@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Public Safety & Crime Analytics | AlphaStatLab</title>
+<meta name="description" content="Intentional homicide rates and life expectancy — live World Bank / UNODC data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta property="og:title" content="Public Safety & Crime Analytics | AlphaStatLab">
+<meta property="og:description" content="Intentional homicide rates and life expectancy — live World Bank / UNODC data">
+<meta property="og:type" content="website">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7ed;--card:#ffffff;--card2:#f8fafc;--border:rgba(100,116,139,.22);--primary:#dc2626;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--purple:#8b5cf6;--text:#0f172a;--text2:#475569;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,#dc262626 0%,transparent 45%),radial-gradient(circle at 85% 90%,#f9731626 0%,transparent 45%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#dc2626,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:600;padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card2);color:var(--text2);cursor:pointer;font-family:inherit}
+.chip.active{background:linear-gradient(135deg,#dc2626,#f97316);color:#fff;border-color:transparent}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.up{color:#047857}.down{color:#f87171}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid rgba(56,189,248,.08)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#b45309;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+</style>
+<link rel="canonical" href="https://alphastatlab.org/business-dashboards/safety-crime.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Public Safety & Crime Analytics | AlphaStatLab", "description": "Intentional homicide rates and life expectancy \u2014 live World Bank / UNODC data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/business-dashboards/safety-crime.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🛡️ Public Safety & Crime Analytics</h1>
+    <div class="tagline">Intentional homicide rates and life expectancy — live World Bank / UNODC data</div>
+    <div class="badges">
+      <span class="badge">● LIVE REAL DATA</span>
+      <span class="badge blue">Source: World Bank WDI</span>
+      <span class="badge blue" id="updated-badge">Fetching latest data…</span>
+      <span class="badge blue"><a href="../categories/business.html">← Back to dashboards</a></span>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <h2>🎛️ Interactive Analysis</h2>
+    <div class="sub">Pick an indicator and focus country — trends, rankings and insights update from live data. Latest years appear automatically.</div>
+    <div class="controls">
+      <div class="control"><label>Indicator</label><div class="chips" id="ind-chips"></div></div>
+      <div class="control"><label for="focus">Focus country</label><select id="focus"></select></div>
+      <div class="control"><label for="from-year">From year</label><select id="from-year"></select></div>
+    </div>
+  </div>
+
+  <div class="kpi-row" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card"><h2 id="trend-title">Trend</h2><div class="sub" id="trend-sub"></div>
+      <div class="chart-wrap"><canvas id="chart-trend"></canvas></div></div>
+    <div class="card"><h2>Latest Ranking</h2><div class="sub">Most recent value per country (year shown in table)</div>
+      <div class="chart-wrap"><canvas id="chart-rank"></canvas></div></div>
+  </div>
+
+  <div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div>
+    <div class="insights" id="insights"></div></div>
+
+  <div class="card"><h2>📋 Data Table</h2><div class="sub">Latest value, previous decade comparison and long-run change</div>
+    <div style="overflow-x:auto"><table id="tbl"></table></div></div>
+
+  <div class="card"><h2>About this dashboard</h2><p class="about">Real public-safety data compiled by the World Bank from UNODC: intentional homicide rate per 100,000 people, alongside life expectancy and population, for Pakistan and peer countries. Fetched live; missing years simply mean no official count was published.</p>
+    <p class="about" style="margin-top:10px">Method: annual World Bank World Development Indicators are fetched in your browser from the World Bank API (no key required) for Pakistan and peer economies. “Latest” always means the most recent published observation for each country, so the dashboard stays current year after year without manual editing. Missing observations are shown as gaps, never imputed.</p></div>
+
+  <div class="footer">Data: <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank World Development Indicators</a> · fetched live, no API key<br>
+  Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
+</div>
+
+<script>
+const INDICATORS=[{"code": "VC.IHR.PSRC.P5", "label": "Intentional homicide rate", "unit": "per 100k people", "dec": 2, "higher": false}, {"code": "SP.DYN.LE00.IN", "label": "Life expectancy", "unit": "years", "dec": 1, "higher": true}, {"code": "SP.POP.TOTL", "label": "Population", "unit": "people", "dec": 0, "higher": null}, {"code": "NY.GDP.PCAP.CD", "label": "GDP per capita", "unit": "US$", "dec": 0, "higher": true}];
+const COUNTRIES=[["PAK","Pakistan"],["IND","India"],["BGD","Bangladesh"],["LKA","Sri Lanka"],["NPL","Nepal"],["CHN","China"],["USA","United States"],["GBR","United Kingdom"],["WLD","World"]];
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8"];
+let current=0, cache={}, chartTrend=null, chartRank=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v,dec){if(v==null||isNaN(v))return"—";
+  if(Math.abs(v)>=1e12)return(v/1e12).toFixed(2)+" T";
+  if(Math.abs(v)>=1e9)return(v/1e9).toFixed(2)+" B";
+  if(Math.abs(v)>=1e6)return(v/1e6).toFixed(2)+" M";
+  return v.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+async function fetchIndicator(code){
+  if(cache[code])return cache[code];
+  const endYear=new Date().getFullYear();
+  const url="https://api.worldbank.org/v2/country/"+COUNTRIES.map(c=>c[0]).join(";")+
+    "/indicator/"+code+"?format=json&per_page=5000&date=1990:"+endYear;
+  const resp=await fetch(url);
+  if(!resp.ok)throw new Error("World Bank API error "+resp.status);
+  const json=await resp.json();
+  const rows=(json[1]||[]).filter(r=>r.value!=null);
+  const byCountry={};
+  COUNTRIES.forEach(([iso])=>byCountry[iso]=[]);
+  rows.forEach(r=>{if(byCountry[r.countryiso3code])byCountry[r.countryiso3code].push({year:+r.date,value:r.value});});
+  Object.values(byCountry).forEach(a=>a.sort((x,y)=>x.year-y.year));
+  cache[code]={byCountry,lastUpdated:(json[0]||{}).lastupdated||""};
+  return cache[code];
+}
+function latest(arr){return arr.length?arr[arr.length-1]:null;}
+function valueAtOrBefore(arr,year){let best=null;for(const p of arr){if(p.year<=year)best=p;}return best;}
+async function render(){
+  const ind=INDICATORS[current];
+  document.querySelectorAll("#ind-chips .chip").forEach((c,i)=>c.classList.toggle("active",i===current));
+  let data;
+  try{data=await fetchIndicator(ind.code);}
+  catch(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";return;}
+  $("banner").style.display="none";
+  $("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(data.lastUpdated?" · World Bank release "+data.lastUpdated:"");
+  const focus=$("focus").value, fromYear=+$("from-year").value;
+  const focusName=(COUNTRIES.find(c=>c[0]===focus)||[])[1];
+  const fArr=data.byCountry[focus]||[], fLatest=latest(fArr);
+  const wLatest=latest(data.byCountry["WLD"]||[]);
+  const decadeAgo=fLatest?valueAtOrBefore(fArr,fLatest.year-10):null;
+  const change=(fLatest&&decadeAgo&&decadeAgo.value!==0)?(fLatest.value-decadeAgo.value)/Math.abs(decadeAgo.value)*100:null;
+  const good=ind.higher==null||change==null?null:((change>0)===ind.higher);
+  $("kpis").innerHTML=
+    kpi(focusName+" — "+ind.label,fLatest?fmt(fLatest.value,ind.dec):"—",(fLatest?fLatest.year:"")+" · "+ind.unit)+
+    kpi("World average",wLatest?fmt(wLatest.value,ind.dec):"—",(wLatest?wLatest.year:"")+" · "+ind.unit)+
+    kpi("Change vs 10 years earlier",change==null?"—":(change>0?"+":"")+change.toFixed(1)+"%",
+        decadeAgo?("from "+fmt(decadeAgo.value,ind.dec)+" in "+decadeAgo.year):"",good)+
+    kpi("Countries tracked",COUNTRIES.length-1+" + World","live World Bank series");
+  // trend
+  const years=[...new Set(COUNTRIES.flatMap(([iso])=>(data.byCountry[iso]||[]).map(p=>p.year)))].filter(y=>y>=fromYear).sort((a,b)=>a-b);
+  $("trend-title").textContent="📈 "+ind.label+" trend";
+  $("trend-sub").textContent=ind.unit+" · "+fromYear+"–"+(years[years.length-1]||"")+" · gaps = unpublished years";
+  if(chartTrend)chartTrend.destroy();
+  chartTrend=new Chart($("chart-trend"),{type:"line",data:{labels:years,datasets:COUNTRIES.map(([iso,name],i)=>{
+    const m=new Map((data.byCountry[iso]||[]).map(p=>[p.year,p.value]));
+    return{label:name,data:years.map(y=>m.has(y)?m.get(y):null),borderColor:PALETTE[i%PALETTE.length],
+      backgroundColor:PALETTE[i%PALETTE.length],borderWidth:iso===focus?3.5:1.6,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true};
+  })},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:10},grid:{color:"rgba(148,163,184,.07)"}},
+            y:{ticks:{color:"#64748b",callback:v=>fmt(v,ind.dec)},grid:{color:"rgba(148,163,184,.07)"}}}}});
+  // ranking
+  const ranks=COUNTRIES.filter(([iso])=>iso!=="WLD").map(([iso,name])=>({iso,name,l:latest(data.byCountry[iso]||[])}))
+    .filter(r=>r.l).sort((a,b)=>b.l.value-a.l.value);
+  if(chartRank)chartRank.destroy();
+  chartRank=new Chart($("chart-rank"),{type:"bar",data:{labels:ranks.map(r=>r.name),
+    datasets:[{data:ranks.map(r=>r.l.value),backgroundColor:ranks.map(r=>r.iso===focus?"#38bdf8":"rgba(139,92,246,.75)"),borderRadius:5}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>fmt(c.parsed.x,ind.dec)+" "+ind.unit+" ("+ranks[c.dataIndex].l.year+")"}}},
+      scales:{x:{ticks:{color:"#64748b",callback:v=>fmt(v,ind.dec)},grid:{color:"rgba(148,163,184,.07)"}},
+              y:{ticks:{color:"#334155",font:{size:11}},grid:{display:false}}}}});
+  // insights
+  const top=ranks[0],bottom=ranks[ranks.length-1];
+  const fRank=ranks.findIndex(r=>r.iso===focus)+1;
+  const peak=fArr.length?fArr.reduce((a,b)=>b.value>a.value?b:a):null;
+  $("insights").innerHTML=[
+    "<strong>"+esc(focusName)+" today:</strong> "+esc(ind.label.toLowerCase())+" is <strong>"+(fLatest?fmt(fLatest.value,ind.dec):"—")+" "+esc(ind.unit)+"</strong>"+(fLatest?" ("+fLatest.year+")":"")+", ranking <strong>#"+fRank+" of "+ranks.length+"</strong> tracked countries.",
+    "<strong>Regional spread:</strong> highest is <strong>"+esc(top.name)+"</strong> at "+fmt(top.l.value,ind.dec)+" "+esc(ind.unit)+" ("+top.l.year+"); lowest is <strong>"+esc(bottom.name)+"</strong> at "+fmt(bottom.l.value,ind.dec)+" ("+bottom.l.year+").",
+    "<strong>Long-run peak:</strong> "+esc(focusName)+"'s highest recorded value since 1990 is <strong>"+(peak?fmt(peak.value,ind.dec):"—")+" "+esc(ind.unit)+"</strong>"+(peak?" in "+peak.year:"")+".",
+    "<strong>Direction:</strong> versus ten years earlier, "+esc(focusName)+" has moved <strong>"+(change==null?"—":(change>0?"+":"")+change.toFixed(1)+"%")+"</strong>"+(ind.higher==null?".":(good?" — an improvement on this indicator.":" — a deterioration on this indicator."))
+  ].map(t=>'<div class="insight">'+t+"</div>").join("");
+  // table
+  let html="<thead><tr><th>Country</th><th>Latest</th><th>Year</th><th>10 yrs earlier</th><th>Change</th><th>Since 2000</th></tr></thead><tbody>";
+  COUNTRIES.forEach(([iso,name])=>{
+    const arr=data.byCountry[iso]||[],l=latest(arr);
+    const d10=l?valueAtOrBefore(arr,l.year-10):null, y2000=valueAtOrBefore(arr,2000);
+    const ch=(l&&d10&&d10.value!==0)?(l.value-d10.value)/Math.abs(d10.value)*100:null;
+    const ch2=(l&&y2000&&y2000.value!==0)?(l.value-y2000.value)/Math.abs(y2000.value)*100:null;
+    html+="<tr"+(iso===focus?' style="background:rgba(2,132,199,.08)"':"")+"><td>"+esc(name)+"</td><td>"+(l?fmt(l.value,ind.dec):"—")+
+      "</td><td>"+(l?l.year:"—")+"</td><td>"+(d10?fmt(d10.value,ind.dec)+" ("+d10.year+")":"—")+
+      "</td><td>"+(ch==null?"—":(ch>0?"+":"")+ch.toFixed(1)+"%")+"</td><td>"+(ch2==null?"—":(ch2>0?"+":"")+ch2.toFixed(1)+"%")+"</td></tr>";
+  });
+  $("tbl").innerHTML=html+"</tbody>";
+}
+function kpi(label,val,note,good){
+  const cls=good==null?"":(good?" up":" down");
+  return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val'+cls+'">'+esc(val)+'</div><div class="note">'+esc(note)+"</div></div>";
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("ind-chips").innerHTML=INDICATORS.map((ind,i)=>'<button class="chip" onclick="current='+i+';render()">'+esc(ind.label)+"</button>").join("");
+  $("focus").innerHTML=COUNTRIES.filter(c=>c[0]!=="WLD").map(c=>'<option value="'+c[0]+'">'+c[1]+"</option>").join("");
+  const thisYear=new Date().getFullYear();
+  $("from-year").innerHTML=[1990,2000,2005,2010,2015].filter(y=>y<thisYear).map(y=>'<option value="'+y+'"'+(y===2000?" selected":"")+">"+y+"</option>").join("");
+  $("focus").addEventListener("change",render);
+  $("from-year").addEventListener("change",render);
+  render();
+  setInterval(()=>{if(!document.hidden){cache={};render();}},30*60*1000);
+});
+</script>
+<nav aria-label="Related dashboards" style="max-width:1100px;margin:28px auto;padding:18px 20px;border-top:1px solid rgba(148,163,184,.25);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:2"><strong style="color:#e2e8f0">Related dashboards:</strong> <a href="airline-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Airline &amp; Air Transport Analytics</a><a href="banking-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Banking &amp; Financial Access Analytics</a><a href="crypto-market-dashboard.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Crypto Intelligence Terminal</a><a href="currency-exchange-live.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Currency Exchange Live Monitor</a><a href="../categories/business.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">All business dashboards</a><a href="../index.html" style="color:#7dd3fc;text-decoration:none">AlphaStatLab home</a></nav>
+</body>
+</html>

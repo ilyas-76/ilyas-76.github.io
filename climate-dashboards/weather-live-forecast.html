@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Live Forecast — Pakistan & World Cities | AlphaStatLab</title>
+<meta name="description" content="Live temperature, rain and 7-day forecast for major cities — Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f9ff;--card:#ffffff;--card2:#f8fafc;--border:rgba(100,116,139,.22);--primary:#0284c7;--text:#0f172a;--text2:#475569;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,#0284c726 0%,transparent 45%),radial-gradient(circle at 85% 90%,#f9731626 0%,transparent 45%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#0284c7,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select,.control input{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.btn{background:linear-gradient(135deg,#0284c7,#f97316);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(56,189,248,.08);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#b45309;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+</style><link rel="canonical" href="https://alphastatlab.org/climate-dashboards/weather-live-forecast.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Weather Live Forecast — Pakistan &amp; World Cities | AlphaStatLab">
+<meta property="og:description" content="Live temperature, rain and 7-day forecast for major cities — Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta property="og:url" content="https://alphastatlab.org/climate-dashboards/weather-live-forecast.html">
+<meta property="og:image" content="https://alphastatlab.org/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Weather Live Forecast \u2014 Pakistan & World Cities | AlphaStatLab", "description": "Live temperature, rain and 7-day forecast for major cities \u2014 Open-Meteo data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/climate-dashboards/weather-live-forecast.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
+</head><body>
+<div class="container">
+<div class="header"><h1>🌦️ Weather Live Forecast — Pakistan & World Cities</h1><div class="tagline">Live temperature, rain and 7-day forecast for major cities — Open-Meteo data</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Open-Meteo Forecast API</span>
+<span class="badge blue" id="updated-badge">Fetching latest data…</span>
+<span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
+<div class="banner" id="banner"></div>
+
+<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">Cities are fetched one by one to respect free API limits.</div>
+<div class="controls"><div class="control"><label>Forecast city</label><select id="city"></select></div><button class="btn" onclick="load()">Refresh</button></div></div>
+<div class="kpi-row" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2 id="chart1-title"></h2><div class="sub" id="chart1-sub"></div><div class="chart-wrap"><canvas id="chart1"></canvas></div></div>
+<div class="card"><h2 id="chart2-title"></h2><div class="sub" id="chart2-sub"></div><div class="chart-wrap"><canvas id="chart2"></canvas></div></div>
+</div>
+<div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
+<div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
+
+<div class="card"><h2>About this dashboard</h2><p class="about">Live weather analysis from the Open-Meteo forecast service: current temperature, humidity, wind and conditions for Pakistani and world cities, plus a 7-day temperature and rainfall outlook for a selected city. Fetched live on every visit, so it is always today's weather.</p></div>
+<div class="footer">Data: Open-Meteo Forecast API · fetched live in your browser, no API key<br>
+Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8","#eab308"];
+function kpi(label,val,note){return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val">'+esc(val)+'</div><div class="note">'+esc(note||"")+"</div></div>";}
+function fail(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";}
+function stamp(extra){$("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(extra?" · "+extra:"");}
+function barChart(id,labels,data,label,horizontal){
+  return new Chart($(id),{type:"bar",data:{labels:labels,datasets:[{label:label||"",data:data,
+    backgroundColor:labels.map((_,i)=>PALETTE[i%PALETTE.length]+"CC"),borderRadius:5}]},
+    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#334155",font:{size:11}},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+function lineChart(id,labels,datasets){
+  return new Chart($(id),{type:"line",data:{labels:labels,datasets:datasets.map((d,i)=>({label:d.label,data:d.data,
+    borderColor:PALETTE[i%PALETTE.length],backgroundColor:PALETTE[i%PALETTE.length],borderWidth:2.2,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:12},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+
+let __charts={};
+function draw(id,type,labels,datasets){
+  if(__charts[id])__charts[id].destroy();
+  __charts[id]=new Chart(document.getElementById(id),{type:type,data:{labels:labels,datasets:datasets},
+   options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#475569',boxWidth:12,font:{size:11}}}},
+    scales:(type==='doughnut'||type==='pie')?{}:{x:{ticks:{color:'#64748b',maxTicksLimit:12},grid:{color:'rgba(100,116,139,.12)'}},
+    y:{ticks:{color:'#64748b'},grid:{color:'rgba(100,116,139,.12)'}}}}});
+}
+
+const CITIES=[['Muzaffargarh',30.07,71.19],['Lahore',31.55,74.34],['Karachi',24.86,67.00],['Islamabad',33.72,73.04],
+ ['Peshawar',34.01,71.58],['Quetta',30.18,66.99],['Gilgit',35.92,74.31],['Delhi',28.61,77.21],
+ ['Dubai',25.20,55.27],['London',51.51,-0.13],['New York',40.71,-74.01],['Sydney',-33.87,151.21]];
+const sel=document.getElementById('city');
+sel.innerHTML=CITIES.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+async function fetchCity(c){
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+
+  '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation'+
+  '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=7&timezone=auto';
+ const d=await fetch(u).then(x=>x.json());
+ return {name:c[0],temp:d.current.temperature_2m,hum:d.current.relative_humidity_2m,wind:d.current.wind_speed_10m,
+  rain:d.current.precipitation,days:d.daily.time,tmax:d.daily.temperature_2m_max,tmin:d.daily.temperature_2m_min,psum:d.daily.precipitation_sum};
+}
+async function load(){
+ document.getElementById('insights').innerHTML='<div class="insight">Fetching live weather city by city…</div>';
+ const rows=[];
+ for(const c of CITIES){try{rows.push(await fetchCity(c));}catch(e){}await new Promise(r=>setTimeout(r,350));}
+ if(!rows.length){document.getElementById('insights').innerHTML='<div class="insight">Weather service is rate-limited right now — please retry in a minute.</div>';return;}
+ const sorted=[...rows].sort((a,b)=>b.temp-a.temp),fc=rows.find(r=>r.name===CITIES[sel.value][0])||rows[0];
+ document.getElementById('kpis').innerHTML=
+  kpi('Hottest now',sorted[0].name+' · '+sorted[0].temp.toFixed(1)+'°C','current temperature')+
+  kpi('Coldest now',sorted[sorted.length-1].name+' · '+sorted[sorted.length-1].temp.toFixed(1)+'°C','current temperature')+
+  kpi(fc.name+' now',fc.temp.toFixed(1)+'°C','humidity '+fc.hum+'% · wind '+fc.wind.toFixed(0)+' km/h')+
+  kpi(fc.name+' rain (7 days)',fc.psum.reduce((a,b)=>a+b,0).toFixed(1)+' mm','forecast total');
+ document.getElementById('chart1-title').textContent='Current temperature by city';
+ document.getElementById('chart1-sub').textContent='Live, °C';
+ document.getElementById('chart2-title').textContent='7-day outlook — '+fc.name;
+ document.getElementById('chart2-sub').textContent='Daily max/min temperature and rainfall';
+ draw('chart1','bar',sorted.map(r=>r.name),[{label:'°C',data:sorted.map(r=>r.temp),backgroundColor:sorted.map(r=>r.temp>=30?'#f97316':r.temp>=20?'#facc15':r.temp>=10?'#38bdf8':'#818cf8')}]);
+ draw('chart2','line',fc.days,[{label:'Max °C',data:fc.tmax,borderColor:'#f97316'},{label:'Min °C',data:fc.tmin,borderColor:'#0284c7'},{label:'Rain mm',data:fc.psum,borderColor:'#059669'}]);
+ document.getElementById('tbl-sub').textContent='Current conditions, all cities';
+ document.getElementById('tbl').innerHTML='<tr><th>City</th><th>Temp</th><th>Humidity</th><th>Wind</th><th>Rain now</th></tr>'+
+  sorted.map(r=>'<tr><td>'+r.name+'</td><td>'+r.temp.toFixed(1)+'°C</td><td>'+r.hum+'%</td><td>'+r.wind.toFixed(0)+' km/h</td><td>'+r.rain+' mm</td></tr>').join('');
+ document.getElementById('insights').innerHTML=
+  '<div class="insight">🌦️ Right now <b>'+sorted[0].name+'</b> is hottest at <b>'+sorted[0].temp.toFixed(1)+'°C</b> and <b>'+sorted[sorted.length-1].name+'</b> coldest at <b>'+sorted[sorted.length-1].temp.toFixed(1)+'°C</b>.</div>'+
+  '<div class="insight">📅 In <b>'+fc.name+'</b>, the week ahead ranges from <b>'+Math.min(...fc.tmin).toFixed(0)+'°C</b> to <b>'+Math.max(...fc.tmax).toFixed(0)+'°C</b> with <b>'+fc.psum.reduce((a,b)=>a+b,0).toFixed(1)+' mm</b> of forecast rain.</div>';
+ stamp();
+}
+sel.onchange=load;load();
+
+</script><nav aria-label="Related dashboards" style="max-width:1100px;margin:28px auto;padding:18px 20px;border-top:1px solid rgba(148,163,184,.25);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:2"><strong style="color:#e2e8f0">Related dashboards:</strong> <a href="air-quality-live.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Air Quality Live Monitor — Pakistan &amp; World Cities</a><a href="cmip6-data-discovery.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">AlphaStatLab</a><a href="forest-land-environment.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Forest, Land &amp; Air Environment Analytics</a><a href="global-climate-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Pakistan Climate Analytics</a><a href="../categories/climate.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">All climate dashboards</a><a href="../index.html" style="color:#7dd3fc;text-decoration:none">AlphaStatLab home</a></nav>
+</body></html>

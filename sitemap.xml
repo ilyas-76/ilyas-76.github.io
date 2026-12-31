@@ -9,6 +9,7 @@
   <url><loc>https://alphastatlab.org/business-dashboards/airline-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/banking-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/crypto-market-dashboard.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/business-dashboards/currency-exchange-live.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/ecommerce-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/education-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/financial-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
@@ -21,6 +22,8 @@
   <url><loc>https://alphastatlab.org/business-dashboards/poverty-inequality.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/predictive-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/real-estate-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/business-dashboards/remittances-migration.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/business-dashboards/safety-crime.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/business-dashboards/travel-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/categories/agriculture.html</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
   <url><loc>https://alphastatlab.org/categories/business.html</loc><lastmod>2026-12-31</lastmod><priority>0.8</priority></url>
@@ -32,8 +35,10 @@
   <url><loc>https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/climate-dashboards/forest-land-environment.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/climate-dashboards/global-climate-analytics.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/climate-dashboards/natural-events-live.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/climate-dashboards/sea-level-rise.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/climate-dashboards/seismic-activity.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/climate-dashboards/weather-live-forecast.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/drought-dashboard/climate-dashboard.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/energy-dashboards/carbon-emissions.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/energy-dashboards/energy-consumption.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
@@ -55,5 +60,6 @@
   <url><loc>https://alphastatlab.org/science-dashboards/biodiversity-gbif.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/science-dashboards/iss-live-tracker.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/science-dashboards/research-trends.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
+  <url><loc>https://alphastatlab.org/science-dashboards/researchers-innovation.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
   <url><loc>https://alphastatlab.org/science-dashboards/wildlife-observations.html</loc><lastmod>2026-12-31</lastmod><priority>0.7</priority></url>
 </urlset>
