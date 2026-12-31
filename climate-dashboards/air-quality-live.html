@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Quality Live Monitor — Pakistan & World Cities | AlphaStatLab</title>
+<meta name="description" content="Live PM2.5, PM10 and US AQI for major cities — Open-Meteo air-quality data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--card:#0f1422;--card2:#141b2d;--border:rgba(56,189,248,.14);--primary:#38bdf8;--text:#f1f5f9;--text2:#94a3b8;--muted:#64748b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 50%,rgba(56,189,248,.08) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(139,92,246,.08) 0%,transparent 50%);pointer-events:none}
+.container{max-width:1400px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:20px;padding:26px 30px;margin-bottom:20px}
+.header h1{font-size:27px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--text2);margin-top:6px;font-size:14px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;background:rgba(16,185,129,.12);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.badge.blue{background:rgba(56,189,248,.1);color:var(--primary);border-color:rgba(56,189,248,.35)}
+.badge a{color:inherit;text-decoration:none}
+.card{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:5px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.control select,.control input{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.btn{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:rgba(15,20,34,.85);border:1px solid var(--border);border-radius:16px;padding:18px}
+.kpi .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.kpi .val{font-family:'Fira Code',monospace;font-size:26px;font-weight:600;margin:6px 0 2px}
+.kpi .note{font-size:12px;color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.chart-wrap{height:340px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(56,189,248,.08);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--text2);line-height:1.6}
+.insight strong{color:var(--text)}
+.about{color:var(--text2);font-size:14px;line-height:1.75}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 26px;line-height:1.8}
+.footer a{color:var(--primary);text-decoration:none}
+.banner{display:none;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+</style><link rel="canonical" href="https://alphastatlab.org/climate-dashboards/air-quality-live.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Air Quality Live Monitor — Pakistan &amp; World Cities | AlphaStatLab">
+<meta property="og:description" content="Live PM2.5, PM10 and US AQI for major cities — Open-Meteo air-quality data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.">
+<meta property="og:url" content="https://alphastatlab.org/climate-dashboards/air-quality-live.html">
+<meta property="og:image" content="https://alphastatlab.org/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Air Quality Live Monitor \u2014 Pakistan & World Cities | AlphaStatLab", "description": "Live PM2.5, PM10 and US AQI for major cities \u2014 Open-Meteo air-quality data. Interactive analysis by Muhammad Ilyas, PhD Scholar in Statistics, AlphaStatLab.", "url": "https://alphastatlab.org/climate-dashboards/air-quality-live.html", "isPartOf": {"@type": "WebSite", "name": "AlphaStatLab", "url": "https://alphastatlab.org/"}, "author": {"@type": "Person", "name": "Muhammad Ilyas", "affiliation": {"@type": "Organization", "name": "Quaid-i-Azam University"}}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JV8ML3GKH2");</script>
+</head><body>
+<div class="container">
+<div class="header"><h1>😷 Air Quality Live Monitor — Pakistan & World Cities</h1><div class="tagline">Live PM2.5, PM10 and US AQI for major cities — Open-Meteo air-quality data</div>
+<div class="badges"><span class="badge">● LIVE REAL DATA</span><span class="badge blue">Source: Open-Meteo Air Quality API</span>
+<span class="badge blue" id="updated-badge">Fetching latest data…</span>
+<span class="badge blue"><a href="../categories/climate.html">← Back to dashboards</a></span></div></div>
+<div class="banner" id="banner"></div>
+
+<div class="card"><h2>🎛️ Interactive Analysis</h2><div class="sub">Cities are fetched one by one to respect the free API limits; values are the latest modelled hour.</div>
+<div class="controls"><div class="control"><label>Forecast city</label><select id="city"></select></div><button class="btn" onclick="load()">Refresh</button></div></div>
+<div class="kpi-row" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2 id="chart1-title"></h2><div class="sub" id="chart1-sub"></div><div class="chart-wrap"><canvas id="chart1"></canvas></div></div>
+<div class="card"><h2 id="chart2-title"></h2><div class="sub" id="chart2-sub"></div><div class="chart-wrap"><canvas id="chart2"></canvas></div></div>
+</div>
+<div class="card"><h2>💡 Automatic Insights</h2><div class="sub">Generated live from the fetched data</div><div class="insights" id="insights"></div></div>
+<div class="card"><h2>📋 Data Table</h2><div class="sub" id="tbl-sub"></div><div style="overflow-x:auto"><table id="tbl"></table></div></div>
+
+<div class="card"><h2>About this dashboard</h2><p class="about">Live air-pollution analysis from the Open-Meteo air-quality service (CAMS atmospheric composition): current PM2.5, PM10 and US Air Quality Index for Pakistani and world cities, with the next 24 hours of forecast for a selected city. Data refreshes automatically, so smog episodes appear as they happen.</p></div>
+<div class="footer">Data: Open-Meteo Air Quality API · fetched live in your browser, no API key<br>
+Built by <a href="../index.html">AlphaStatLab</a> · Muhammad Ilyas, PhD Scholar in Statistics · Quaid-i-Azam University, Islamabad</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE=["#38bdf8","#f59e0b","#10b981","#8b5cf6","#ef4444","#ec4899","#14b8a6","#f97316","#94a3b8","#eab308"];
+function kpi(label,val,note){return '<div class="kpi"><div class="label">'+esc(label)+'</div><div class="val">'+esc(val)+'</div><div class="note">'+esc(note||"")+"</div></div>";}
+function fail(e){$("banner").style.display="block";$("banner").textContent="Could not fetch live data right now ("+e.message+"). Please refresh in a few minutes.";}
+function stamp(extra){$("updated-badge").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(extra?" · "+extra:"");}
+function barChart(id,labels,data,label,horizontal){
+  return new Chart($(id),{type:"bar",data:{labels:labels,datasets:[{label:label||"",data:data,
+    backgroundColor:labels.map((_,i)=>PALETTE[i%PALETTE.length]+"CC"),borderRadius:5}]},
+    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#cbd5e1",font:{size:11}},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+function lineChart(id,labels,datasets){
+  return new Chart($(id),{type:"line",data:{labels:labels,datasets:datasets.map((d,i)=>({label:d.label,data:d.data,
+    borderColor:PALETTE[i%PALETTE.length],backgroundColor:PALETTE[i%PALETTE.length],borderWidth:2.2,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true}))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:"#94a3b8",boxWidth:12,font:{size:11}}}},
+    scales:{x:{ticks:{color:"#64748b",maxTicksLimit:12},grid:{color:"rgba(148,163,184,.07)"}},
+    y:{ticks:{color:"#64748b"},grid:{color:"rgba(148,163,184,.07)"}}}}});}
+
+let __charts={};
+function draw(id,type,labels,datasets){
+  if(__charts[id])__charts[id].destroy();
+  __charts[id]=new Chart(document.getElementById(id),{type:type,data:{labels:labels,datasets:datasets},
+   options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#94a3b8',boxWidth:12,font:{size:11}}}},
+    scales:(type==='doughnut'||type==='pie')?{}:{x:{ticks:{color:'#64748b',maxTicksLimit:12},grid:{color:'rgba(148,163,184,.07)'}},
+    y:{ticks:{color:'#64748b'},grid:{color:'rgba(148,163,184,.07)'}}}}});
+}
+
+const CITIES=[['Lahore',31.55,74.34],['Karachi',24.86,67.00],['Islamabad',33.72,73.04],['Peshawar',34.01,71.58],
+ ['Multan',30.16,71.52],['Muzaffargarh',30.07,71.19],['Delhi',28.61,77.21],['Dhaka',23.81,90.41],
+ ['Beijing',39.90,116.40],['London',51.51,-0.13],['New York',40.71,-74.01],['Sydney',-33.87,151.21]];
+const sel=document.getElementById('city');
+sel.innerHTML=CITIES.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+const aqiCat=a=>a<=50?'Good':a<=100?'Moderate':a<=150?'Unhealthy for sensitive groups':a<=200?'Unhealthy':a<=300?'Very unhealthy':'Hazardous';
+async function fetchCity(c){
+ const u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+c[1]+'&longitude='+c[2]+'&hourly=pm2_5,pm10,us_aqi&forecast_days=2&timezone=auto';
+ const d=await fetch(u).then(x=>x.json());
+ const now=new Date();let idx=0,best=1e18;
+ d.hourly.time.forEach((t,i)=>{const diff=Math.abs(new Date(t)-now);if(diff<best){best=diff;idx=i;}});
+ return {name:c[0],pm25:d.hourly.pm2_5[idx],pm10:d.hourly.pm10[idx],aqi:d.hourly.us_aqi[idx],
+         times:d.hourly.time.slice(idx,idx+24),aqi24:d.hourly.us_aqi.slice(idx,idx+24),pm24:d.hourly.pm2_5.slice(idx,idx+24)};
+}
+async function load(){
+ document.getElementById('insights').innerHTML='<div class="insight">Fetching live air-quality data city by city…</div>';
+ const rows=[];
+ for(const c of CITIES){try{rows.push(await fetchCity(c));}catch(e){}await new Promise(r=>setTimeout(r,350));}
+ if(!rows.length){document.getElementById('insights').innerHTML='<div class="insight">Air-quality service is rate-limited right now — please retry in a minute.</div>';return;}
+ rows.sort((a,b)=>b.aqi-a.aqi);
+ const worst=rows[0],bestCity=rows[rows.length-1],fc=rows.find(r=>r.name===CITIES[sel.value][0])||rows[0];
+ document.getElementById('kpis').innerHTML=
+  kpi('Highest AQI now',worst.name+' · '+Math.round(worst.aqi),aqiCat(worst.aqi))+
+  kpi('Cleanest city',bestCity.name+' · '+Math.round(bestCity.aqi),aqiCat(bestCity.aqi))+
+  kpi(fc.name+' PM2.5',fc.pm25.toFixed(0)+' µg/m³','WHO guideline: 15 µg/m³ (24h)')+
+  kpi('Cities tracked',rows.length,'Pakistan + world');
+ document.getElementById('chart1-title').textContent='US AQI by city (live)';
+ document.getElementById('chart1-sub').textContent='Higher = worse air; 100 is the moderate/unhealthy boundary';
+ document.getElementById('chart2-title').textContent='Next 24 hours — '+fc.name;
+ document.getElementById('chart2-sub').textContent='Forecast AQI and PM2.5';
+ draw('chart1','bar',rows.map(r=>r.name),[{label:'US AQI',data:rows.map(r=>r.aqi),backgroundColor:rows.map(r=>r.aqi>200?'#f87171':r.aqi>100?'#fbbf24':'#34d399')}]);
+ draw('chart2','line',fc.times.map(t=>t.slice(11,16)),[{label:'AQI',data:fc.aqi24,borderColor:'#f87171'},{label:'PM2.5',data:fc.pm24,borderColor:'#38bdf8'}]);
+ document.getElementById('tbl-sub').textContent='Latest modelled hour, all cities';
+ document.getElementById('tbl').innerHTML='<tr><th>City</th><th>US AQI</th><th>Category</th><th>PM2.5</th><th>PM10</th></tr>'+
+  rows.map(r=>'<tr><td>'+r.name+'</td><td>'+Math.round(r.aqi)+'</td><td>'+aqiCat(r.aqi)+'</td><td>'+r.pm25.toFixed(0)+'</td><td>'+r.pm10.toFixed(0)+'</td></tr>').join('');
+ document.getElementById('insights').innerHTML=
+  '<div class="insight">😷 Right now <b>'+worst.name+'</b> has the worst air among tracked cities (AQI <b>'+Math.round(worst.aqi)+'</b>, '+aqiCat(worst.aqi).toLowerCase()+'), while <b>'+bestCity.name+'</b> is cleanest (AQI '+Math.round(bestCity.aqi)+').</div>'+
+  '<div class="insight">🏭 PM2.5 in <b>'+fc.name+'</b> is <b>'+fc.pm25.toFixed(0)+' µg/m³</b> — '+(fc.pm25/15).toFixed(1)+'× the WHO 24-hour guideline of 15 µg/m³.</div>';
+}
+sel.onchange=load;load();
+
+</script><nav aria-label="Related dashboards" style="max-width:1100px;margin:28px auto;padding:18px 20px;border-top:1px solid rgba(148,163,184,.25);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:2"><strong style="color:#e2e8f0">Related dashboards:</strong> <a href="cmip6-data-discovery.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">AlphaStatLab</a><a href="forest-land-environment.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Forest, Land &amp; Air Environment Analytics</a><a href="global-climate-analytics.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Pakistan Climate Analytics</a><a href="sea-level-rise.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">Sea Level Rise Monitor</a><a href="../categories/climate.html" style="color:#7dd3fc;text-decoration:none;margin-right:18px">All climate dashboards</a><a href="../index.html" style="color:#7dd3fc;text-decoration:none">AlphaStatLab home</a></nav>
+</body></html>
