@@ -135,6 +135,7 @@ async function load(){
   document.getElementById('insights').innerHTML=
    '<div class="insight">🦋 GBIF holds <b>'+fmt(total)+'</b> species occurrence records for <b>'+name+'</b>, dominated by <b>'+(KINGDOM[kc[0].name]||'')+'</b> ('+(kc[0].count/total*100).toFixed(0)+'% of records).</div>'+
    '<div class="insight">📈 Recording effort '+(years.length>10&&years[years.length-1][1]>years[years.length-11][1]?'has <b>grown</b> over the last decade':'varies year to year')+' — digitised museum specimens and citizen science keep adding records automatically.</div>';
+ stamp();
  }catch(e){document.getElementById('insights').innerHTML='<div class="insight">Could not reach GBIF right now — please retry.</div>';}
 }
 load();

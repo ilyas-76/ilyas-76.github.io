@@ -130,6 +130,7 @@ async function load(){
   document.getElementById('insights').innerHTML=
    '<div class="insight">🛰️ The ISS is currently over <b>'+Math.abs(d.latitude).toFixed(1)+'° '+(d.latitude>=0?'N':'S')+', '+Math.abs(d.longitude).toFixed(1)+'° '+(d.longitude>=0?'E':'W')+'</b> at <b>'+d.altitude.toFixed(0)+' km</b> altitude.</div>'+
    '<div class="insight">🌍 At this speed the crew sees a sunrise or sunset roughly every 45 minutes — about 16 orbits per day.</div>';
+ stamp();
  }catch(e){document.getElementById('insights').innerHTML='<div class="insight">Telemetry temporarily unavailable — retrying automatically.</div>';}
 }
 load();timer=setInterval(load,5000);

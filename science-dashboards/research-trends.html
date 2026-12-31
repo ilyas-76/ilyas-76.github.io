@@ -131,13 +131,14 @@ async function load(){
   draw('chart1','bar',years,[{label:'Works',data:counts,backgroundColor:'#38bdf8'}]);
   const periods=[['1990s',1990,1999],['2000s',2000,2009],['2010s',2010,2019],['2020s',2020,2099]];
   draw('chart2','doughnut',periods.map(p=>p[0]),[{data:periods.map(p=>years.reduce((a,y,i)=>a+(y>=p[1]&&y<=p[2]?counts[i]:0),0)),backgroundColor:PALETTE}]);
-  const items=r.message.items||[];
+  const items=(r.message.items||[]).filter(it=>{const y=(it.published||{})['date-parts']?.[0]?.[0];return !y||y<=new Date().getFullYear();});
   document.getElementById('tbl-sub').textContent='Most recent works (click DOI to open)';
   document.getElementById('tbl').innerHTML='<tr><th>Year</th><th>Title</th><th>Venue</th><th>DOI</th></tr>'+
    items.map(it=>'<tr><td>'+((it.published||{})['date-parts']?.[0]?.[0]||'')+'</td><td>'+esc((it.title||[''])[0])+'</td><td>'+esc((it['container-title']||[''])[0])+'</td><td><a style="color:#7dd3fc" target="_blank" href="https://doi.org/'+encodeURIComponent(it.DOI)+'">'+esc(it.DOI)+'</a></td></tr>').join('');
   document.getElementById('insights').innerHTML=
    '<div class="insight">📚 The literature on <b>'+esc(q)+'</b> contains <b>'+fmt(total)+'</b> indexed works; output peaked in <b>'+peak+'</b>.</div>'+
    '<div class="insight">📈 The last five years produced <b>'+fmt(recent)+'</b> works, '+(growth>=0?'<b>'+growth.toFixed(0)+'% more</b> than':'<b>'+Math.abs(growth).toFixed(0)+'% fewer</b> than')+' the previous five — '+(growth>20?'a rapidly growing field.':growth>0?'steady growth.':'a maturing or cooling field.')+'</div>';
+ stamp();
  }catch(e){document.getElementById('insights').innerHTML='<div class="insight">Could not reach Crossref right now — please retry in a moment.</div>';}
 }
 document.getElementById('preset').onchange=e=>{if(e.target.value){document.getElementById('q').value=e.target.value;load();}};

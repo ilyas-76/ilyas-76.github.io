@@ -135,6 +135,7 @@ async function load(){
   document.getElementById('insights').innerHTML=
    '<div class="insight">🦅 Citizens have logged <b>'+fmt(tot.total_results)+'</b> wildlife observations in <b>'+name+'</b>, of which <b>'+(tax.total_results/tot.total_results*100).toFixed(0)+'%</b> reached research grade.</div>'+
    '<div class="insight">🔭 Among the latest observations, <b>'+esc(gk[0]||'')+'</b> is the most frequently recorded group right now.</div>';
+ stamp();
  }catch(e){document.getElementById('insights').innerHTML='<div class="insight">Could not reach iNaturalist right now — please retry.</div>';}
 }
 load();
