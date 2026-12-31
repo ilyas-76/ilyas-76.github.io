@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>CMIP6 Data Discovery & Download Assistant · AlphaStatLab</title>
-<meta name="description" content="Search the live ESGF CMIP6 archive by activity, experiment, model, variable and frequency, inspect matching datasets and files, and generate download scripts. By Muhammad Ilyas, AlphaStatLab.">
-<meta property="og:title" content="CMIP6 Data Discovery & Download Assistant · AlphaStatLab">
-<meta property="og:description" content="A live ESGF search assistant for CMIP6 climate model data: filter, inspect files, and download with direct links or a wget script.">
+<title>CMIP6 Climate Data Analysis & Visualisation · AlphaStatLab</title>
+<meta name="description" content="Interactive analysis of the live ESGF CMIP6 catalogue: explore model, experiment and variable coverage, temporal span and availability patterns with auto-updating charts. By Muhammad Ilyas, AlphaStatLab.">
+<meta property="og:title" content="CMIP6 Climate Data Analysis & Visualisation · AlphaStatLab">
+<meta property="og:description" content="Interactive CMIP6 analysis dashboard: live ESGF catalogue coverage, model-experiment availability matrix, timelines and comparisons that update automatically.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alphastatlab.org/climate-dashboards/cmip6-data-discovery.html">
 <meta property="og:image" content="https://alphastatlab.org/og-preview.png">
@@ -139,6 +139,24 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
 ::-webkit-scrollbar-thumb:hover{background:#c1cbd8}
+.controls-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.control{display:flex;flex-direction:column;gap:4px}
+.control label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.control select{padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-family:inherit;font-size:12px;color:var(--text-primary)}
+.control input[type=range]{width:120px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);padding-bottom:7px}
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.insight{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:12px;color:var(--text-secondary);line-height:1.55}
+.insight strong{color:var(--text-primary)}
+.matrix-wrap{overflow-x:auto}
+.matrix{border-collapse:collapse;font-size:11px;font-family:var(--font-data)}
+.matrix th,.matrix td{padding:6px 8px;border:1px solid var(--border-light);text-align:center;white-space:nowrap}
+.matrix th{background:var(--surface2);color:var(--text-secondary);font-family:var(--font-body);font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+.matrix td:first-child{text-align:left;font-weight:600}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.profile-item{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.profile-item .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.profile-item .v{font-size:13px;font-weight:600;margin-top:2px;word-break:break-word}
 @media(max-width:960px){.page-wrap{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border)}.kpi-row{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}}
 @media(max-width:520px){.kpi-row{grid-template-columns:1fr 1fr}.header-title{display:none}}
 </style>
@@ -150,7 +168,7 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
     <div><div class="logo-text">AlphaStatLab</div><div class="logo-sub">Statistical Research Platform</div></div>
   </a>
   <div class="header-divider"></div>
-  <div class="header-title">CMIP6 Data Discovery & Download Assistant</div>
+  <div class="header-title">CMIP6 Climate Data Analysis & Visualisation</div>
   <div class="header-prompt">$ stac search --collections cmip6</div>
   <div class="header-spacer"></div>
   <div class="esgf-badge">ESGF &middot; Earth System Grid Federation</div>
@@ -230,102 +248,123 @@ html,body{font-family:var(--font-body);background:var(--bg);color:var(--text-pri
     <div class="hint">e.g. r1i1p1f1 — pick one member to avoid duplicates</div>
   </div>
   <div class="rate-banner" id="rate-banner">&#x26A0;&#xFE0F; <span id="rate-msg">Retrying&hellip;</span></div>
-  <button class="btn-primary" id="search-btn" onclick="searchDatasets()"><span>&#x1F50D;</span> Search ESGF</button>
+  <button class="btn-primary" id="search-btn" onclick="searchDatasets()"><span>&#x1F50D;</span> Analyse CMIP6</button>
   <button class="btn-secondary" onclick="clearFilters()">Clear filters</button>
-  <button class="btn-secondary" onclick="loadExample()">Try an example: historical temperature</button>
+  <button class="btn-secondary" onclick="loadExample()">Example: historical temperature analysis</button>
   <div id="sidebar-stats" style="display:none">
     <div class="sidebar-section-label">Query Result</div>
     <div class="stat-mini-grid">
       <div class="stat-mini"><div class="stat-mini-label">Datasets</div><div class="stat-mini-val" id="st-count">&#x2014;</div></div>
-      <div class="stat-mini"><div class="stat-mini-label">Total Size</div><div class="stat-mini-val" id="st-size">&#x2014;</div></div>
+      <div class="stat-mini"><div class="stat-mini-label">Sample Size</div><div class="stat-mini-val" id="st-size">&#x2014;</div></div>
     </div>
   </div>
   <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-muted);line-height:1.6">
     <strong style="color:var(--text-secondary)">How this works</strong><br>
-    Click into any box to browse its option list, or type to search and press Enter. You can pick several values per filter (values in one filter are combined with OR, different filters with AND). Option counts are for the whole CMIP6 archive. Filters query ESGF's live STAC discovery service from your browser — no key, no backend. If one discovery node is unreachable, the other is tried automatically. The CMIP6 catalogue is still being republished into this service, so a dataset missing here may exist in the legacy ESGF archive.
+    Click into any box to browse its option list, or type to search and press Enter. You can pick several values per filter (values in one filter are combined with OR, different filters with AND). Filters query ESGF's live STAC discovery service from your browser — no key, no backend. If one discovery node is unreachable, the other is tried automatically. The catalogue updates itself: every visit and every auto-refresh fetches the newest published datasets, so dates and coverage stay current year after year with no manual editing.
   </div>
 </aside>
 
 <main class="content">
   <div class="kpi-row">
-    <div class="kpi-card">
-      <div class="kpi-label">Datasets Found</div>
-      <div class="kpi-val"><span id="kpi-count">&#x2014;</span></div>
-      <div class="kpi-color-bar" style="background:var(--accent);width:60%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Total Size</div>
-      <div class="kpi-val"><span id="kpi-size">&#x2014;</span></div>
-      <div class="kpi-color-bar" style="background:#0891b2;width:55%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Total Files</div>
-      <div class="kpi-val"><span id="kpi-files">&#x2014;</span></div>
-      <div class="kpi-color-bar" style="background:#7c3aed;width:50%"></div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Models Covered</div>
-      <div class="kpi-val"><span id="kpi-models">&#x2014;</span></div>
-      <div class="kpi-color-bar" style="background:#f59e0b;width:45%"></div>
-    </div>
+    <div class="kpi-card"><div class="kpi-label">Datasets Matched</div><div class="kpi-val"><span id="kpi-count">&#x2014;</span></div><div class="kpi-color-bar" style="background:var(--accent);width:60%"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Models in Sample</div><div class="kpi-val"><span id="kpi-models">&#x2014;</span></div><div class="kpi-color-bar" style="background:#f59e0b;width:45%"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Experiments in Sample</div><div class="kpi-val"><span id="kpi-size">&#x2014;</span></div><div class="kpi-color-bar" style="background:#0891b2;width:55%"></div></div>
+    <div class="kpi-card"><div class="kpi-label">Variables in Sample</div><div class="kpi-val"><span id="kpi-files">&#x2014;</span></div><div class="kpi-color-bar" style="background:#7c3aed;width:50%"></div></div>
   </div>
 
   <div class="card">
     <div class="card-header">
-      <div><div class="card-title">&#x1F4CB; Matching Datasets</div><div class="card-sub">Click a row to see its files and download options</div></div>
+      <div><div class="card-title">&#x1F39B;&#xFE0F; Interactive Analysis</div><div class="card-sub" id="analysis-sub">Live ESGF catalogue analysis — charts update automatically as new datasets are published</div></div>
       <div class="card-header-spacer"></div>
-      <button class="copy-btn" id="csv-btn" onclick="downloadCSV()" style="display:none">Download CSV</button>
-      <div class="card-badge" id="results-badge">No search yet</div>
+      <div class="card-badge" id="updated-badge">Auto-update on</div>
     </div>
-    <div class="truncate-note" id="results-trunc" style="display:none"></div>
-    <div class="card-body" style="padding:0;overflow-x:auto;max-height:420px;overflow-y:auto;position:relative">
-      <div id="results-wrap"><div class="empty-state"><div class="empty-icon">&#x1F30D;</div><div>Pick filters on the left and click "Search ESGF"</div></div></div>
-      <div class="loading-overlay" id="results-loader" style="display:none"><div style="text-align:center"><div class="spinner"></div><div class="loading-text" id="loading-msg">Querying ESGF index&hellip;</div></div></div>
+    <div class="card-body">
+      <div class="controls-row">
+        <div class="control"><label for="dim-select">Group by</label>
+          <select id="dim-select" onchange="renderAnalysis()">
+            <option value="source_id">Model</option><option value="experiment_id">Experiment</option>
+            <option value="variable_id">Variable</option><option value="institution_id">Institution</option>
+            <option value="activity_id">Activity</option><option value="frequency">Frequency</option>
+            <option value="table_id">Table</option><option value="nominal_resolution">Resolution</option>
+            <option value="variant_label">Variant</option>
+          </select></div>
+        <div class="control"><label for="metric-select">Metric</label>
+          <select id="metric-select" onchange="renderAnalysis()">
+            <option value="count">Datasets</option><option value="size">Total size (GB)</option>
+            <option value="files">Files</option><option value="coverage">Mean coverage (years)</option>
+          </select></div>
+        <div class="control"><label for="chart-type">Chart</label>
+          <select id="chart-type" onchange="renderAnalysis()">
+            <option value="bar">Bar</option><option value="line">Line</option>
+            <option value="doughnut">Doughnut</option><option value="polarArea">Polar</option>
+          </select></div>
+        <div class="control"><label for="topn">Top <span id="topn-val">10</span></label>
+          <input type="range" id="topn" min="5" max="25" value="10" oninput="document.getElementById('topn-val').textContent=this.value;renderAnalysis()"></div>
+        <div class="control"><label for="sample-size">Analyse sample</label>
+          <select id="sample-size" onchange="searchDatasets()">
+            <option value="100">100 datasets</option><option value="250" selected>250 datasets</option>
+            <option value="500">500 datasets</option>
+          </select></div>
+        <label class="toggle"><input type="checkbox" id="auto-refresh" checked onchange="setupAutoRefresh()"> Auto-refresh (10 min)</label>
+        <button class="copy-btn" onclick="exportChartPNG()">Export chart PNG</button>
+      </div>
+      <div class="hint" id="sample-note" style="margin-top:8px">Analysis runs on a live sample of the matched catalogue; the matched total is exact.</div>
     </div>
   </div>
 
   <div class="charts-row">
     <div class="card">
-      <div class="card-header"><div><div class="card-title">&#x1F4CA; Datasets by Model</div><div class="card-sub">Populated from your search results</div></div></div>
-      <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#059669"></div><span>Top 10 models in current results</span></div></div>
-      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-models"></canvas></div></div>
+      <div class="card-header"><div><div class="card-title" id="main-chart-title">&#x1F4CA; Datasets by Model</div><div class="card-sub">Click a bar to filter the dashboard by that value</div></div></div>
+      <div class="card-body"><div class="chart-wrapper" style="height:280px"><canvas id="chart-models"></canvas></div></div>
     </div>
     <div class="card">
-      <div class="card-header"><div><div class="card-title">&#x1F4C8; Datasets by Experiment</div><div class="card-sub">Populated from your search results</div></div></div>
-      <div class="chart-legend"><div class="legend-item"><div class="legend-swatch" style="background:#0891b2"></div><span>Experiments in current results</span></div></div>
-      <div class="card-body"><div class="chart-wrapper"><canvas id="chart-experiments"></canvas></div></div>
+      <div class="card-header"><div><div class="card-title">&#x1F4C8; Temporal Coverage</div><div class="card-sub">Datasets by coverage start decade (live dates, no manual updates)</div></div></div>
+      <div class="card-body"><div class="chart-wrapper" style="height:280px"><canvas id="chart-experiments"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div><div class="card-title">&#x1F9E9; Model &times; Experiment Availability Matrix</div><div class="card-sub">Dataset counts in the analysed sample — darker means more datasets</div></div></div>
+    <div class="card-body matrix-wrap" id="matrix-wrap"><div class="empty-state"><div class="empty-icon">&#x1F9E9;</div><div>Run an analysis to build the matrix</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div><div class="card-title">&#x1F4A1; Automatic Insights</div><div class="card-sub">Generated live from the analysed sample</div></div></div>
+    <div class="card-body"><div class="insight-grid" id="insights"><div class="insight">Run an analysis to generate insights.</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">&#x1F4CB; Datasets in Sample</div><div class="card-sub">Click a row for its analysis profile · click a column heading to sort</div></div>
+      <div class="card-header-spacer"></div>
+      <div class="card-badge" id="results-badge">Loading live catalogue&hellip;</div>
+    </div>
+    <div class="truncate-note" id="results-trunc" style="display:none"></div>
+    <div class="card-body" style="padding:0;overflow-x:auto;max-height:420px;overflow-y:auto;position:relative">
+      <div id="results-wrap"><div class="empty-state"><div class="empty-icon">&#x1F30D;</div><div>Loading live CMIP6 catalogue analysis&hellip;</div></div></div>
+      <div class="loading-overlay" id="results-loader" style="display:none"><div style="text-align:center"><div class="spinner"></div><div class="loading-text" id="loading-msg">Querying ESGF discovery&hellip;</div></div></div>
     </div>
   </div>
 
   <div class="card" id="detail-card" style="display:none">
     <div class="card-header">
-      <div><div class="card-title">&#x1F4E6; <span id="detail-title">Dataset</span></div><div class="card-sub" id="detail-sub"></div></div>
+      <div><div class="card-title">&#x1F52C; <span id="detail-title">Dataset</span></div><div class="card-sub" id="detail-sub"></div></div>
+      <div class="card-header-spacer"></div>
+      <button class="copy-btn" onclick="addToCompare()">Add to comparison</button>
     </div>
-    <div class="tab-row">
-      <button class="tab-btn active" onclick="switchTab('files',this)">&#x1F4C1; Files & Direct Links</button>
-      <button class="tab-btn" onclick="switchTab('wget',this)">&#x1F4BB; wget Script</button>
-    </div>
-    <div class="tab-pane active" id="tab-files">
-      <div class="truncate-note" id="files-trunc" style="display:none"></div>
-      <div class="card-body" style="padding:0;max-height:320px;overflow-y:auto;position:relative">
-        <div id="files-wrap"><div class="empty-state"><div class="empty-icon">&#x1F4C1;</div><div>Loading files&hellip;</div></div></div>
-        <div class="loading-overlay" id="files-loader" style="display:none"><div style="text-align:center"><div class="spinner"></div><div class="loading-text">Fetching file list&hellip;</div></div></div>
-      </div>
-    </div>
-    <div class="tab-pane" id="tab-wget">
-      <div class="card-body">
-        <div class="copy-row">
-          <span style="font-size:11px;color:var(--text-muted)">Run this on a machine with bash + wget installed to bulk-download the files listed for this dataset (open the Files tab first so the script contains the direct links)</span>
-          <button class="copy-btn" onclick="copyWget(this)">Copy script</button>
-        </div>
-        <div class="code-block" id="wget-block">Select a dataset to generate a wget script&hellip;</div>
+    <div class="card-body">
+      <div class="profile-grid" id="detail-profile"></div>
+      <div id="compare-wrap" style="margin-top:16px;display:none">
+        <div class="card-title" style="margin-bottom:8px">Dataset Comparison</div>
+        <div class="chart-wrapper" style="height:240px"><canvas id="chart-compare"></canvas></div>
+        <div class="hint">Comparing size (GB), files and coverage years. <a href="#" onclick="clearCompare();return false" class="file-link">Clear comparison</a></div>
       </div>
     </div>
   </div>
 
   <div class="dashboard-footer">
     <div class="footer-note">Data: <a href="https://discovery.west.esgf.io/" target="_blank" rel="noopener noreferrer">ESGF STAC discovery service</a> &middot; live CMIP6 index, no API key</div>
-    <div class="footer-note">Large files download directly from ESGF data nodes, not through this page. Some nodes may ask you to sign in before downloading</div>
+    <div class="footer-note">Analysis is computed live in your browser from ESGF catalogue metadata and refreshes automatically — no manual date updates needed</div>
     <div class="footer-spacer"></div>
     <div class="footer-credit">Built by <a href="../index.html" style="color:var(--accent-dark);text-decoration:none">AlphaStatLab</a> &middot; Muhammad Ilyas, PhD Scholar in Statistics &middot; Quaid-i-Azam University, Islamabad</div>
   </div>
@@ -346,7 +385,7 @@ let ESGF_BASE=ESGF_NODES[0];
 // ESGF index nodes do not send CORS headers, so a browser page on another
 // origin cannot read them directly. If direct requests fail, the same
 // query is retried through public CORS proxies (read-only GET of public
-// catalogue metadata; downloads still go straight from ESGF data nodes).
+// catalogue metadata only).
 const ESGF_PROXIES=[
   u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)
 ];
@@ -374,14 +413,16 @@ const FACET_ITEMS={};      // field -> [{value,count}] full list, sorted by coun
 const FACET_SELECTED={};   // field -> Set of selected values
 FACETS.forEach(f=>FACET_SELECTED[f]=new Set());
 
-let lastResults=[],lastFileCache=new Map(),currentDatasetId=null,currentWget='';
+let lastResults=[];
 let chartModels=null,chartExperiments=null;
 let lastFetchTime=0;
 const MIN_GAP_MS=800;
 
+let autoRefreshTimer=null,lastMatched=null,compareList=[],currentDoc=null,chartCompare=null,sortState={key:null,dir:1};
 window.addEventListener('DOMContentLoaded',()=>{
   readFiltersFromURL();
-  loadFacets();
+  loadFacets().then(()=>searchDatasets());
+  setupAutoRefresh();
   FACETS.forEach(initTagInput);
   document.addEventListener('click',(e)=>{
     FACETS.forEach(f=>{
@@ -491,7 +532,10 @@ function stacFeatureToDoc(feat){
     size:pr.size||ncAssets.reduce((a,x)=>a+(x['file:size']||0),0),
     number_of_files:ncAssets.length,
     _assets:ncAssets,
-    _start:pr.start_datetime,_end:pr.end_datetime
+    _start:pr.start_datetime,_end:pr.end_datetime,
+    _activity:arr(pr['cmip6:activity_id']),
+    _variableLong:pr['cmip6:variable_long_name']||'',_variableUnits:pr['cmip6:variable_units']||'',
+    _grid:pr['cmip6:grid_label']||'—',_realm:arr(pr['cmip6:realm']).join(', ')
   };
 }
 
@@ -598,14 +642,19 @@ async function searchDatasets(){
 
   try{
     writeFiltersToURL();
-    const json=await stacSearch(100);
+    const sampleLimit=parseInt((document.getElementById('sample-size')||{}).value||'250',10);
+    const json=await stacSearch(sampleLimit);
     const docs=(json.features||[]).map(stacFeatureToDoc);
     const numFound=(json.context&&json.context.matched!=null)?json.context.matched:(json.numberMatched!=null?json.numberMatched:docs.length);
     lastResults=docs;
+    lastMatched=numFound;
+    augmentFacets(docs);
     renderResults(docs,numFound);
     renderKPIs(docs,numFound);
-    renderModelChart(docs);
-    renderExperimentChart(docs);
+    renderAnalysis();
+    const now=new Date();
+    document.getElementById('updated-badge').textContent='Updated '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sample-note').textContent=`Analysing ${docs.length.toLocaleString()} of ${numFound.toLocaleString()} matched datasets, fetched live at ${now.toLocaleString()}. New ESGF publications appear automatically on refresh — no manual date updates.`;
   }catch(err){
     console.error(err);
     showBanner(true,err.message);
@@ -613,7 +662,7 @@ async function searchDatasets(){
     document.getElementById('results-wrap').innerHTML=`<div class="empty-state"><div class="empty-icon">&#x26A0;&#xFE0F;</div><div>${esc(err.message)}</div><div><a class="file-link" href="${esc(esgfUrl)}" target="_blank" rel="noopener noreferrer">Open this exact search on the ESGF index instead &rarr;</a></div></div>`;
     document.getElementById('results-badge').textContent='Search failed';
   }
-  btn.disabled=false;btn.innerHTML='<span>&#x1F50D;</span> Search ESGF';
+  btn.disabled=false;btn.innerHTML='<span>&#x1F50D;</span> Analyse CMIP6';
   document.getElementById('results-loader').style.display='none';
 }
 
@@ -626,10 +675,10 @@ function fmtBytes(n){
 
 function renderResults(docs,numFound){
   document.getElementById('results-badge').textContent=`${numFound.toLocaleString()} dataset${numFound===1?'':'s'} matched`;
-  document.getElementById('csv-btn').style.display=docs.length?'inline-block':'none';
+  
   if(numFound>docs.length){
     document.getElementById('results-trunc').style.display='block';
-    document.getElementById('results-trunc').textContent=`Showing first ${docs.length} of ${numFound.toLocaleString()} matches — narrow your filters for a complete view`;
+    document.getElementById('results-trunc').textContent=`Analysing a live sample of ${docs.length} of ${numFound.toLocaleString()} matched datasets — narrow filters or enlarge the sample for deeper analysis`;
   }else document.getElementById('results-trunc').style.display='none';
 
   if(!docs.length){
@@ -645,155 +694,184 @@ function renderResults(docs,numFound){
       <td><span class="ds-chip exp">${esc(exp)}</span></td>
       <td><span class="ds-chip var">${esc(vr)}</span></td>
       <td>${esc(variant)}</td>
+      <td>${(()=>{const per=docPeriod(d);return per?per.y1+'–'+per.y2:'—';})()}</td>
       <td>${esc(freq)}</td>
       <td>${size}</td>
       <td>${nf}</td>
     </tr>`;
   });
-  document.getElementById('results-wrap').innerHTML=`<table class="results-table"><thead><tr><th>Model</th><th>Experiment</th><th>Variable</th><th>Variant</th><th>Freq</th><th>Size</th><th>Files</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  document.getElementById('results-wrap').innerHTML=`<table class="results-table"><thead><tr><th onclick="sortResults('source_id')" style="cursor:pointer">Model ↕</th><th onclick="sortResults('experiment_id')" style="cursor:pointer">Experiment ↕</th><th onclick="sortResults('variable_id')" style="cursor:pointer">Variable ↕</th><th>Variant</th><th onclick="sortResults('period')" style="cursor:pointer">Period ↕</th><th>Freq</th><th onclick="sortResults('size')" style="cursor:pointer">Size ↕</th><th onclick="sortResults('files')" style="cursor:pointer">Files ↕</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function renderKPIs(docs,numFound){
-  const totalSize=docs.reduce((a,d)=>a+(d.size||0),0);
-  const totalFiles=docs.reduce((a,d)=>a+(d.number_of_files||0),0);
-  const models=new Set(docs.map(d=>(d.source_id||['—'])[0]));
+  const uniq=k=>new Set(docs.map(d=>(d[k]||['—'])[0])).size;
   document.getElementById('kpi-count').textContent=numFound.toLocaleString();
-  document.getElementById('kpi-size').textContent=fmtBytes(totalSize)+(numFound>docs.length?' (shown)':'');
-  document.getElementById('kpi-files').textContent=totalFiles.toLocaleString()+(numFound>docs.length?' (shown)':'');
-  document.getElementById('kpi-models').textContent=models.size;
+  document.getElementById('kpi-models').textContent=uniq('source_id');
+  document.getElementById('kpi-size').textContent=uniq('experiment_id');
+  document.getElementById('kpi-files').textContent=uniq('variable_id');
   document.getElementById('sidebar-stats').style.display='block';
   document.getElementById('st-count').textContent=numFound.toLocaleString();
-  document.getElementById('st-size').textContent=fmtBytes(totalSize)+(numFound>docs.length?' (shown)':'');
+  document.getElementById('st-size').textContent=fmtBytes(docs.reduce((a,d)=>a+(d.size||0),0))+' sample';
+}
+function docPeriod(d){
+  let y1=d._start?parseInt(String(d._start).slice(0,4),10):NaN;
+  let y2=d._end?parseInt(String(d._end).slice(0,4),10):NaN;
+  if(!(y2>y1)){
+    const key=((d._assets||[])[0]||{}).key||'';
+    const m=key.match(/(\d{4})\d{2}-(\d{4})\d{2}/);
+    if(m){y1=parseInt(m[1],10);y2=parseInt(m[2],10);}
+  }
+  return (y1&&y2&&y2>=y1)?{y1,y2,years:y2-y1+1}:null;
+}
+function dimValue(d,dim){
+  if(dim==='activity_id')return (d._activity||['—'])[0];
+  return (d[dim]||['—'])[0];
+}
+function aggregate(docs,dim,metric){
+  const groups={};
+  docs.forEach(d=>{
+    const k=dimValue(d,dim);
+    if(!groups[k])groups[k]={count:0,size:0,files:0,cov:0,covN:0};
+    const g=groups[k];g.count++;g.size+=(d.size||0)/1e9;g.files+=(d.number_of_files||0);
+    const per=docPeriod(d);if(per){g.cov+=per.years;g.covN++;}
+  });
+  return Object.entries(groups).map(([k,g])=>({label:k,
+    value:metric==='size'?+g.size.toFixed(2):metric==='files'?g.files:metric==='coverage'?(g.covN?+(g.cov/g.covN).toFixed(1):0):g.count,
+    count:g.count})).sort((a,b)=>b.value-a.value);
+}
+const DIM_LABELS={source_id:'Model',experiment_id:'Experiment',variable_id:'Variable',institution_id:'Institution',activity_id:'Activity',frequency:'Frequency',table_id:'Table',nominal_resolution:'Resolution',variant_label:'Variant'};
+const METRIC_LABELS={count:'Datasets',size:'Total size (GB)',files:'Files',coverage:'Mean coverage (years)'};
+function renderAnalysis(){
+  const docs=lastResults;if(!docs.length)return;
+  const dim=document.getElementById('dim-select').value;
+  const metric=document.getElementById('metric-select').value;
+  const type=document.getElementById('chart-type').value;
+  const topN=parseInt(document.getElementById('topn').value,10);
+  const rows=aggregate(docs,dim,metric).slice(0,topN);
+  document.getElementById('main-chart-title').textContent='📊 '+METRIC_LABELS[metric]+' by '+DIM_LABELS[dim];
+  const palette=['#059669','#0891b2','#7c3aed','#f59e0b','#ef4444','#0ea5e9','#10b981','#f97316','#6366f1','#ec4899','#14b8a6','#a855f7','#eab308','#06b6d4','#84cc16','#f43f5e','#8b5cf6','#22c55e','#3b82f6','#d946ef','#65a30d','#0d9488','#ea580c','#4f46e5','#db2777'];
+  const ctx=document.getElementById('chart-models').getContext('2d');chartModels=dc(chartModels);
+  chartModels=new Chart(ctx,{type:type,
+    data:{labels:rows.map(r=>r.label),datasets:[{label:METRIC_LABELS[metric],data:rows.map(r=>r.value),
+      backgroundColor:rows.map((r,i)=>palette[i%palette.length]+(type==='line'?'33':'CC')),
+      borderColor:rows.map((r,i)=>palette[i%palette.length]),borderWidth:2,borderRadius:4,fill:type==='line',tension:.3}]},
+    options:Object.assign(cOpts(METRIC_LABELS[metric],type==='bar'),{
+      onClick:(evt,els)=>{if(els.length&&FACETS.includes(dim)){const v=rows[els[0].index].label;if(!FACET_SELECTED[dim].has(v)){FACET_SELECTED[dim].add(v);renderChips(dim);}searchDatasets();}}
+    })});
+  renderTimeline(docs);renderMatrix(docs);renderInsights(docs);
+}
+function renderTimeline(docs){
+  const decades={};
+  docs.forEach(d=>{const per=docPeriod(d);if(per){const dec=Math.floor(per.y1/10)*10;decades[dec]=(decades[dec]||0)+1;}});
+  const labels=Object.keys(decades).sort();
+  const ctx=document.getElementById('chart-experiments').getContext('2d');chartExperiments=dc(chartExperiments);
+  chartExperiments=new Chart(ctx,{type:'bar',
+    data:{labels:labels.map(y=>y+'s'),datasets:[{label:'Datasets starting',data:labels.map(y=>decades[y]),backgroundColor:'#0891b2CC',borderRadius:4}]},
+    options:cOpts('Datasets',false)});
+}
+function renderMatrix(docs){
+  const models=aggregate(docs,'source_id','count').slice(0,12).map(r=>r.label);
+  const exps=aggregate(docs,'experiment_id','count').slice(0,6).map(r=>r.label);
+  const counts={};let max=0;
+  docs.forEach(d=>{const k=dimValue(d,'source_id')+'|'+dimValue(d,'experiment_id');counts[k]=(counts[k]||0)+1;max=Math.max(max,counts[k]);});
+  let html='<table class="matrix"><thead><tr><th>Model \\ Experiment</th>'+exps.map(e=>'<th>'+esc(e)+'</th>').join('')+'</tr></thead><tbody>';
+  models.forEach(m=>{html+='<tr><td>'+esc(m)+'</td>'+exps.map(e=>{const c=counts[m+'|'+e]||0;
+    const bg=c?'background:rgba(5,150,105,'+(0.12+0.75*c/max).toFixed(2)+');color:'+(c/max>0.55?'#fff':'inherit'):'color:var(--text-muted)';
+    return '<td style="'+bg+'">'+(c||'·')+'</td>';}).join('')+'</tr>';});
+  document.getElementById('matrix-wrap').innerHTML=html+'</tbody></table>';
+}
+function renderInsights(docs){
+  const top=(dim)=>aggregate(docs,dim,'count')[0];
+  const periods=docs.map(docPeriod).filter(Boolean);
+  const span=periods.length?Math.min(...periods.map(p=>p.y1))+'–'+Math.max(...periods.map(p=>p.y2)):'—';
+  const longest=docs.slice().sort((a,b)=>((docPeriod(b)||{}).years||0)-((docPeriod(a)||{}).years||0))[0];
+  const largest=docs.slice().sort((a,b)=>(b.size||0)-(a.size||0))[0];
+  const totalGB=(docs.reduce((a,d)=>a+(d.size||0),0)/1e9).toFixed(1);
+  const cards=[
+    ['Coverage span','Sample datasets cover <strong>'+span+'</strong>, computed live from catalogue dates.'],
+    ['Leading model','<strong>'+esc(top('source_id').label)+'</strong> contributes the most datasets in this sample ('+top('source_id').count+').'],
+    ['Leading experiment','<strong>'+esc(top('experiment_id').label)+'</strong> dominates the sample with '+top('experiment_id').count+' datasets.'],
+    ['Sample volume','<strong>'+totalGB+' GB</strong> across '+docs.reduce((a,d)=>a+(d.number_of_files||0),0).toLocaleString()+' files in the analysed sample.'],
+    ['Longest coverage','<strong>'+esc(dimValue(longest,'source_id'))+'</strong> · '+esc(dimValue(longest,'experiment_id'))+' spans '+((docPeriod(longest)||{}).years||'—')+' years.'],
+    ['Largest dataset','<strong>'+esc(dimValue(largest,'source_id'))+'</strong> · '+esc(dimValue(largest,'variable_id'))+' at '+fmtBytes(largest.size)+'.']
+  ];
+  document.getElementById('insights').innerHTML=cards.map(c=>'<div class="insight"><strong>'+c[0]+'</strong><br>'+c[1]+'</div>').join('');
+}
+function augmentFacets(docs){
+  FACETS.forEach(f=>{
+    const known=new Set((FACET_ITEMS[f]||[]).map(i=>i.value));
+    docs.forEach(d=>{const v=dimValue(d,f);if(v&&v!=='—'&&!known.has(v)){FACET_ITEMS[f].push({value:v,count:0});known.add(v);}});
+  });
+}
+function setupAutoRefresh(){
+  if(autoRefreshTimer)clearInterval(autoRefreshTimer);
+  const on=document.getElementById('auto-refresh');
+  if(on&&on.checked){
+    autoRefreshTimer=setInterval(()=>{if(!document.hidden)searchDatasets();},10*60*1000);
+    document.getElementById('updated-badge').textContent='Auto-update on';
+  }else if(on){
+    document.getElementById('updated-badge').textContent='Auto-update off';
+  }
+}
+function exportChartPNG(){
+  if(!chartModels)return;
+  const a=document.createElement('a');
+  a.href=chartModels.toBase64Image();a.download='cmip6-analysis-chart.png';a.click();
 }
 
 function dc(ref){if(ref)try{ref.destroy();}catch(e){}return null;}
 function cOpts(yLabel='',horiz=false){return{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(15,20,32,.94)',titleFont:{family:'JetBrains Mono',size:11},bodyFont:{family:'JetBrains Mono',size:12},padding:10,cornerRadius:7}},scales:{x:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'}},y:{grid:{color:'#eef1f7'},ticks:{font:{family:'JetBrains Mono',size:10},color:'#8794a8'},title:{display:!!yLabel,text:yLabel,color:'#8794a8',font:{size:10,family:'Inter'}}}}};}
 
-function renderModelChart(docs){
-  const counts={};
-  docs.forEach(d=>{const m=(d.source_id||['Unknown'])[0];counts[m]=(counts[m]||0)+1;});
-  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const ctx=document.getElementById('chart-models').getContext('2d');chartModels=dc(chartModels);
-  chartModels=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#059669CC',borderRadius:4}]},options:cOpts('Datasets',true)});
-}
-function renderExperimentChart(docs){
-  const counts={};
-  docs.forEach(d=>{const e=(d.experiment_id||['Unknown'])[0];counts[e]=(counts[e]||0)+1;});
-  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const ctx=document.getElementById('chart-experiments').getContext('2d');chartExperiments=dc(chartExperiments);
-  chartExperiments=new Chart(ctx,{type:'bar',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'#0891b2CC',borderRadius:4}]},options:cOpts('Datasets',false)});
-}
 
-// ── DATASET DETAIL: file list + wget script ────────────────────
+// ── DATASET DETAIL: analysis profile ─────────────────────────
 async function selectDataset(idx,rowEl){
   document.querySelectorAll('#results-wrap tr.selected').forEach(r=>r.classList.remove('selected'));
   if(rowEl)rowEl.classList.add('selected');
   const d=lastResults[idx];if(!d)return;
-  const dsId=d.instance_id||d.master_id||d.id;
-  currentDatasetId=dsId;
-  const model=(d.source_id||['—'])[0],exp=(d.experiment_id||['—'])[0],vr=(d.variable_id||['—'])[0],freq=(d.frequency||['—'])[0];
-  document.getElementById('detail-title').textContent=dsId;
-  const variant=(d.variant_label||d.member_id||['—'])[0],res=(d.nominal_resolution||['—'])[0],inst=(d.institution_id||['—'])[0];
-  document.getElementById('detail-sub').textContent=`${inst} · ${model} · ${exp} · ${variant} · ${vr} · ${freq} · ${res} · ${fmtBytes(d.size)} · ${d.number_of_files||'?'} file${d.number_of_files===1?'':'s'}`;
+  currentDoc=d;
+  const per=docPeriod(d);
+  document.getElementById('detail-title').textContent=d.instance_id;
+  document.getElementById('detail-sub').textContent=`${dimValue(d,'institution_id')} · ${dimValue(d,'source_id')} · ${dimValue(d,'experiment_id')} · ${dimValue(d,'variant_label')} · ${dimValue(d,'variable_id')} · ${dimValue(d,'frequency')} · ${dimValue(d,'nominal_resolution')}`;
+  const items=[
+    ['Model',dimValue(d,'source_id')],['Institution',dimValue(d,'institution_id')],
+    ['Experiment',dimValue(d,'experiment_id')],['Activity',dimValue(d,'activity_id')],
+    ['Variable',dimValue(d,'variable_id')+(d._variableUnits?' ('+d._variableUnits+')':'')],
+    ['Variable name',d._variableLong||'—'],['Table / Frequency',dimValue(d,'table_id')+' / '+dimValue(d,'frequency')],
+    ['Variant',dimValue(d,'variant_label')],['Resolution',dimValue(d,'nominal_resolution')],
+    ['Grid / Realm',d._grid+' / '+d._realm],
+    ['Coverage',per?per.y1+'–'+per.y2+' ('+per.years+' years)':'—'],
+    ['Size / Files',fmtBytes(d.size)+' · '+(d.number_of_files||0)+' file'+(d.number_of_files===1?'':'s')]
+  ];
+  document.getElementById('detail-profile').innerHTML=items.map(i=>'<div class="profile-item"><div class="k">'+esc(i[0])+'</div><div class="v">'+esc(i[1])+'</div></div>').join('');
   document.getElementById('detail-card').style.display='block';
   document.getElementById('detail-card').scrollIntoView({behavior:'smooth',block:'nearest'});
-
-  buildWgetScript(dsId,[]);
-  const files=await loadFiles(dsId);
-  buildWgetScript(dsId,files||[]);
+}
+function addToCompare(){
+  if(!currentDoc)return;
+  if(!compareList.find(d=>d.instance_id===currentDoc.instance_id))compareList.push(currentDoc);
+  if(compareList.length>4)compareList.shift();
+  renderCompare();
+}
+function clearCompare(){compareList=[];document.getElementById('compare-wrap').style.display='none';}
+function renderCompare(){
+  if(!compareList.length)return;
+  document.getElementById('compare-wrap').style.display='block';
+  const labels=compareList.map(d=>dimValue(d,'source_id')+' '+dimValue(d,'experiment_id'));
+  const ctx=document.getElementById('chart-compare').getContext('2d');chartCompare=dc(chartCompare);
+  chartCompare=new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[
+    {label:'Size (GB)',data:compareList.map(d=>+((d.size||0)/1e9).toFixed(2)),backgroundColor:'#059669CC',borderRadius:4},
+    {label:'Files',data:compareList.map(d=>d.number_of_files||0),backgroundColor:'#0891b2CC',borderRadius:4},
+    {label:'Coverage (years)',data:compareList.map(d=>(docPeriod(d)||{}).years||0),backgroundColor:'#f59e0bCC',borderRadius:4}
+  ]},options:Object.assign(cOpts('',false),{plugins:{legend:{display:true,position:'bottom'}}})});
+}
+function sortResults(key){
+  const dir=sortState.key===key?-sortState.dir:1;sortState={key:key,dir:dir};
+  const val=d=>key==='size'?(d.size||0):key==='files'?(d.number_of_files||0):key==='period'?((docPeriod(d)||{}).y1||0):dimValue(d,key);
+  lastResults.sort((a,b)=>{const va=val(a),vb=val(b);return (va<vb?-1:va>vb?1:0)*dir;});
+  renderResults(lastResults,lastMatched||lastResults.length);
 }
 
-async function loadFiles(dsId){
-  const doc=lastResults.find(d=>(d.instance_id||d.id)===dsId);
-  const assets=(doc&&doc._assets)||[];
-  const docs=assets.map(a=>{
-    const url=assetHttpUrl(a);
-    return {title:a.key,size:a['file:size']||0,url:url?[url+'|application/netcdf|HTTPServer']:[]};
-  });
-  renderFiles(docs,docs.length);
-  return docs;
-}
-function renderFiles(docs,numFound){
-  const wrap=document.getElementById('files-wrap'),truncEl=document.getElementById('files-trunc');
-  if(!docs.length){wrap.innerHTML='<div class="empty-state"><div class="empty-icon">&#x1F4C1;</div><div>No individual files indexed for this dataset — use the wget tab instead</div></div>';truncEl.style.display='none';return;}
-  const shown=docs.slice(0,100);
-  const total=numFound||docs.length;
-  if(total>100){truncEl.style.display='block';truncEl.textContent=`Showing first 100 of ${total.toLocaleString()} files — the wget script includes every loaded file link`;}else truncEl.style.display='none';
-  const rows=shown.map(f=>{
-    const urls=f.url||[];
-    let httpUrl=null;
-    urls.forEach(u=>{const parts=u.split('|');if(parts[2]==='HTTPServer')httpUrl=parts[0];});
-    const size=fmtBytes(f.size);
-    const title=f.title||f.instance_id||'file.nc';
-    return `<tr><td style="width:60%">${httpUrl?`<a class="file-link" href="${esc(httpUrl)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`:esc(title)}</td><td>${size}</td></tr>`;
-  });
-  wrap.innerHTML=`<table class="results-table"><thead><tr><th>File</th><th>Size</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
-}
 
-function httpUrlOf(f){
-  let u=null;(f.url||[]).forEach(x=>{const parts=x.split('|');if(parts[2]==='HTTPServer')u=parts[0];});
-  return u;
-}
-function buildWgetScript(dsId,files){
-  const urls=(files||[]).map(httpUrlOf).filter(Boolean);
-  const folder=dsId.replace(/[^A-Za-z0-9._-]/g,'_');
-  if(!urls.length){
-    currentWget=`#!/bin/bash
-# CMIP6 bulk download for dataset:
-#   ${dsId}
-#
-# No direct HTTP file links were loaded for this dataset yet.
-# Open the "Files & Direct Links" tab first, then return here —
-# this script will then contain a wget line for every file.
-# Alternatively, ask ESGF to generate its official wget script:
-#   ${ESGF_BASE.replace(/\/search$/,'/wget')}?dataset_id=${encodeURIComponent(dsId)}
-`;
-  }else{
-    const lines=urls.map(u=>`wget -c '${u.replace(/'/g,"'\\''")}'`).join('\n');
-    currentWget=`#!/bin/bash
-# CMIP6 bulk download for dataset:
-#   ${dsId}
-# Generated by AlphaStatLab's CMIP6 Data Discovery & Download Assistant.
-# ${urls.length} file(s). Run on a machine with bash + wget installed.
-# Some ESGF data nodes may ask you to sign in before downloading.
-set -e
-mkdir -p "${folder}"
-cd "${folder}"
-${lines}
-echo "Done. Files saved in ${folder}/"
-`;
-  }
-  document.getElementById('wget-block').textContent=currentWget;
-}
-function copyWget(btn){
-  if(!currentWget)return;
-  const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1500);}};
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(currentWget).then(done).catch(()=>fallbackCopy(done));
-  }else fallbackCopy(done);
-}
-function fallbackCopy(done){
-  const ta=document.createElement('textarea');
-  ta.value=currentWget;ta.style.position='fixed';ta.style.opacity='0';
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');done();}catch(e){/* leave text visible for manual copy */}
-  document.body.removeChild(ta);
-}
-function downloadCSV(){
-  if(!lastResults.length)return;
-  const cols=['instance_id','institution_id','source_id','experiment_id','variant_label','variable_id','table_id','frequency','nominal_resolution','size','number_of_files','data_node'];
-  const cell=v=>'"'+String(Array.isArray(v)?v.join(';'):(v==null?'':v)).replace(/"/g,'""')+'"';
-  const rows=[cols.join(',')].concat(lastResults.map(d=>cols.map(c=>cell(c==='instance_id'?(d.instance_id||d.master_id||d.id):d[c])).join(',')));
-  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='cmip6-datasets.csv';a.click();
-  URL.revokeObjectURL(a.href);
-}
-function switchTab(id,btn){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');document.getElementById('tab-'+id).classList.add('active');
-}
 </script>
 </body>
 </html>
