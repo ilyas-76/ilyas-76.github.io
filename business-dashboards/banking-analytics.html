@@ -251,6 +251,94 @@ document.addEventListener("DOMContentLoaded",()=>{
 #asl-story button,#asl-story a{background:#0891b2;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
 #asl-story a.ghost{background:#fff;color:#075985;border:1px solid #bae6fd}
 </style>
+
+<style id="explore-fix">
+#asl-explore{max-width:1180px;margin:28px auto;padding:26px 28px;background:#fff;border:1px solid #e2e8f0;border-left:6px solid #7c3aed;border-radius:16px;color:#0b1f3a;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(11,31,58,.07)}
+#asl-explore h2{margin:0 0 8px;font-size:22px}#asl-explore p{color:#475569;line-height:1.6}
+#asl-explore .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+#asl-explore label{font-size:12px;font-weight:800;text-transform:uppercase;color:#64748b}
+#asl-explore select,#asl-explore input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;color:#0b1f3a}
+#asl-explore button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+#asl-explore button.ghost{background:#fff;color:#5b21b6;border:1px solid #ddd6fe}
+#asl-explore a{color:#0369a1;font-weight:700}
+#asl-chart-wrap{height:360px;margin-top:14px}
+</style>
+<section id="asl-explore">
+<h2>🌍 Explore all countries &amp; all variables</h2>
+<p>The dashboard above opens with a default comparison. Here you can choose <strong>any country</strong> and <strong>any available variable</strong> from the open data source, then download the chart at <strong>300 DPI</strong>.</p>
+<div class="grid">
+<div><label>Country (all available)</label><select id="asl-country"><option>Loading countries…</option></select></div>
+<div><label>Variable (search all)</label><input id="asl-var" list="asl-vars" placeholder="Type to search variables…"><datalist id="asl-vars"></datalist></div>
+<div><label>&nbsp;</label><button onclick="aslLoad()">Load chart</button></div>
+</div>
+<div id="asl-status" style="color:#475569"></div>
+<div id="asl-chart-wrap"><canvas id="asl-chart"></canvas></div>
+<div>
+<button class="ghost" onclick="aslDownload300()">⬇ Download this chart (300 DPI PNG)</button>
+<button class="ghost" onclick="aslDownloadMain()">⬇ Download main dashboard chart (300 DPI)</button>
+</div>
+<p style="font-size:14px"><strong>Data sources &amp; links:</strong>
+<a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank Data</a> ·
+<a href="https://ourworldindata.org/" target="_blank" rel="noopener">Our World in Data</a> ·
+<a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a> ·
+<a href="https://www.clinicaltrials.gov/" target="_blank" rel="noopener">ClinicalTrials.gov</a> ·
+<a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> ·
+<a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF</a></p>
+</section>
+<script>
+let aslChart=null,aslMode=location.pathname.includes('ghg-dashboard')?'owid':'wb';
+const OWID_VARS=[['co-emissions-per-capita','CO₂ emissions per capita'],['annual-co2-emissions-per-country','Annual CO₂ emissions (total)'],['total-ghg-emissions','Total greenhouse gas emissions'],['methane-emissions','Methane emissions'],['nitrous-oxide-emissions','Nitrous oxide emissions'],['cumulative-co2-emissions','Cumulative CO₂ emissions']];
+async function aslInit(){
+ const sel=document.getElementById('asl-country'),dl=document.getElementById('asl-vars'),inp=document.getElementById('asl-var');
+ try{
+  if(aslMode==='owid'){
+   OWID_VARS.forEach(([c,n])=>{const o=document.createElement('option');o.value=n;o.dataset.code=c;dl.appendChild(o)});
+   inp.value=OWID_VARS[0][1];
+   const txt=await (await fetch('https://ourworldindata.org/grapher/co-emissions-per-capita.csv')).text();
+   const seen=new Map();txt.split('\n').slice(1).forEach(l=>{const p=l.split(',');if(p[1]&&p[0])seen.set(p[1],p[0])});
+   sel.innerHTML=[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n])=>'<option value="'+c+'"'+(c==='PAK'?' selected':'')+'>'+n+'</option>').join('');
+  }else{
+   const cj=await (await fetch('https://api.worldbank.org/v2/country?format=json&per_page=300')).json();
+   const cs=cj[1].filter(c=>c.region&&c.region.id!=='NA').sort((a,b)=>a.name.localeCompare(b.name));
+   sel.innerHTML=cs.map(c=>'<option value="'+c.id+'"'+(c.id==='PAK'?' selected':'')+'>'+c.name+'</option>').join('');
+   const ij=await (await fetch('https://api.worldbank.org/v2/indicator?format=json&per_page=20000&source=2')).json();
+   window._aslInds=ij[1];dl.innerHTML=ij[1].map(i=>'<option value="'+i.name.replace(/"/g,'')+'">').join('');
+   inp.value='GDP (current US$)';
+  }
+  document.getElementById('asl-status').textContent='Ready — '+sel.options.length+' countries available. Choose and press Load chart.';
+ }catch(e){document.getElementById('asl-status').textContent='Could not load the full country/variable list right now — please refresh.'}
+}
+async function aslLoad(){
+ const sel=document.getElementById('asl-country'),inp=document.getElementById('asl-var'),st=document.getElementById('asl-status');
+ st.textContent='Loading…';let labels=[],data=[],title='';
+ try{
+  if(aslMode==='owid'){
+   const v=OWID_VARS.find(x=>x[1]===inp.value)||OWID_VARS[0];
+   const txt=await (await fetch('https://ourworldindata.org/grapher/'+v[0]+'.csv?csvType=filtered&country='+sel.value)).text();
+   txt.split('\n').slice(1).forEach(l=>{const p=l.split(',');if(p.length>=4&&p[3]!==''){labels.push(p[2]);data.push(+p[3])}});
+   title=v[1]+' — '+sel.options[sel.selectedIndex].text;
+  }else{
+   const ind=(window._aslInds||[]).find(i=>i.name===inp.value);
+   if(!ind){st.textContent='Please pick a variable from the search list.';return}
+   const j=await (await fetch('https://api.worldbank.org/v2/country/'+sel.value+'/indicator/'+ind.id+'?format=json&per_page=200')).json();
+   (j[1]||[]).filter(r=>r.value!==null).sort((a,b)=>a.date-b.date).forEach(r=>{labels.push(r.date);data.push(r.value)});
+   title=ind.name+' — '+sel.options[sel.selectedIndex].text;
+  }
+  if(!data.length){st.textContent='No data available for this country and variable.';return}
+  if(aslChart)aslChart.destroy();
+  aslChart=new Chart(document.getElementById('asl-chart'),{type:'line',data:{labels,datasets:[{label:title,data,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.14)',fill:true,tension:.3,pointRadius:2}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:title,font:{size:15,weight:'bold'}}}}});
+  st.textContent=data.length+' yearly values loaded ('+labels[0]+'–'+labels[labels.length-1]+').';
+ }catch(e){st.textContent='Loading failed — please try again.'}
+}
+function aslHiRes(canvas,name){const off=document.createElement('canvas');off.width=canvas.width*4;off.height=canvas.height*4;
+ const ctx=off.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,off.width,off.height);ctx.imageSmoothingQuality='high';
+ ctx.drawImage(canvas,0,0,off.width,off.height);const a=document.createElement('a');a.href=off.toDataURL('image/png');a.download=name;a.click()}
+function aslDownload300(){const c=document.getElementById('asl-chart');if(aslChart)aslHiRes(c,'alphastatlab-chart-300dpi.png');else alert('Load a chart first.')}
+function aslDownloadMain(){const cs=[...document.querySelectorAll('canvas')].filter(c=>c.id!=='asl-chart'&&c.width>100);
+ if(cs.length)aslHiRes(cs[0],'alphastatlab-dashboard-300dpi.png');else alert('Main chart is still loading.')}
+aslInit();
+</script>
 <section id="asl-story">
 <h2>📖 The story in this data</h2>
 <p>This live dashboard explores Banking & financial access analytics with real, automatically updated data — not samples. Use the controls above to compare countries, years and indicators, watch the key figures change, and read the automatic insights below each chart. Every number here comes from the open source named below, so you can verify it, download the table as CSV, and reuse it in your own report, thesis or presentation with attribution to the original source.</p>
