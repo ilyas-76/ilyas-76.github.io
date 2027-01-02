@@ -156,7 +156,7 @@ footer a{color:#334155;text-decoration:none;font-weight:650;margin-right:14px}
 <script>
 const $=id=>document.getElementById(id);
 const PALETTE=['#0891b2','#4338ca','#d97706','#0f766e','#be123c','#7c3aed','#65a30d','#0284c7','#db2777','#475569','#ea580c','#059669'];
-let DATA=[],COLS=[],NUM=[],CAT=[],chart=null,lastTable=[],lastTitle='';
+let DATA=[],COLS=[],NUM=[],CAT=[],chart=null,lastTable=[],lastTitle='',lastCfg=null;
 const FIELDS=['🏢 Business','🏥 Healthcare','🌍 Climate','🌾 Agriculture','⚡ Energy','🎓 Education','💰 Finance','📣 Marketing','🏆 Sports','🔬 Research','🏛️ Government','✨ Any field'];
 $('fieldBtns').innerHTML=FIELDS.map((f,i)=>`<button class="${i===11?'active':''}" onclick="document.querySelectorAll('#fieldBtns button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${f}</button>`).join('');
 
@@ -270,7 +270,7 @@ function show(title,kpis,chartCfg,table,insight){
  if(chartCfg){chartCfg.options=Object.assign({responsive:true,maintainAspectRatio:false,
    animation:animated?{duration:1400,easing:'easeOutQuart'}:false,
    plugins:{legend:{position:'bottom'}}},chartCfg.options||{});
-  chart=new Chart($('chart'),chartCfg);$('chart').parentElement.style.display='block';}
+  lastCfg=JSON.parse(JSON.stringify(chartCfg));chart=new Chart($('chart'),chartCfg);$('chart').parentElement.style.display='block';}
  else $('chart').parentElement.style.display='none';
  $('insight').innerHTML='💡 '+insight;
  $('table').innerHTML=lastTable.length?'<table><thead><tr>'+lastTable[0].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
@@ -567,26 +567,28 @@ warm:['#9a3412','#ea580c','#f59e0b','#fbbf24','#be123c','#db2777'],
 mono:['#0b1f3a','#334155','#64748b','#94a3b8','#cbd5e1','#475569'],
 journal:['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948']};
 function applyDesign(){
- if(!chart)return;
+ if(!lastCfg)return;
+ const cfg=JSON.parse(JSON.stringify(lastCfg));
+ cfg.options=cfg.options||{};cfg.options.plugins=cfg.options.plugins||{};
  const title=$('edTitle').value.trim(),x=$('edX').value.trim(),y=$('edY').value.trim();
- chart.options.plugins.title={display:!!title,text:title,font:{size:17,weight:'bold'},color:'#0b1f3a'};
+ cfg.options.plugins.title={display:!!title,text:title,font:{size:17,weight:'bold'},color:'#0b1f3a'};
  const leg=$('edLegend').value;
- chart.options.plugins.legend={display:leg!=='none',position:leg==='none'?'bottom':leg};
- chart.options.scales=chart.options.scales||{};
- if(x){chart.options.scales.x=Object.assign(chart.options.scales.x||{},{title:{display:true,text:x,font:{weight:'bold'}}})}
- if(y){chart.options.scales.y=Object.assign(chart.options.scales.y||{},{title:{display:true,text:y,font:{weight:'bold'}}})}
- const design=$('edDesign').value;
- const grid=design==='grid'||design==='bold';
- ['x','y'].forEach(ax=>{chart.options.scales[ax]=Object.assign(chart.options.scales[ax]||{},
+ cfg.options.plugins.legend={display:leg!=='none',position:leg==='none'?'bottom':leg};
+ cfg.options.scales=cfg.options.scales||{};
+ const design=$('edDesign').value,grid=design==='grid'||design==='bold';
+ ['x','y'].forEach(ax=>{cfg.options.scales[ax]=Object.assign(cfg.options.scales[ax]||{},
    {grid:{display:grid},ticks:{font:{size:design==='bold'?14:11,weight:design==='bold'?'bold':'normal'}}})});
+ if(x)cfg.options.scales.x.title={display:true,text:x,font:{weight:'bold',size:13}};
+ if(y)cfg.options.scales.y.title={display:true,text:y,font:{weight:'bold',size:13}};
  const pal=$('edPalette').value,main=$('edColor').value;
- chart.data.datasets.forEach((ds,i)=>{
+ cfg.data.datasets.forEach((ds,i)=>{
    if(pal==='single'){ds.backgroundColor=main;ds.borderColor=main}
    else{const cols=PALETTES[pal]||PALETTE;
-     if(Array.isArray(ds.data)&&ds.data.length&&typeof ds.data[0]==='number'&&chart.config.type!=='line'&&chart.config.type!=='scatter')
+     if(Array.isArray(ds.data)&&ds.data.length&&typeof ds.data[0]==='number'&&cfg.type!=='line'&&cfg.type!=='scatter')
        ds.backgroundColor=ds.data.map((_,j)=>cols[j%cols.length]);
      else{ds.backgroundColor=cols[i%cols.length];ds.borderColor=cols[i%cols.length]}}});
- chart.update();
+ if(chart)chart.destroy();
+ chart=new Chart($('chart'),cfg);
 }
 $('applyEdit').onclick=applyDesign;
 $('resetEdit').onclick=()=>{$('edTitle').value='';$('edX').value='';$('edY').value='';$('edPalette').value='multi';$('edDesign').value='modern';applyDesign()};
