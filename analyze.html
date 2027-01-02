@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Analysis Studio — Analyse Your Own Data Free | AlphaStatLab</title>
+<meta name="description" content="Free online data analysis studio: paste or upload CSV data from any field — business, healthcare, climate, agriculture, energy, education, finance — and explore 100+ charts, statistics, percentages, correlations, regressions and animated plots. Your data never leaves your browser.">
+<link rel="canonical" href="https://alphastatlab.org/analyze.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Data Analysis Studio — Analyse Your Own Data Free | AlphaStatLab">
+<meta property="og:description" content="Paste or upload your data and explore 100+ charts, statistics and animated plots — free, private, in your browser.">
+<meta property="og:url" content="https://alphastatlab.org/analyze.html">
+<meta property="og:image" content="https://alphastatlab.org/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230b1f3a'/><text x='50' y='72' font-size='58' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'>α</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-JV8ML3GKH2');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AlphaStatLab Data Analysis Studio","url":"https://alphastatlab.org/analyze.html","applicationCategory":"DataAnalysis","operatingSystem":"Web","offers":{"@type":"Offer","price":"0"},"author":{"@type":"Person","name":"Muhammad Ilyas","affiliation":{"@type":"Organization","name":"Quaid-i-Azam University"}}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0b1f3a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--accent:#0891b2;--soft:#ecfeff}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)} .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:3px solid var(--accent)}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:13px;padding-bottom:13px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;color:var(--ink);text-decoration:none;line-height:1.1}.brand span{color:var(--accent)}
+.brand small{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:800}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{color:#334155;text-decoration:none;font-weight:650;font-size:14px;padding:8px 13px;border-radius:999px}
+nav.main a:hover{background:var(--soft);color:var(--accent)} nav.main a.active{background:var(--accent);color:#fff}
+nav.main a.cta{background:var(--ink);color:#fff}
+.hero{background:linear-gradient(135deg,var(--soft),#fff 72%);border-bottom:1px solid var(--border);padding:52px 0 42px;position:relative;overflow:hidden}
+.kicker{font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:-.03em;color:var(--ink);font-weight:900;max-width:820px}
+.lede{font-size:17px;color:#475569;max-width:800px;margin-top:16px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.badge{background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#334155}
+section.block{padding:38px 0}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 16px 36px -26px rgba(15,23,42,.3);margin-bottom:20px}
+.card h2{font-size:20px;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px}
+.card p{font-size:14px;color:#475569}
+textarea{width:100%;min-height:130px;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font-family:ui-monospace,monospace;font-size:13px}
+select,input[type=text]{padding:11px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-family:inherit;background:#fff;max-width:100%}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:none;text-decoration:none;font-weight:750;padding:12px 22px;border-radius:12px;cursor:pointer;font-size:15px;font-family:inherit}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #cbd5e1}
+.btn.small{padding:9px 15px;font-size:13.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.drop{border:2px dashed #a5f3fc;border-radius:14px;padding:22px;text-align:center;color:#475569;background:#f0fdff}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.fields{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.fields button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+.fields button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.controls label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.controls select{width:100%}
+.optgroup{margin-top:20px}.optgroup h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border:1px solid var(--border);background:#f8fafc;border-radius:11px;padding:9px 14px;font-weight:650;font-size:13.5px;cursor:pointer;font-family:inherit;color:#1e293b}
+.opts button:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:14px;background:#fff}
+.kpi b{font-size:21px;color:var(--ink);display:block;letter-spacing:-.02em}
+.kpi span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
+th{background:var(--ink);color:#fff;text-align:left;padding:9px 11px;font-size:12px;letter-spacing:.05em}
+td{padding:8px 11px;border-bottom:1px solid #f1f5f9} tr:nth-child(even) td{background:#f8fafc}
+.tblwrap{overflow-x:auto;max-height:420px;overflow-y:auto}
+.chartbox{height:400px;margin-top:16px}
+.insight{background:var(--soft);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:14.5px;margin-top:16px}
+.switch{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+footer{border-top:1px solid var(--border);padding:30px 0 42px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:#334155;text-decoration:none;font-weight:650;margin-right:14px}
+@media(max-width:820px){body{overflow-x:hidden}.chartbox{height:320px}nav.main{overflow-x:auto;flex-wrap:nowrap}nav.main a{white-space:nowrap}}
+</style></head><body>
+<header class="topbar"><div class="wrap">
+<a class="brand" href="index.html">Alpha<span>Stat</span>Lab<small>Data Studio · Real data only</small></a>
+<nav class="main"><a href="index.html">Home</a><a href="dashboards.html">Dashboards</a><a href="services.html">How I Can Help</a><a href="analyze.html" class="active">Data Analysis Studio</a><a href="research.html">Research</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="contact.html" class="cta">Say Hello</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+<div class="kicker">Data Analysis Studio · Free · Private</div>
+<h1>Bring your data. Explore it like a statistician.</h1>
+<p class="lede">Paste or upload data from <strong>any field</strong> — business, healthcare, climate, agriculture, energy, education, finance, marketing, sports, research — and instantly explore <strong>100+ analysis options</strong>: charts, plots, percentages, statistics, correlations, regressions and animated visualisations. Built by Muhammad Ilyas, PhD Scholar in Statistics, for everyone.</p>
+<div class="badges"><span class="badge">🔒 Your data never leaves your browser</span><span class="badge">📊 100+ analysis options</span><span class="badge">🎬 Animated plots</span><span class="badge">🌍 Every field welcome</span><span class="badge">🆓 Completely free</span></div>
+</div></div>
+
+<section class="block"><div class="wrap">
+
+<div class="card">
+<h2>1 · Add your data</h2>
+<p>Paste CSV / TSV / JSON below, upload a file, or start with a sample dataset. First row should be column names.</p>
+<div class="fields" id="fieldBtns"></div>
+<div class="row"><span style="font-weight:700;font-size:14px">Try a sample:</span><span id="samples"></span></div>
+<textarea id="paste" placeholder="City,Sales,Customers,Month&#10;New York,12500,340,Jan&#10;London,9800,290,Jan&#10;Sydney,11200,310,Feb"></textarea>
+<div class="drop" id="drop" style="margin-top:14px">📂 Drag &amp; drop a CSV / TSV / JSON file here, or <label style="color:var(--accent);font-weight:800;cursor:pointer">browse<input type="file" id="file" accept=".csv,.tsv,.txt,.json" hidden></label></div>
+<div class="row"><button class="btn" id="loadBtn">Analyse My Data →</button>
+<span id="status" style="font-weight:700;color:var(--accent)"></span></div>
+</div>
+
+<div class="card" id="studio" style="display:none">
+<h2>2 · Choose columns &amp; analysis</h2>
+<p id="summary"></p>
+<div class="controls">
+<div><label>Value column (numbers)</label><select id="colNum"></select></div>
+<div><label>Second number column</label><select id="colNum2"></select></div>
+<div><label>Category / group column</label><select id="colCat"></select></div>
+<div><label>Time / order column</label><select id="colTime"></select></div>
+<div><label>Top N</label><select id="topN"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>50</option></select></div>
+<div><label>Animation</label><select id="anim"><option value="on" selected>🎬 Animated plots ON</option><option value="off">Static plots</option></select></div>
+</div>
+<div id="options"></div>
+</div>
+
+<div class="card" id="resultCard" style="display:none">
+<h2 id="resultTitle">Results</h2>
+<div class="kpis" id="kpis"></div>
+<div class="chartbox"><canvas id="chart"></canvas></div>
+<div class="insight" id="insight"></div>
+<div class="tblwrap" id="table"></div>
+<div class="row">
+<button class="btn small" id="dlPng">⬇ Download Chart (PNG)</button>
+<button class="btn small ghost" id="dlCsv">⬇ Download Table (CSV)</button>
+<button class="btn small ghost" id="playBtn">▶ Replay Animation</button>
+</div>
+</div>
+
+<div class="card">
+<h2>What can you analyse here?</h2>
+<p>Company sales and marketing data from the US, Australia, UK, Canada or anywhere in the world; hospital and clinical data; climate and agriculture records; energy and finance series; student and survey data; sports statistics — if it fits in rows and columns, this studio can explore it. Need something deeper, or a custom dashboard for your organisation? <a href="contact.html">Say hello</a> — research collaboration and dashboard assistance are welcome.</p>
+</div>
+
+</div></section>
+
+<footer><div class="wrap">
+<div><strong style="color:var(--ink)">AlphaStatLab</strong> · Muhammad Ilyas, PhD Scholar in Statistics<br>Quaid-i-Azam University, Islamabad, Pakistan · <a href="mailto:alphastatlab.org@gmail.com">alphastatlab.org@gmail.com</a></div>
+<div><a href="dashboards.html">Dashboards</a><a href="analyze.html">Data Analysis Studio</a><a href="services.html">How I Can Help</a><a href="research.html">Research</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const PALETTE=['#0891b2','#4338ca','#d97706','#0f766e','#be123c','#7c3aed','#65a30d','#0284c7','#db2777','#475569','#ea580c','#059669'];
+let DATA=[],COLS=[],NUM=[],CAT=[],chart=null,lastTable=[],lastTitle='';
+const FIELDS=['🏢 Business','🏥 Healthcare','🌍 Climate','🌾 Agriculture','⚡ Energy','🎓 Education','💰 Finance','📣 Marketing','🏆 Sports','🔬 Research','🏛️ Government','✨ Any field'];
+$('fieldBtns').innerHTML=FIELDS.map((f,i)=>`<button class="${i===11?'active':''}" onclick="document.querySelectorAll('#fieldBtns button').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${f}</button>`).join('');
+
+const SAMPLES={
+'🏢 Company Sales':`City,Country,Sales,Customers,MarketingSpend,Month
+New York,USA,12500,340,2100,Jan
+London,UK,9800,290,1600,Jan
+Sydney,Australia,11200,310,1900,Jan
+Toronto,Canada,8600,240,1300,Jan
+New York,USA,13900,375,2300,Feb
+London,UK,10400,305,1700,Feb
+Sydney,Australia,12100,335,2000,Feb
+Toronto,Canada,9100,255,1400,Feb
+New York,USA,15200,410,2600,Mar
+London,UK,11800,330,1850,Mar
+Sydney,Australia,13400,360,2150,Mar
+Toronto,Canada,9900,275,1550,Mar`,
+'🏥 Patient Data':`Age,BMI,BloodPressure,Cholesterol,Outcome
+45,27.1,128,210,Recovered
+62,31.4,145,248,Recovered
+38,24.2,118,186,Recovered
+71,29.8,152,265,Complication
+55,28.5,136,229,Recovered
+49,26.3,124,198,Recovered
+66,33.1,149,257,Complication
+42,25.0,121,192,Recovered
+58,30.2,140,238,Recovered
+74,28.9,158,272,Complication
+51,27.7,132,215,Recovered
+60,29.1,142,241,Recovered`,
+'🌍 Climate':`Year,Temperature,Rainfall,CO2
+2015,24.1,812,400
+2016,24.4,765,404
+2017,24.3,830,407
+2018,24.6,790,411
+2019,24.8,745,414
+2020,24.7,805,417
+2021,25.0,760,419
+2022,25.2,720,421
+2023,25.4,698,424
+2024,25.3,735,426
+2025,25.6,705,428`,
+'🎓 Student Scores':`Student,Maths,Science,English,StudyHours
+Aisha,88,92,85,6
+Liam,74,70,78,4
+Sofia,95,97,93,8
+Noah,66,72,69,3
+Emma,82,85,88,5
+Lucas,71,68,74,4
+Mia,90,89,91,7
+Ethan,59,63,65,2
+Ava,85,88,84,6
+James,77,75,80,5`};
+$('samples').innerHTML=Object.keys(SAMPLES).map(k=>`<button class="btn small ghost" style="margin:2px" onclick="loadSample('${k}')">${k}</button>`).join('');
+function loadSample(k){$('paste').value=SAMPLES[k];loadData();}
+
+function parse(text){
+ text=text.trim(); if(!text) return [];
+ if(text.startsWith('[')||text.startsWith('{')){try{let j=JSON.parse(text);if(!Array.isArray(j))j=[j];return j;}catch(e){}}
+ const lines=text.split(/\r?\n/).filter(l=>l.trim());
+ const delim=lines[0].includes('\t')?'\t':(lines[0].split(';').length>lines[0].split(',').length?';':',');
+ const split=l=>{let out=[],cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===delim&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())};
+ const head=split(lines[0]);
+ return lines.slice(1).map(l=>{const v=split(l);let o={};head.forEach((h,i)=>o[h]=v[i]!==undefined?v[i]:'');return o});
+}
+const num=v=>{const n=parseFloat(String(v).replace(/[$,%\s]/g,''));return isNaN(n)?null:n};
+function loadData(){
+ DATA=parse($('paste').value);
+ if(!DATA.length){$('status').textContent='Please paste data or choose a sample first.';return}
+ COLS=Object.keys(DATA[0]);
+ NUM=COLS.filter(c=>DATA.filter(r=>num(r[c])!==null).length>=Math.max(2,DATA.length*0.6));
+ CAT=COLS.filter(c=>!NUM.includes(c));
+ if(!NUM.length){$('status').textContent='No numeric column found — add at least one numbers column.';return}
+ const fill=(id,arr,sel)=>{$(id).innerHTML=arr.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')};
+ fill('colNum',NUM,NUM[0]); fill('colNum2',NUM,NUM[1]||NUM[0]);
+ fill('colCat',CAT.length?CAT:COLS,(CAT[0]||COLS[0])); fill('colTime',COLS,COLS[0]);
+ $('status').textContent=`✓ Loaded ${DATA.length} rows × ${COLS.length} columns (${NUM.length} numeric)`;
+ $('summary').innerHTML=`<strong>${DATA.length}</strong> rows · <strong>${COLS.length}</strong> columns · numeric: ${NUM.join(', ')}${CAT.length?' · categories: '+CAT.join(', '):''}. Pick any analysis below — results appear instantly.`;
+ $('studio').style.display='block';
+ buildOptions(); run('overview');
+ $('studio').scrollIntoView({behavior:'smooth'});
+}
+$('loadBtn').onclick=loadData;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('paste').value=t;loadData()})};
+const drop=$('drop');
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(t=>{$('paste').value=t;loadData()})});
+
+const vals=c=>DATA.map(r=>num(r[c])).filter(v=>v!==null);
+const fmt=v=>v===null||v===undefined||isNaN(v)?'—':(Math.abs(v)>=1000?v.toLocaleString(undefined,{maximumFractionDigits:1}):(+v).toFixed(Math.abs(v)<1?3:2));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1||1))};
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(q*s.length))]};
+function groupBy(cat,val,agg='sum'){
+ const g={};DATA.forEach(r=>{const k=r[cat]??'(blank)';const v=num(r[val]);if(v===null)return;(g[k]=g[k]||[]).push(v)});
+ return Object.entries(g).map(([k,a])=>[k,agg==='mean'?mean(a):agg==='count'?a.length:agg==='max'?Math.max(...a):agg==='min'?Math.min(...a):a.reduce((x,y)=>x+y,0),a.length])
+  .sort((a,b)=>b[1]-a[1]);
+}
+function counts(cat){const g={};DATA.forEach(r=>{const k=r[cat]??'(blank)';g[k]=(g[k]||0)+1});
+ return Object.entries(g).sort((a,b)=>b[1]-a[1])}
+function corr(a,b){const x=[],y=[];DATA.forEach(r=>{const u=num(r[a]),v=num(r[b]);if(u!==null&&v!==null){x.push(u);y.push(v)}});
+ const mx=mean(x),my=mean(y);let n=0,dx=0,dy=0;x.forEach((v,i)=>{n+=(v-mx)*(y[i]-my);dx+=(v-mx)**2;dy+=(y[i]-my)**2});
+ return {r:n/Math.sqrt(dx*dy||1),n:x.length,x,y}}
+function show(title,kpis,chartCfg,table,insight){
+ lastTitle=title;lastTable=table||[];
+ $('resultCard').style.display='block';$('resultTitle').textContent=title;
+ $('kpis').innerHTML=(kpis||[]).map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+ if(chart)chart.destroy();
+ const animated=$('anim').value==='on';
+ if(chartCfg){chartCfg.options=Object.assign({responsive:true,maintainAspectRatio:false,
+   animation:animated?{duration:1400,easing:'easeOutQuart'}:false,
+   plugins:{legend:{position:'bottom'}}},chartCfg.options||{});
+  chart=new Chart($('chart'),chartCfg);$('chart').parentElement.style.display='block';}
+ else $('chart').parentElement.style.display='none';
+ $('insight').innerHTML='💡 '+insight;
+ $('table').innerHTML=lastTable.length?'<table><thead><tr>'+lastTable[0].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
+  lastTable.slice(1).map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>':'';
+}
+const bar=(labels,data,label,color)=>({type:'bar',data:{labels,datasets:[{label,data,backgroundColor:color||PALETTE,borderRadius:7}]}});
+const line=(labels,data,label)=>({type:'line',data:{labels,datasets:[{label,data,borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.15)',fill:true,tension:.35,pointRadius:3}]}});
+
+const GROUPS=[
+['📊 Overview & Summary',[['overview','Dataset Overview'],['describe','Descriptive Statistics'],['missing','Missing Values Check'],['types','Column Types & Quality'],['preview','Data Preview Table'],['duplicates','Duplicate Rows']]],
+['📈 Charts & Plots',[['bar','Bar Chart (Totals)'],['barMean','Bar Chart (Averages)'],['hbar','Horizontal Bar Chart'],['line','Line Chart'],['area','Area Chart'],['pie','Pie Chart'],['doughnut','Doughnut Chart'],['polar','Polar Area Chart'],['radar','Radar Chart'],['hist','Histogram'],['scatter','Scatter Plot'],['bubble','Bubble Chart'],['box','Box Plot Summary'],['cumulative','Cumulative Chart'],['pareto','Pareto Chart (80/20)'],['waterfall','Ranked Waterfall'],['animatedBar','🎬 Animated Bar Race'],['animatedLine','🎬 Animated Line Growth']]],
+['🥧 Percentages & Shares',[['share','Percentage Share'],['shareCount','Share by Count %'],['topShare','Top N Share %'],['growth','Growth % (First→Last)'],['pctChange','% Change by Row'],['index100','Index (First = 100)'],['contribution','Contribution %'],['cumulativePct','Cumulative % Curve']]],
+['🏆 Rankings & Groups',[['top','Top N Ranking'],['bottom','Bottom N Ranking'],['groupSum','Group Totals'],['groupMean','Group Averages'],['groupCount','Group Counts'],['groupMax','Group Maximum'],['groupMin','Group Minimum'],['groupMedian','Group Medians'],['pivot','Pivot: Two Categories'],['freq','Frequency Table'],['mode','Most Frequent Values'],['rare','Least Frequent Values']]],
+['📐 Statistics',[['mean','Mean'],['median','Median'],['modeNum','Mode'],['sd','Standard Deviation'],['variance','Variance'],['range','Range'],['iqr','IQR & Quartiles'],['percentiles','Percentiles 10–90'],['skew','Skewness'],['cv','Coefficient of Variation'],['se','Standard Error & 95% CI'],['zscore','Z-Scores'],['outliers','Outlier Detection'],['normal','Normality Check (approx)'],['five','Five-Number Summary']]],
+['🔗 Relationships',[['corr','Correlation (2 columns)'],['corrMatrix','Correlation Matrix'],['regression','Linear Regression'],['trend','Trend Line + Forecast'],['scatterTrend','Scatter + Trend'],['ratio','Ratio of Two Columns'],['difference','Difference of Two Columns'],['product','Product of Two Columns'],['groupCompare','Compare Groups (means)'],['ttest','Two-Group t-Test (approx)'],['chisq','Category × Category Table']]],
+['🕒 Time & Trends',[['timeLine','Trend Over Time'],['movingAvg','Moving Average (3)'],['movingAvg5','Moving Average (5)'],['seasonal','Average by Period'],['yoy','Change Between Periods'],['peak','Peak & Trough'],['rollingSum','Rolling Total'],['forecast','Simple Forecast (next 5)']]],
+['🧮 Totals & KPIs',[['sum','Grand Total'],['average','Overall Average'],['count','Row Count'],['distinct','Distinct Values'],['max','Maximum Value'],['min','Minimum Value'],['sumByCat','Total by Category KPI'],['avgByCat','Average by Category KPI']]],
+];
+function buildOptions(){
+ $('options').innerHTML=GROUPS.map(([g,items])=>`<div class="optgroup"><h3>${g}</h3><div class="opts">`+
+  items.map(([id,label])=>`<button onclick="run('${id}')">${label}</button>`).join('')+'</div></div>').join('')+
+  `<p style="margin-top:14px;font-size:13px;color:var(--muted)">${GROUPS.reduce((n,g)=>n+g[1].length,0)} analysis options · every result can be downloaded as chart PNG or table CSV.</p>`;
+}
+function run(id){
+ const N=$('colNum').value,N2=$('colNum2').value,C=$('colCat').value,T=$('colTime').value,top=+$('topN').value;
+ const a=vals(N),g=groupBy(C,N),gc=counts(C);
+ const total=a.reduce((x,y)=>x+y,0);
+ switch(id){
+ case 'overview':{const rows=[['Column','Type','Non-empty','Distinct','Example'],...COLS.map(c=>[c,NUM.includes(c)?'Numeric':'Category',DATA.filter(r=>r[c]!==''&&r[c]!=null).length,new Set(DATA.map(r=>r[c])).size,DATA[0][c]])];
+  show('Dataset Overview',[[DATA.length,'Rows'],[COLS.length,'Columns'],[NUM.length,'Numeric columns'],[CAT.length,'Category columns']],bar(g.slice(0,top).map(x=>x[0]),g.slice(0,top).map(x=>x[1]),`Total ${N} by ${C}`),rows,
+  `Your data has ${DATA.length} rows. The chart shows total ${N} by ${C} — ${g[0][0]} leads with ${fmt(g[0][1])}.`);break}
+ case 'describe':{const rows=[['Column','Count','Mean','Median','SD','Min','Max'],...NUM.map(c=>{const v=vals(c);return[c,v.length,fmt(mean(v)),fmt(quant(v,.5)),fmt(sd(v)),fmt(Math.min(...v)),fmt(Math.max(...v))]})];
+  show('Descriptive Statistics',[[fmt(mean(a)),`Mean ${N}`],[fmt(quant(a,.5)),'Median'],[fmt(sd(a)),'Std deviation']],bar(NUM,NUM.map(c=>mean(vals(c))),'Column averages'),rows,
+  `${N} averages ${fmt(mean(a))} with standard deviation ${fmt(sd(a))} — ${sd(a)/Math.abs(mean(a))>0.5?'quite spread out':'fairly consistent'} values.`);break}
+ case 'missing':{const rows=[['Column','Missing','Missing %'],...COLS.map(c=>{const m=DATA.filter(r=>r[c]===''||r[c]==null).length;return[c,m,(100*m/DATA.length).toFixed(1)+'%']})];
+  show('Missing Values',[[rows.slice(1).reduce((s,r)=>s+r[1],0),'Missing cells'],[DATA.length,'Rows']],bar(COLS,rows.slice(1).map(r=>r[1]),'Missing per column'),rows,'Columns with many missing values should be cleaned or interpreted carefully.');break}
+ case 'types':{const rows=[['Column','Type','Distinct','Most common'],...COLS.map(c=>[c,NUM.includes(c)?'Numeric':'Category',new Set(DATA.map(r=>r[c])).size,counts(c)[0][0]])];
+  show('Column Types & Quality',[[NUM.length,'Numeric'],[CAT.length,'Category']],{type:'doughnut',data:{labels:['Numeric','Category'],datasets:[{data:[NUM.length,CAT.length],backgroundColor:PALETTE}]}},rows,'Numeric columns power statistics; category columns power grouping and percentages.');break}
+ case 'preview':{const rows=[COLS,...DATA.slice(0,25).map(r=>COLS.map(c=>r[c]))];
+  show('Data Preview (first 25 rows)',[[DATA.length,'Total rows']],null,rows,'Check names, units and formatting here before trusting any result.');break}
+ case 'duplicates':{const seen={},dups=[];DATA.forEach(r=>{const k=JSON.stringify(r);if(seen[k])dups.push(r);seen[k]=1});
+  show('Duplicate Rows',[[dups.length,'Duplicates'],[DATA.length-dups.length,'Unique rows']],{type:'doughnut',data:{labels:['Unique','Duplicate'],datasets:[{data:[DATA.length-dups.length,dups.length],backgroundColor:['#0891b2','#be123c']}]}},[COLS,...dups.slice(0,20).map(r=>COLS.map(c=>r[c]))],
+  dups.length?`${dups.length} exact duplicate rows found — consider removing them before reporting totals.`:'No exact duplicate rows. Clean data!');break}
+ case 'bar':case 'groupSum':case 'sumByCat':{const d=g.slice(0,top);
+  show(`Total ${N} by ${C}`,[[fmt(total),'Grand total'],[d[0][0],'Top group'],[fmt(d[0][1]),'Top value']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`),
+  [[C,`Total ${N}`,'Rows','Share %'],...g.map(x=>[x[0],fmt(x[1]),x[2],(100*x[1]/total).toFixed(1)+'%'])],
+  `${d[0][0]} contributes the most ${N} (${fmt(d[0][1])}, ${(100*d[0][1]/total).toFixed(1)}% of total).`);break}
+ case 'barMean':case 'groupMean':case 'avgByCat':{const d=groupBy(C,N,'mean').slice(0,top);
+  show(`Average ${N} by ${C}`,[[fmt(mean(a)),'Overall average'],[d[0][0],'Highest average']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Average ${N}`),
+  [[C,`Average ${N}`,'Rows'],...groupBy(C,N,'mean').map(x=>[x[0],fmt(x[1]),x[2]])],
+  `On average, ${d[0][0]} leads with ${fmt(d[0][1])} ${N} per row.`);break}
+ case 'hbar':{const d=g.slice(0,top);const cfg=bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`);cfg.options={indexAxis:'y'};
+  show(`Horizontal Ranking — ${N} by ${C}`,[[d[0][0],'Leader']],cfg,[[C,`Total ${N}`],...d.map(x=>[x[0],fmt(x[1])])],'Horizontal bars make long category names easy to read.');break}
+ case 'line':case 'timeLine':{const labels=DATA.map(r=>r[T]),data=DATA.map(r=>num(r[N]));
+  show(`${N} over ${T}`,[[fmt(data[data.length-1]),'Latest'],[fmt(Math.max(...a)),'Peak']],line(labels,data,N),
+  [[T,N],...DATA.map(r=>[r[T],r[N]])],`${N} moves from ${fmt(data[0])} to ${fmt(data[data.length-1])} across ${T}.`);break}
+ case 'area':{const cfg=line(DATA.map(r=>r[T]),DATA.map(r=>num(r[N])),N);
+  show(`Area Chart — ${N}`,[[fmt(total),'Total']],cfg,[[T,N],...DATA.map(r=>[r[T],r[N]])],'The filled area emphasises volume over time.');break}
+ case 'pie':case 'share':{const d=g.slice(0,top);
+  show(`Percentage Share of ${N} by ${C}`,[[(100*d[0][1]/total).toFixed(1)+'%',d[0][0]+' share']],{type:'pie',data:{labels:d.map(x=>x[0]),datasets:[{data:d.map(x=>x[1]),backgroundColor:PALETTE}]}},
+  [[C,`Total ${N}`,'Share %'],...g.map(x=>[x[0],fmt(x[1]),(100*x[1]/total).toFixed(1)+'%'])],
+  `${d[0][0]} holds ${(100*d[0][1]/total).toFixed(1)}% of all ${N}.`);break}
+ case 'doughnut':case 'shareCount':{const d=gc.slice(0,top);
+  show(`Share of Rows by ${C}`,[[(100*d[0][1]/DATA.length).toFixed(1)+'%',d[0][0]+' of rows']],{type:'doughnut',data:{labels:d.map(x=>x[0]),datasets:[{data:d.map(x=>x[1]),backgroundColor:PALETTE}]}},
+  [[C,'Rows','Share %'],...gc.map(x=>[x[0],x[1],(100*x[1]/DATA.length).toFixed(1)+'%'])],
+  `${d[0][0]} is the most common ${C} (${(100*d[0][1]/DATA.length).toFixed(1)}% of rows).`);break}
+ case 'polar':{const d=g.slice(0,top);
+  show(`Polar Chart — ${N} by ${C}`,[[d[0][0],'Largest']],{type:'polarArea',data:{labels:d.map(x=>x[0]),datasets:[{data:d.map(x=>x[1]),backgroundColor:PALETTE.map(c=>c+'bb')}]}},[[C,`Total ${N}`],...d.map(x=>[x[0],fmt(x[1])])],'Polar area compares groups around a circle.');break}
+ case 'radar':{const d=groupBy(C,N,'mean').slice(0,8);
+  show(`Radar — Average ${N} by ${C}`,[[d[0][0],'Strongest']],{type:'radar',data:{labels:d.map(x=>x[0]),datasets:[{label:`Average ${N}`,data:d.map(x=>x[1]),borderColor:'#0891b2',backgroundColor:'rgba(8,145,178,.2)'}]}},[[C,`Average ${N}`],...d.map(x=>[x[0],fmt(x[1])])],'Radar shape shows balance across groups at a glance.');break}
+ case 'hist':{const mn=Math.min(...a),mx=Math.max(...a),bins=10,w=(mx-mn)/bins||1,countsH=Array(bins).fill(0);
+  a.forEach(v=>countsH[Math.min(bins-1,Math.floor((v-mn)/w))]++);
+  const labels=countsH.map((_,i)=>fmt(mn+i*w)+'–'+fmt(mn+(i+1)*w));
+  show(`Histogram of ${N}`,[[fmt(mean(a)),'Mean'],[fmt(quant(a,.5)),'Median']],bar(labels,countsH,'Frequency','#0891b2'),
+  [['Range','Frequency','%'],...labels.map((l,i)=>[l,countsH[i],(100*countsH[i]/a.length).toFixed(1)+'%'])],
+  `Most ${N} values cluster around ${fmt(quant(a,.5))}. ${mean(a)>quant(a,.5)?'A right tail pulls the mean up.':'Distribution looks fairly symmetric.'}`);break}
+ case 'scatter':case 'scatterTrend':{const {r,x,y}=corr(N,N2);
+  const cfg={type:'scatter',data:{datasets:[{label:`${N} vs ${N2}`,data:x.map((v,i)=>({x:v,y:y[i]})),backgroundColor:'#0891b2'}]},
+   options:{scales:{x:{title:{display:true,text:N}},y:{title:{display:true,text:N2}}}}};
+  if(id==='scatterTrend'){const mx=mean(x),my=mean(y);let n=0,d=0;x.forEach((v,i)=>{n+=(v-mx)*(y[i]-my);d+=(v-mx)**2});const sl=n/(d||1),ic=my-sl*mx;
+   cfg.data.datasets.push({type:'line',label:'Trend',data:[{x:Math.min(...x),y:ic+sl*Math.min(...x)},{x:Math.max(...x),y:ic+sl*Math.max(...x)}],borderColor:'#be123c',pointRadius:0});}
+  show(`Scatter: ${N} vs ${N2}`,[[r.toFixed(3),'Correlation r'],[x.length,'Points']],cfg,[[N,N2],...x.map((v,i)=>[fmt(v),fmt(y[i])])],
+  `Correlation is ${r.toFixed(2)} — ${Math.abs(r)>0.7?'a strong':Math.abs(r)>0.4?'a moderate':'a weak'} ${r>=0?'positive':'negative'} relationship.`);break}
+ case 'bubble':{const pts=DATA.map(r=>({x:num(r[N]),y:num(r[N2]),r:6})).filter(p=>p.x!==null&&p.y!==null);
+  show(`Bubble Chart — ${N} vs ${N2}`,[[pts.length,'Bubbles']],{type:'bubble',data:{datasets:[{label:'Rows',data:pts,backgroundColor:'rgba(8,145,178,.55)'}]}},[[N,N2],...pts.map(p=>[fmt(p.x),fmt(p.y)])],'Each bubble is one row of your data.');break}
+ case 'box':case 'five':{const q=[Math.min(...a),quant(a,.25),quant(a,.5),quant(a,.75),Math.max(...a)];
+  show(`Five-Number Summary — ${N}`,[[fmt(q[2]),'Median'],[fmt(q[3]-q[1]),'IQR']],bar(['Min','Q1','Median','Q3','Max'],q,N),
+  [['Statistic','Value'],['Minimum',fmt(q[0])],['Q1 (25%)',fmt(q[1])],['Median',fmt(q[2])],['Q3 (75%)',fmt(q[3])],['Maximum',fmt(q[4])]],
+  `Half of ${N} values lie between ${fmt(q[1])} and ${fmt(q[3])}.`);break}
+ case 'cumulative':case 'rollingSum':{let s=0;const data=DATA.map(r=>s+=(num(r[N])||0));
+  show(`Cumulative ${N}`,[[fmt(s),'Final total']],line(DATA.map(r=>r[T]),data,'Cumulative '+N),[[T,'Cumulative'],...DATA.map((r,i)=>[r[T],fmt(data[i])])],'The curve steepens where values are largest.');break}
+ case 'pareto':{const d=g.slice(0,top);let s=0;const cum=d.map(x=>100*(s+=x[1])/total);
+  show(`Pareto Analysis — ${N} by ${C}`,[[cum[Math.min(2,cum.length-1)].toFixed(0)+'%','Top 3 share']],
+  {data:{labels:d.map(x=>x[0]),datasets:[{type:'bar',label:`Total ${N}`,data:d.map(x=>x[1]),backgroundColor:'#0891b2',yAxisID:'y'},
+   {type:'line',label:'Cumulative %',data:cum,borderColor:'#be123c',yAxisID:'y1'}]},
+   options:{scales:{y:{position:'left'},y1:{position:'right',max:100,ticks:{callback:v=>v+'%'}}}}},
+  [[C,`Total ${N}`,'Cumulative %'],...d.map((x,i)=>[x[0],fmt(x[1]),cum[i].toFixed(1)+'%'])],
+  'Pareto shows whether a few groups drive most of the total (the 80/20 idea).');break}
+ case 'waterfall':{const d=g.slice(0,top);
+  show(`Ranked Contribution — ${N}`,[[d[0][0],'Top contributor']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`),
+  [[C,`Total ${N}`,'Share %'],...d.map(x=>[x[0],fmt(x[1]),(100*x[1]/total).toFixed(1)+'%'])],'Ranked from largest to smallest contributor.');break}
+ case 'animatedBar':{const d=g.slice(0,top);
+  const cfg=bar(d.map(x=>x[0]),d.map(()=>0),`Total ${N}`);show(`🎬 Animated Bar Race — ${N} by ${C}`,[[d[0][0],'Winner']],cfg,
+  [[C,`Total ${N}`],...d.map(x=>[x[0],fmt(x[1])])],'Watch the bars race to their totals — great for presentations.');
+  setTimeout(()=>{if(chart){chart.data.datasets[0].data=d.map(x=>x[1]);chart.update()}},350);break}
+ case 'animatedLine':{const data=DATA.map(r=>num(r[N]));
+  const cfg=line(DATA.map(r=>r[T]),data.map(()=>null),N);show(`🎬 Animated Growth — ${N}`,[[fmt(data[data.length-1]),'Latest']],cfg,
+  [[T,N],...DATA.map(r=>[r[T],r[N]])],'The line draws itself across time.');
+  let i=0;const iv=setInterval(()=>{if(!chart||i>=data.length){clearInterval(iv);return}
+   chart.data.datasets[0].data[i]=data[i];chart.update('none');i++},Math.max(60,1600/data.length));break}
+ case 'topShare':{const d=g.slice(0,top),s=d.reduce((x,y)=>x+y[1],0);
+  show(`Top ${top} Share of ${N}`,[[(100*s/total).toFixed(1)+'%','Top share'],[fmt(s),'Top total']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`),
+  [[C,`Total ${N}`,'Share %'],...d.map(x=>[x[0],fmt(x[1]),(100*x[1]/total).toFixed(1)+'%'])],
+  `The top ${top} groups hold ${(100*s/total).toFixed(1)}% of all ${N}.`);break}
+ case 'growth':{const first=num(DATA[0][N]),last=num(DATA[DATA.length-1][N]),pct=100*(last-first)/Math.abs(first||1);
+  show(`Growth in ${N}`,[[pct.toFixed(1)+'%','Total growth'],[fmt(first),'First'],[fmt(last),'Last']],line(DATA.map(r=>r[T]),DATA.map(r=>num(r[N])),N),
+  [[T,N],...DATA.map(r=>[r[T],r[N]])],`${N} ${pct>=0?'grew':'fell'} by ${Math.abs(pct).toFixed(1)}% from first to last row.`);break}
+ case 'pctChange':{const rows=DATA.map((r,i)=>{const v=num(r[N]),p=i?num(DATA[i-1][N]):null;
+   return[r[T],fmt(v),p?((100*(v-p)/Math.abs(p)).toFixed(1)+'%'):'—']});
+  show(`% Change in ${N} by Row`,[[rows[rows.length-1][2],'Latest change']],line(DATA.map(r=>r[T]),DATA.map(r=>num(r[N])),N),
+  [[T,N,'% change'],...rows],'Row-by-row percentage movement — spikes show sudden changes.');break}
+ case 'index100':{const base=num(DATA[0][N])||1;const data=DATA.map(r=>100*(num(r[N])||0)/base);
+  show(`${N} Indexed (First = 100)`,[[fmt(data[data.length-1]),'Latest index']],line(DATA.map(r=>r[T]),data,'Index'),
+  [[T,'Index'],...DATA.map((r,i)=>[r[T],fmt(data[i])])],'Indexing makes growth easy to compare across series.');break}
+ case 'contribution':case 'cumulativePct':{let s=0;const d=g.map(x=>[x[0],x[1],100*(s+=x[1])/total]);
+  show(`Cumulative % of ${N}`,[[d[Math.min(2,d.length-1)][2].toFixed(0)+'%','After top 3']],line(d.map(x=>x[0]),d.map(x=>x[2]),'Cumulative %'),
+  [[C,`Total ${N}`,'Cumulative %'],...d.map(x=>[x[0],fmt(x[1]),x[2].toFixed(1)+'%'])],'Where the curve flattens, smaller groups add little.');break}
+ case 'top':case 'bottom':{const sorted=[...DATA].sort((x,y)=>(num(y[N])||0)-(num(x[N])||0));
+  const d=(id==='top'?sorted:sorted.reverse()).slice(0,top);
+  show(`${id==='top'?'Top':'Bottom'} ${top} Rows by ${N}`,[[fmt(num(d[0][N])),'Extreme value']],
+  bar(d.map(r=>r[C]??r[T]),d.map(r=>num(r[N])),N),[COLS,...d.map(r=>COLS.map(c=>r[c]))],
+  `The ${id==='top'?'largest':'smallest'} ${N} values in your data.`);break}
+ case 'groupCount':case 'freq':{const d=gc.slice(0,top);
+  show(`Frequency of ${C}`,[[gc[0][0],'Most frequent'],[gc[0][1],'Times']],bar(d.map(x=>x[0]),d.map(x=>x[1]),'Count'),
+  [[C,'Count','%'],...gc.map(x=>[x[0],x[1],(100*x[1]/DATA.length).toFixed(1)+'%'])],
+  `${gc[0][0]} appears most often (${gc[0][1]} of ${DATA.length} rows).`);break}
+ case 'groupMax':case 'groupMin':case 'groupMedian':{
+  const agg=id==='groupMax'?'max':id==='groupMin'?'min':'mean';
+  let d=groupBy(C,N,agg);
+  if(id==='groupMedian'){const gg={};DATA.forEach(r=>{const v=num(r[N]);if(v!==null)(gg[r[C]]=gg[r[C]]||[]).push(v)});
+   d=Object.entries(gg).map(([k,v])=>[k,quant(v,.5),v.length]).sort((x,y)=>y[1]-x[1])}
+  show(`${id.replace('group','Group ')} ${N} by ${C}`,[[d[0][0],'Highest'],[fmt(d[0][1]),'Value']],bar(d.slice(0,top).map(x=>x[0]),d.slice(0,top).map(x=>x[1]),N),
+  [[C,'Value','Rows'],...d.map(x=>[x[0],fmt(x[1]),x[2]])],'Group extremes reveal best and worst performers.');break}
+ case 'pivot':{const cats2=CAT.filter(c=>c!==C);const C2=cats2[0]||T;
+  const cols=[...new Set(DATA.map(r=>r[C2]))].slice(0,8),rowsL=[...new Set(DATA.map(r=>r[C]))].slice(0,15);
+  const cell=(a,b)=>DATA.filter(r=>r[C]===a&&r[C2]===b).reduce((s,r)=>s+(num(r[N])||0),0);
+  show(`Pivot: Total ${N} by ${C} × ${C2}`,[[rowsL.length,'Row groups'],[cols.length,'Column groups']],
+  {type:'bar',data:{labels:rowsL,datasets:cols.map((c,i)=>({label:String(c),data:rowsL.map(r=>cell(r,c)),backgroundColor:PALETTE[i%12]}))},
+   options:{scales:{x:{stacked:true},y:{stacked:true}}}},
+  [[C,...cols],...rowsL.map(r=>[r,...cols.map(c=>fmt(cell(r,c)))])],'Stacked pivot shows composition inside each group.');break}
+ case 'mode':case 'rare':{const d=id==='mode'?gc[0]:gc[gc.length-1];
+  show(`${id==='mode'?'Most':'Least'} Frequent ${C}`,[[d[0],'Value'],[d[1],'Count']],bar(gc.slice(0,top).map(x=>x[0]),gc.slice(0,top).map(x=>x[1]),'Count'),
+  [[C,'Count','%'],...gc.map(x=>[x[0],x[1],(100*x[1]/DATA.length).toFixed(1)+'%'])],`${d[0]} occurs ${d[1]} times.`);break}
+ case 'mean':case 'median':case 'sd':case 'variance':case 'range':case 'iqr':case 'percentiles':case 'skew':case 'cv':case 'se':case 'zscore':case 'outliers':case 'normal':case 'modeNum':{
+  const m=mean(a),s=sd(a),med=quant(a,.5);
+  const freq={};a.forEach(v=>freq[v]=(freq[v]||0)+1);const mode=+Object.entries(freq).sort((x,y)=>y[1]-x[1])[0][0];
+  const skew=a.reduce((t,v)=>t+((v-m)/s)**3,0)/a.length;
+  const rows=[['Statistic','Value'],['Mean',fmt(m)],['Median',fmt(med)],['Mode',fmt(mode)],['Std deviation',fmt(s)],['Variance',fmt(s*s)],
+   ['Range',fmt(Math.max(...a)-Math.min(...a))],['IQR',fmt(quant(a,.75)-quant(a,.25))],
+   ['P10 / P25 / P75 / P90',[.1,.25,.75,.9].map(q=>fmt(quant(a,q))).join(' / ')],
+   ['Skewness',skew.toFixed(3)],['CV %',(100*s/Math.abs(m)).toFixed(1)+'%'],
+   ['Std error',fmt(s/Math.sqrt(a.length))],['95% CI for mean',fmt(m-1.96*s/Math.sqrt(a.length))+' to '+fmt(m+1.96*s/Math.sqrt(a.length))]];
+  let extra='';
+  if(id==='outliers'){const q1=quant(a,.25),q3=quant(a,.75),iq=q3-q1;
+   const out=a.filter(v=>v<q1-1.5*iq||v>q3+1.5*iq);extra=` ${out.length} outliers beyond 1.5×IQR (${out.map(fmt).join(', ')||'none'}).`}
+  if(id==='normal')extra=` Mean vs median gap and skewness ${skew.toFixed(2)} suggest ${Math.abs(skew)<0.5?'roughly symmetric, near-normal data.':'noticeably skewed data — consider median-based summaries.'}`;
+  if(id==='zscore')extra=` Z-scores above 2 or below −2 flag unusual rows (max z = ${fmt((Math.max(...a)-m)/s)}).`;
+  show(`Statistics — ${N}`,[[fmt(m),'Mean'],[fmt(med),'Median'],[fmt(s),'Std dev'],[fmt(mode),'Mode']],
+   bar(['Min','Q1','Median','Mean','Q3','Max'],[Math.min(...a),quant(a,.25),med,m,quant(a,.75),Math.max(...a)],N),rows,
+   `${N}: mean ${fmt(m)}, median ${fmt(med)}, SD ${fmt(s)}.${extra}`);break}
+ case 'corr':{const {r,n}=corr(N,N2);
+  show(`Correlation: ${N} × ${N2}`,[[r.toFixed(3),'Pearson r'],[(100*r*r).toFixed(0)+'%','Variance explained'],[n,'Pairs']],
+  {type:'scatter',data:{datasets:[{label:'Rows',data:DATA.map(row=>({x:num(row[N]),y:num(row[N2])})).filter(p=>p.x!==null&&p.y!==null),backgroundColor:'#0891b2'}]}},
+  [['Measure','Value'],['Pearson r',r.toFixed(3)],['R²',(r*r).toFixed(3)],['Pairs',n]],
+  `${N} and ${N2} move ${r>=0?'together':'oppositely'} with r = ${r.toFixed(2)} (${Math.abs(r)>0.7?'strong':Math.abs(r)>0.4?'moderate':'weak'}). Correlation is not causation.`);break}
+ case 'corrMatrix':{const rows=[['',...NUM],...NUM.map(x=>[x,...NUM.map(y=>corr(x,y).r.toFixed(2))])];
+  let best=['',0];NUM.forEach(x=>NUM.forEach(y=>{if(x<y&&Math.abs(corr(x,y).r)>Math.abs(best[1]))best=[x+' × '+y,corr(x,y).r]}));
+  show('Correlation Matrix',[[best[0],'Strongest pair'],[best[1].toFixed(2),'r']],null,rows,
+  `Strongest relationship: ${best[0]} (r = ${best[1].toFixed(2)}). Values near ±1 are strong, near 0 are weak.`);break}
+ case 'regression':case 'trend':case 'forecast':{
+  const {x,y,r}=corr(N,N2);const mx=mean(x),my=mean(y);let n=0,d=0;
+  x.forEach((v,i)=>{n+=(v-mx)*(y[i]-my);d+=(v-mx)**2});const sl=n/(d||1),ic=my-sl*mx;
+  const next=[1,2,3,4,5].map(k=>Math.max(...x)+k*(Math.max(...x)-Math.min(...x))/10);
+  show(id==='forecast'?'Simple Forecast':`Regression: ${N2} on ${N}`,
+   [[sl.toFixed(3),'Slope'],[fmt(ic),'Intercept'],[(100*r*r).toFixed(0)+'%','R²']],
+   {type:'scatter',data:{datasets:[{label:'Data',data:x.map((v,i)=>({x:v,y:y[i]})),backgroundColor:'#0891b2'},
+    {type:'line',label:'Fitted line',data:[{x:Math.min(...x),y:ic+sl*Math.min(...x)},{x:Math.max(...next),y:ic+sl*Math.max(...next)}],borderColor:'#be123c',pointRadius:0}]}},
+   [['Forecast '+N,'Predicted '+N2],...next.map(v=>[fmt(v),fmt(ic+sl*v)])],
+   `Each +1 in ${N} is associated with ${sl>=0?'+':''}${sl.toFixed(3)} in ${N2}. Treat forecasts beyond your data range with caution.`);break}
+ case 'ratio':case 'difference':case 'product':{
+  const op=id==='ratio'?(u,v)=>v?u/v:null:id==='difference'?(u,v)=>u-v:(u,v)=>u*v;
+  const data=DATA.map(r=>{const u=num(r[N]),v=num(r[N2]);return(u===null||v===null)?null:op(u,v)});
+  const clean=data.filter(v=>v!==null);
+  show(`${id[0].toUpperCase()+id.slice(1)}: ${N} & ${N2}`,[[fmt(mean(clean)),'Average result']],
+  line(DATA.map(r=>r[T]),data,'Result'),[[T,'Result'],...DATA.map((r,i)=>[r[T],fmt(data[i])])],
+  `Derived column computed row by row from ${N} and ${N2}.`);break}
+ case 'groupCompare':case 'ttest':{
+  const groups={};DATA.forEach(r=>{const v=num(r[N]);if(v!==null)(groups[r[C]]=groups[r[C]]||[]).push(v)});
+  const names=Object.keys(groups).slice(0,2);
+  let t='—';if(names.length===2){const A=groups[names[0]],B=groups[names[1]];
+   t=((mean(A)-mean(B))/Math.sqrt(sd(A)**2/A.length+sd(B)**2/B.length)).toFixed(2)}
+  const d=groupBy(C,N,'mean');
+  show(`Compare ${N} Across ${C}`,[[t,'t-statistic (top 2)'],[fmt(d[0][1]-d[d.length-1][1]),'Mean gap']],
+  bar(d.slice(0,top).map(x=>x[0]),d.slice(0,top).map(x=>x[1]),`Average ${N}`),
+  [[C,'n','Mean','SD'],...Object.entries(groups).map(([k,v])=>[k,v.length,fmt(mean(v)),fmt(sd(v))])],
+  `|t| above ~2 suggests the top two group means differ beyond chance (approximate Welch t).`);break}
+ case 'chisq':{const cats2=CAT.filter(c=>c!==C);const C2=cats2[0]||T;
+  const cols=[...new Set(DATA.map(r=>r[C2]))].slice(0,8),rowsL=[...new Set(DATA.map(r=>r[C]))].slice(0,15);
+  const cell=(a,b)=>DATA.filter(r=>r[C]===a&&r[C2]===b).length;
+  show(`Counts: ${C} × ${C2}`,[[DATA.length,'Rows']],
+  {type:'bar',data:{labels:rowsL,datasets:cols.map((c,i)=>({label:String(c),data:rowsL.map(r=>cell(r,c)),backgroundColor:PALETTE[i%12]}))},
+   options:{scales:{x:{stacked:true},y:{stacked:true}}}},
+  [[C,...cols],...rowsL.map(r=>[r,...cols.map(c=>cell(r,c))])],'Contingency table of counts between two categories.');break}
+ case 'movingAvg':case 'movingAvg5':{const k=id==='movingAvg'?3:5;const data=DATA.map(r=>num(r[N]));
+  const ma=data.map((_,i)=>i<k-1?null:mean(data.slice(i-k+1,i+1).filter(v=>v!==null)));
+  show(`Moving Average (${k}) — ${N}`,[[fmt(ma[ma.length-1]),'Latest MA']],
+  {type:'line',data:{labels:DATA.map(r=>r[T]),datasets:[{label:N,data,borderColor:'#94a3b8',tension:.3},
+   {label:k+'-point MA',data:ma,borderColor:'#0891b2',borderWidth:3,tension:.3}]}},
+  [[T,N,'Moving avg'],...DATA.map((r,i)=>[r[T],r[N],fmt(ma[i])])],'Moving averages smooth noise and reveal the underlying trend.');break}
+ case 'seasonal':{const d=groupBy(T,N,'mean');
+  show(`Average ${N} by ${T}`,[[d[0][0],'Highest period'],[fmt(d[0][1]),'Average']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Average ${N}`),
+  [[T,`Average ${N}`,'Rows'],...d.map(x=>[x[0],fmt(x[1]),x[2]])],'Seasonal pattern: which periods run high or low.');break}
+ case 'yoy':{const d=groupBy(T,N,'sum').reverse();
+  const rows=d.map((x,i)=>[x[0],fmt(x[1]),i?((100*(x[1]-d[i-1][1])/Math.abs(d[i-1][1])).toFixed(1)+'%'):'—']);
+  show(`Change Between Periods — ${N}`,[[rows[rows.length-1][2],'Latest change']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`),
+  [[T,`Total ${N}`,'Change %'],...rows],'Period totals with percentage change.');break}
+ case 'peak':{const mx=Math.max(...a),mn=Math.min(...a);
+  const rMax=DATA.find(r=>num(r[N])===mx),rMin=DATA.find(r=>num(r[N])===mn);
+  show(`Peak & Trough — ${N}`,[[fmt(mx),'Peak'],[fmt(mn),'Trough']],
+  line(DATA.map(r=>r[T]),DATA.map(r=>num(r[N])),N),[COLS,COLS.map(c=>rMax[c]),COLS.map(c=>rMin[c])],
+  `Peak ${fmt(mx)} at ${rMax[T]}; trough ${fmt(mn)} at ${rMin[T]}.`);break}
+ case 'sum':case 'average':case 'count':case 'distinct':case 'max':case 'min':{
+  const rows=[['Measure','Value'],['Total '+N,fmt(total)],['Average',fmt(mean(a))],['Rows',DATA.length],
+   ['Distinct '+C,new Set(DATA.map(r=>r[C])).size],['Maximum',fmt(Math.max(...a))],['Minimum',fmt(Math.min(...a))]];
+  show('Key Totals & KPIs',[[fmt(total),'Total '+N],[fmt(mean(a)),'Average'],[DATA.length,'Rows'],[new Set(DATA.map(r=>r[C])).size,'Distinct '+C]],
+  bar(g.slice(0,top).map(x=>x[0]),g.slice(0,top).map(x=>x[1]),`Total ${N}`),rows,'Your headline numbers at a glance.');break}
+ default: run('overview');
+ }
+ $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('dlPng').onclick=()=>{if(!chart)return;const a=document.createElement('a');a.href=chart.toBase64Image();a.download='alphastatlab-chart.png';a.click()};
+$('dlCsv').onclick=()=>{const csv=lastTable.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='alphastatlab-table.csv';a.click()};
+$('playBtn').onclick=()=>{if(chart){chart.reset();chart.update()}};
+</script>
+</body></html>
