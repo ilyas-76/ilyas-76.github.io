@@ -12,7 +12,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230b1f3a'/><text x='50' y='72' font-size='58' text-anchor='middle' fill='white' font-family='Georgia,serif' font-weight='bold'>α</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JV8ML3GKH2"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-JV8ML3GKH2');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AlphaStatLab Data Analysis Studio","url":"https://alphastatlab.org/analyze.html","applicationCategory":"DataAnalysis","operatingSystem":"Web","offers":{"@type":"Offer","price":"0"},"author":{"@type":"Person","name":"Muhammad Ilyas","affiliation":{"@type":"Organization","name":"Quaid-i-Azam University"}}}</script>
@@ -93,7 +94,7 @@ footer a{color:#334155;text-decoration:none;font-weight:650;margin-right:14px}
 <div class="fields" id="fieldBtns"></div>
 <div class="row"><span style="font-weight:700;font-size:14px">Try a sample:</span><span id="samples"></span></div>
 <textarea id="paste" placeholder="City,Sales,Customers,Month&#10;New York,12500,340,Jan&#10;London,9800,290,Jan&#10;Sydney,11200,310,Feb"></textarea>
-<div class="drop" id="drop" style="margin-top:14px">📂 Drag &amp; drop a CSV / TSV / JSON file here, or <label style="color:var(--accent);font-weight:800;cursor:pointer">browse<input type="file" id="file" accept=".csv,.tsv,.txt,.json" hidden></label></div>
+<div class="drop" id="drop" style="margin-top:14px">📂 Drag &amp; drop a CSV, Excel (.xlsx), TSV or JSON file here, or <label style="color:var(--accent);font-weight:800;cursor:pointer">browse<input type="file" id="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls" hidden></label></div>
 <div class="row"><button class="btn" id="loadBtn">Analyse My Data →</button>
 <span id="status" style="font-weight:700;color:var(--accent)"></span></div>
 </div>
@@ -136,6 +137,8 @@ footer a{color:#334155;text-decoration:none;font-weight:650;margin-right:14px}
 <div class="row">
 <button class="btn small" id="dlPng">⬇ Download Chart PNG (300 DPI)</button>
 <button class="btn small ghost" id="dlJpg">⬇ Download JPG (300 DPI)</button>
+<button class="btn small ghost" id="dlSvg">⬇ Download SVG</button>
+<button class="btn small ghost" id="shareBtn">🔗 Share</button>
 <button class="btn small ghost" id="dlCsv">⬇ Download Table (CSV)</button>
 <button class="btn small ghost" id="playBtn">▶ Replay Animation</button>
 </div>
@@ -240,11 +243,14 @@ function loadData(){
  $('studio').scrollIntoView({behavior:'smooth'});
 }
 $('loadBtn').onclick=loadData;
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('paste').value=t;loadData()})};
+async function handleFile(f){if(!f)return;
+ if(/\.xlsx?$/i.test(f.name)){try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const csv=XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);$('paste').value=csv;loadData()}catch(e){alert('Could not read this Excel file.')}}
+ else{const t=await f.text();$('paste').value=t;loadData()}}
+$('file').onchange=e=>handleFile(e.target.files[0]);
 const drop=$('drop');
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(t=>{$('paste').value=t;loadData()})});
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
 
 const vals=c=>DATA.map(r=>num(r[c])).filter(v=>v!==null);
 const fmt=v=>v===null||v===undefined||isNaN(v)?'—':(Math.abs(v)>=1000?v.toLocaleString(undefined,{maximumFractionDigits:1}):(+v).toFixed(Math.abs(v)<1?3:2));
@@ -285,7 +291,7 @@ const GROUPS=[
 ['🥧 Percentages & Shares',[['share','Percentage Share'],['shareCount','Share by Count %'],['topShare','Top N Share %'],['growth','Growth % (First→Last)'],['pctChange','% Change by Row'],['index100','Index (First = 100)'],['contribution','Contribution %'],['cumulativePct','Cumulative % Curve']]],
 ['🏆 Rankings & Groups',[['top','Top N Ranking'],['bottom','Bottom N Ranking'],['groupSum','Group Totals'],['groupMean','Group Averages'],['groupCount','Group Counts'],['groupMax','Group Maximum'],['groupMin','Group Minimum'],['groupMedian','Group Medians'],['pivot','Pivot: Two Categories'],['freq','Frequency Table'],['mode','Most Frequent Values'],['rare','Least Frequent Values'],['groupSd','Group Std Deviation'],['groupRange','Group Range'],['groupDistinct','Distinct per Group'],['groupShare','Group Share Table']]],
 ['📐 Statistics',[['mean','Mean'],['median','Median'],['modeNum','Mode'],['sd','Standard Deviation'],['variance','Variance'],['range','Range'],['iqr','IQR & Quartiles'],['percentiles','Percentiles 10–90'],['skew','Skewness'],['cv','Coefficient of Variation'],['se','Standard Error & 95% CI'],['zscore','Z-Scores'],['outliers','Outlier Detection'],['normal','Normality Check (approx)'],['five','Five-Number Summary'],['geomean','Geometric Mean'],['harmonic','Harmonic Mean'],['trimmed','Trimmed Mean'],['rms','Root Mean Square'],['mad','Median Absolute Deviation'],['deciles','Deciles'],['abovemean','Above / Below Mean'],['signs','Positive / Negative / Zero'],['normalize','Min–Max Normalised'],['ranks','Rank Table']]],
-['🔗 Relationships',[['corr','Correlation (2 columns)'],['corrMatrix','Correlation Matrix'],['regression','Linear Regression'],['trend','Trend Line + Forecast'],['scatterTrend','Scatter + Trend'],['ratio','Ratio of Two Columns'],['difference','Difference of Two Columns'],['product','Product of Two Columns'],['groupCompare','Compare Groups (means)'],['ttest','Two-Group t-Test (approx)'],['chisq','Category × Category Table']]],
+['🔗 Relationships',[['corr','Correlation (2 columns)'],['corrMatrix','Correlation Matrix'],['regression','Linear Regression'],['trend','Trend Line + Forecast'],['scatterTrend','Scatter + Trend'],['ratio','Ratio of Two Columns'],['difference','Difference of Two Columns'],['product','Product of Two Columns'],['groupCompare','Compare Groups (means)'],['ttest','Welch t-Test with p-value'],['pairedt','Paired t-Test with p-value'],['anova','One-Way ANOVA with p-value'],['chisq','Chi-Square Test with p-value'],['errorbar','Bar Chart with Error Bars (±SD)']]],
 ['🕒 Time & Trends',[['timeLine','Trend Over Time'],['movingAvg','Moving Average (3)'],['movingAvg5','Moving Average (5)'],['seasonal','Average by Period'],['yoy','Change Between Periods'],['peak','Peak & Trough'],['rollingSum','Rolling Total'],['forecast','Simple Forecast (next 5)'],['cummean','Cumulative Mean'],['diff','Row Differences'],['pctdiff','% Difference Chart']]],
 ['🧮 Totals & KPIs',[['sum','Grand Total'],['average','Overall Average'],['count','Row Count'],['distinct','Distinct Values'],['max','Maximum Value'],['min','Minimum Value'],['sumByCat','Total by Category KPI'],['avgByCat','Average by Category KPI']]],
 ];
@@ -294,6 +300,21 @@ function buildOptions(){
   items.map(([id,label])=>`<button onclick="run('${id}')">${label}</button>`).join('')+'</div></div>').join('')+
   `<p style="margin-top:14px;font-size:13px;color:var(--muted)">${GROUPS.reduce((n,g)=>n+g[1].length,0)} analysis options · every result can be downloaded as chart PNG or table CSV.</p>`;
 }
+
+function betacf(a,b,x){const MAXIT=200,EPS=3e-7,FPMIN=1e-30;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;
+for(let m=1;m<=MAXIT;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;
+aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function lgamma(z){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgamma(1-z);z-=1;let x=c[0];for(let i=1;i<9;i++)x+=c[i]/(z+i);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
+function tPValue(t,df){const x=df/(df+t*t);return ibeta(x,df/2,0.5)}
+function fPValue(f,d1,d2){const x=d2/(d2+d1*f);return ibeta(x,d2/2,d1/2)}
+function gammaP(a,x){if(x<0||a<=0)return 0;if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<200;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-12)break}return sum*Math.exp(-x+a*Math.log(x)-lgamma(a))}
+let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<200;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-12)break}
+return 1-Math.exp(-x+a*Math.log(x)-lgamma(a))*h}
+function chiPValue(x,df){return 1-gammaP(df/2,x/2)}
+function sigStars(p){return p<0.001?'***':p<0.01?'**':p<0.05?'*':'ns'}
 function run(id){
  const N=$('colNum').value,N2=$('colNum2').value,C=$('colCat').value,T=$('colTime').value,top=+$('topN').value;
  const a=vals(N),g=groupBy(C,N),gc=counts(C);
@@ -471,19 +492,42 @@ function run(id){
   const groups={};DATA.forEach(r=>{const v=num(r[N]);if(v!==null)(groups[r[C]]=groups[r[C]]||[]).push(v)});
   const names=Object.keys(groups).slice(0,2);
   let t='—';if(names.length===2){const A=groups[names[0]],B=groups[names[1]];
-   t=((mean(A)-mean(B))/Math.sqrt(sd(A)**2/A.length+sd(B)**2/B.length)).toFixed(2)}
+   t=((mean(A)-mean(B))/Math.sqrt(sd(A)**2/A.length+sd(B)**2/B.length)).toFixed(2);const dfw=(sd(A)**2/A.length+sd(B)**2/B.length)**2/((sd(A)**2/A.length)**2/(A.length-1)+(sd(B)**2/B.length)**2/(B.length-1));window._tp=tPValue(+t,dfw)}
   const d=groupBy(C,N,'mean');
   show(`Compare ${N} Across ${C}`,[[t,'t-statistic (top 2)'],[fmt(d[0][1]-d[d.length-1][1]),'Mean gap']],
   bar(d.slice(0,top).map(x=>x[0]),d.slice(0,top).map(x=>x[1]),`Average ${N}`),
   [[C,'n','Mean','SD'],...Object.entries(groups).map(([k,v])=>[k,v.length,fmt(mean(v)),fmt(sd(v))])],
-  `|t| above ~2 suggests the top two group means differ beyond chance (approximate Welch t).`);break}
+  `Welch t = ${t}, p = ${window._tp!==undefined?fmt(window._tp):'—'} ${window._tp!==undefined?sigStars(window._tp):''} — ${window._tp<0.05?'the top two group means differ significantly.':'no significant difference between the top two groups.'}`);break}
  case 'chisq':{const cats2=CAT.filter(c=>c!==C);const C2=cats2[0]||T;
   const cols=[...new Set(DATA.map(r=>r[C2]))].slice(0,8),rowsL=[...new Set(DATA.map(r=>r[C]))].slice(0,15);
   const cell=(a,b)=>DATA.filter(r=>r[C]===a&&r[C2]===b).length;
   show(`Counts: ${C} × ${C2}`,[[DATA.length,'Rows']],
   {type:'bar',data:{labels:rowsL,datasets:cols.map((c,i)=>({label:String(c),data:rowsL.map(r=>cell(r,c)),backgroundColor:PALETTE[i%12]}))},
    options:{scales:{x:{stacked:true},y:{stacked:true}}}},
-  [[C,...cols],...rowsL.map(r=>[r,...cols.map(c=>cell(r,c))])],'Contingency table of counts between two categories.');break}
+  [[C,...cols],...rowsL.map(r=>[r,...cols.map(c=>cell(r,c))])],(()=>{const rt=rowsL.map(r=>cols.reduce((s2,c)=>s2+cell(r,c),0)),ct=cols.map(c=>rowsL.reduce((s2,r)=>s2+cell(r,c),0));let chi=0;rowsL.forEach((r,i)=>cols.forEach((c,j)=>{const e=rt[i]*ct[j]/DATA.length;if(e>0)chi+=(cell(r,c)-e)**2/e}));const df=(rowsL.length-1)*(cols.length-1),pv=chiPValue(chi,df);return `Chi-square test: χ² = ${fmt(chi)}, df = ${df}, p = ${pv<0.001?pv.toExponential(2):fmt(pv)} ${sigStars(pv)} — ${pv<0.05?'the two variables are significantly associated.':'no significant association.'}`})());break}
+
+ case 'pairedt':{const A=vals(N),B=vals(N2),n=Math.min(A.length,B.length),d=A.slice(0,n).map((x,i)=>x-B[i]);
+  const md=mean(d),sdd=sd(d),t=md/(sdd/Math.sqrt(n)),pv=tPValue(t,n-1);
+  show('Paired t-Test',[[fmt(t),'t statistic'],[pv<0.001?pv.toExponential(2):fmt(pv),'p-value'],[sigStars(pv),'Significance']],
+  bar(['Mean '+N,'Mean '+N2],[mean(A),mean(B)],'Paired means'),
+  [['Statistic','Value'],['Pairs (n)',n],['Mean difference',fmt(md)],['SD of differences',fmt(sdd)],['t statistic',fmt(t)],['Degrees of freedom',n-1],['p-value',pv<0.001?pv.toExponential(2):fmt(pv)]],
+  pv<0.05?`Significant difference between the paired values (t = ${fmt(t)}, p = ${fmt(pv)} ${sigStars(pv)}).`:`No significant difference detected (t = ${fmt(t)}, p = ${fmt(pv)}).`);break}
+ case 'anova':{const groups={};DATA.forEach(r=>{const v=num(r[N]);if(v!==null)(groups[r[C]]=groups[r[C]]||[]).push(v)});
+  const keys=Object.keys(groups).filter(k=>groups[k].length>1),all=keys.flatMap(k=>groups[k]),gm=mean(all);
+  let ssb=0,ssw=0;keys.forEach(k=>{ssb+=groups[k].length*(mean(groups[k])-gm)**2;groups[k].forEach(x=>ssw+=(x-mean(groups[k]))**2)});
+  const dfb=keys.length-1,dfw=all.length-keys.length,F=(ssb/dfb)/(ssw/dfw),pv=fPValue(F,dfb,dfw);
+  show('One-Way ANOVA',[[fmt(F),'F statistic'],[pv<0.001?pv.toExponential(2):fmt(pv),'p-value'],[sigStars(pv),'Significance']],
+  bar(keys,keys.map(k=>mean(groups[k])),'Group means'),
+  [['Source','SS','df','MS'],['Between groups',fmt(ssb),dfb,fmt(ssb/dfb)],['Within groups',fmt(ssw),dfw,fmt(ssw/dfw)],['F statistic',fmt(F),'',''],['p-value',pv<0.001?pv.toExponential(2):fmt(pv),'',sigStars(pv)]],
+  pv<0.05?`Group means differ significantly (F(${dfb}, ${dfw}) = ${fmt(F)}, p = ${fmt(pv)} ${sigStars(pv)}).`:`No significant difference between group means (F = ${fmt(F)}, p = ${fmt(pv)}).`);break}
+ case 'errorbar':{const groups={};DATA.forEach(r=>{const v=num(r[N]);if(v!==null)(groups[r[C]]=groups[r[C]]||[]).push(v)});
+  const keys=Object.keys(groups).slice(0,top),means=keys.map(k=>mean(groups[k])),sds=keys.map(k=>sd(groups[k]));
+  show('Group Means with Error Bars',[[keys.length,'Groups'],['±1 SD','Error bars']],
+  {type:'bar',data:{labels:keys,datasets:[{label:'Mean '+N,data:means,backgroundColor:PALETTE,borderRadius:7},
+   {type:'line',label:'Mean + SD',data:means.map((m,i)=>m+sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',showLine:false},
+   {type:'line',label:'Mean − SD',data:means.map((m,i)=>m-sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',showLine:false}]}},
+  [[C,'Mean','SD','n'],...keys.map((k,i)=>[k,fmt(means[i]),fmt(sds[i]),groups[k].length])],
+  'Bars show group means; red markers show ±1 standard deviation — wider gaps mean more spread.');break}
  case 'movingAvg':case 'movingAvg5':{const k=id==='movingAvg'?3:5;const data=DATA.map(r=>num(r[N]));
   const ma=data.map((_,i)=>i<k-1?null:mean(data.slice(i-k+1,i+1).filter(v=>v!==null)));
   show(`Moving Average (${k}) — ${N}`,[[fmt(ma[ma.length-1]),'Latest MA']],
@@ -606,6 +650,10 @@ function downloadHiRes(type){
 }
 $('dlPng').onclick=()=>downloadHiRes('png');
 $('dlJpg').onclick=()=>downloadHiRes('jpg');
+$('dlSvg').onclick=()=>{if(!chart)return;const src=chart.canvas;const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+src.width+'" height="'+src.height+'"><rect width="100%" height="100%" fill="white"/><image href="'+src.toDataURL('image/png')+'" width="'+src.width+'" height="'+src.height+'"/></svg>';
+const a=document.createElement('a');a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);a.download='alphastatlab-figure.svg';a.click()};
+$('shareBtn').onclick=async()=>{const data={title:'AlphaStatLab Data Analysis Studio',text:'Analyse your own data free — 100+ options, animated plots, 300 DPI figures.',url:'https://alphastatlab.org/analyze.html'};
+if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(data.url);$('shareBtn').textContent='✓ Link copied'}};
 $('dlCsv').onclick=()=>{const csv=lastTable.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='alphastatlab-table.csv';a.click()};
 $('playBtn').onclick=()=>{if(chart){chart.reset();chart.update()}};

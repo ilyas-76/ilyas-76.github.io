@@ -333,5 +333,29 @@ document.addEventListener("DOMContentLoaded",()=>{
     head.insertBefore(k,head.firstChild);}
 })();
 </script>
+
+<style id="story-fix">
+#asl-story{max-width:1180px;margin:28px auto;padding:26px 28px;background:#ffffff;border:1px solid #e2e8f0;border-left:6px solid #0891b2;border-radius:16px;color:#0b1f3a;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(11,31,58,.07)}
+#asl-story h2{margin:0 0 10px;font-size:22px}
+#asl-story p{margin:0 0 12px;line-height:1.65;color:#334155}
+#asl-story .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#asl-story button,#asl-story a{background:#0891b2;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}
+#asl-story a.ghost{background:#fff;color:#075985;border:1px solid #bae6fd}
+</style>
+<section id="asl-story">
+<h2>📖 The story in this data</h2>
+<p>This live dashboard explores water, sanitation & hygiene analytics with real, automatically updated data — not samples. Use the controls above to compare countries, years and indicators, watch the key figures change, and read the automatic insights below each chart. Every number here comes from the open source named below, so you can verify it, download the table as CSV, and reuse it in your own report, thesis or presentation with attribution to the original source.</p>
+<p><strong>Source:</strong> World Bank, ClinicalTrials.gov, openFDA and NCBI open data · Live data, refreshed automatically · Built by Muhammad Ilyas, PhD Scholar in Statistics, Quaid-i-Azam University Islamabad.</p>
+<div class="row"><button onclick="aslCsv()">⬇ Download data (CSV)</button>
+<button onclick="aslShare()">🔗 Share this dashboard</button>
+<a class="ghost" href="../analyze.html">Analyse your own data — free</a></div>
+</section>
+<script>
+function aslCsv(){const t=document.querySelector('table');if(!t){alert('Data is still loading — try again in a moment.');return}
+const rows=[...t.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(','));
+const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.join('\n'));a.download='alphastatlab-data.csv';a.click()}
+async function aslShare(){const d={title:document.title,text:'Live real-data dashboard by AlphaStatLab',url:location.href};
+if(navigator.share){try{await navigator.share(d)}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert('Link copied!')}}
+</script>
 </body>
 </html>
