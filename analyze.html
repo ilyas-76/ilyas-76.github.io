@@ -265,12 +265,12 @@ const line=(labels,data,label)=>({type:'line',data:{labels,datasets:[{label,data
 
 const GROUPS=[
 ['📊 Overview & Summary',[['overview','Dataset Overview'],['describe','Descriptive Statistics'],['missing','Missing Values Check'],['types','Column Types & Quality'],['preview','Data Preview Table'],['duplicates','Duplicate Rows']]],
-['📈 Charts & Plots',[['bar','Bar Chart (Totals)'],['barMean','Bar Chart (Averages)'],['hbar','Horizontal Bar Chart'],['line','Line Chart'],['area','Area Chart'],['pie','Pie Chart'],['doughnut','Doughnut Chart'],['polar','Polar Area Chart'],['radar','Radar Chart'],['hist','Histogram'],['scatter','Scatter Plot'],['bubble','Bubble Chart'],['box','Box Plot Summary'],['cumulative','Cumulative Chart'],['pareto','Pareto Chart (80/20)'],['waterfall','Ranked Waterfall'],['animatedBar','🎬 Animated Bar Race'],['animatedLine','🎬 Animated Line Growth']]],
+['📈 Charts & Plots',[['bar','Bar Chart (Totals)'],['barMean','Bar Chart (Averages)'],['hbar','Horizontal Bar Chart'],['line','Line Chart'],['area','Area Chart'],['pie','Pie Chart'],['doughnut','Doughnut Chart'],['polar','Polar Area Chart'],['radar','Radar Chart'],['hist','Histogram'],['scatter','Scatter Plot'],['bubble','Bubble Chart'],['box','Box Plot Summary'],['cumulative','Cumulative Chart'],['pareto','Pareto Chart (80/20)'],['waterfall','Ranked Waterfall'],['animatedBar','🎬 Animated Bar Race'],['animatedLine','🎬 Animated Line Growth'],['stacked','Stacked Bar (2 cols)'],['grouped','Grouped Bar (2 cols)'],['multiline','Multi-Line (all numbers)'],['sortedAsc','Sorted Bar (ascending)'],['logbar','Log-Scale Bar'],['step','Step Chart']]],
 ['🥧 Percentages & Shares',[['share','Percentage Share'],['shareCount','Share by Count %'],['topShare','Top N Share %'],['growth','Growth % (First→Last)'],['pctChange','% Change by Row'],['index100','Index (First = 100)'],['contribution','Contribution %'],['cumulativePct','Cumulative % Curve']]],
-['🏆 Rankings & Groups',[['top','Top N Ranking'],['bottom','Bottom N Ranking'],['groupSum','Group Totals'],['groupMean','Group Averages'],['groupCount','Group Counts'],['groupMax','Group Maximum'],['groupMin','Group Minimum'],['groupMedian','Group Medians'],['pivot','Pivot: Two Categories'],['freq','Frequency Table'],['mode','Most Frequent Values'],['rare','Least Frequent Values']]],
-['📐 Statistics',[['mean','Mean'],['median','Median'],['modeNum','Mode'],['sd','Standard Deviation'],['variance','Variance'],['range','Range'],['iqr','IQR & Quartiles'],['percentiles','Percentiles 10–90'],['skew','Skewness'],['cv','Coefficient of Variation'],['se','Standard Error & 95% CI'],['zscore','Z-Scores'],['outliers','Outlier Detection'],['normal','Normality Check (approx)'],['five','Five-Number Summary']]],
+['🏆 Rankings & Groups',[['top','Top N Ranking'],['bottom','Bottom N Ranking'],['groupSum','Group Totals'],['groupMean','Group Averages'],['groupCount','Group Counts'],['groupMax','Group Maximum'],['groupMin','Group Minimum'],['groupMedian','Group Medians'],['pivot','Pivot: Two Categories'],['freq','Frequency Table'],['mode','Most Frequent Values'],['rare','Least Frequent Values'],['groupSd','Group Std Deviation'],['groupRange','Group Range'],['groupDistinct','Distinct per Group'],['groupShare','Group Share Table']]],
+['📐 Statistics',[['mean','Mean'],['median','Median'],['modeNum','Mode'],['sd','Standard Deviation'],['variance','Variance'],['range','Range'],['iqr','IQR & Quartiles'],['percentiles','Percentiles 10–90'],['skew','Skewness'],['cv','Coefficient of Variation'],['se','Standard Error & 95% CI'],['zscore','Z-Scores'],['outliers','Outlier Detection'],['normal','Normality Check (approx)'],['five','Five-Number Summary'],['geomean','Geometric Mean'],['harmonic','Harmonic Mean'],['trimmed','Trimmed Mean'],['rms','Root Mean Square'],['mad','Median Absolute Deviation'],['deciles','Deciles'],['abovemean','Above / Below Mean'],['signs','Positive / Negative / Zero'],['normalize','Min–Max Normalised'],['ranks','Rank Table']]],
 ['🔗 Relationships',[['corr','Correlation (2 columns)'],['corrMatrix','Correlation Matrix'],['regression','Linear Regression'],['trend','Trend Line + Forecast'],['scatterTrend','Scatter + Trend'],['ratio','Ratio of Two Columns'],['difference','Difference of Two Columns'],['product','Product of Two Columns'],['groupCompare','Compare Groups (means)'],['ttest','Two-Group t-Test (approx)'],['chisq','Category × Category Table']]],
-['🕒 Time & Trends',[['timeLine','Trend Over Time'],['movingAvg','Moving Average (3)'],['movingAvg5','Moving Average (5)'],['seasonal','Average by Period'],['yoy','Change Between Periods'],['peak','Peak & Trough'],['rollingSum','Rolling Total'],['forecast','Simple Forecast (next 5)']]],
+['🕒 Time & Trends',[['timeLine','Trend Over Time'],['movingAvg','Moving Average (3)'],['movingAvg5','Moving Average (5)'],['seasonal','Average by Period'],['yoy','Change Between Periods'],['peak','Peak & Trough'],['rollingSum','Rolling Total'],['forecast','Simple Forecast (next 5)'],['cummean','Cumulative Mean'],['diff','Row Differences'],['pctdiff','% Difference Chart']]],
 ['🧮 Totals & KPIs',[['sum','Grand Total'],['average','Overall Average'],['count','Row Count'],['distinct','Distinct Values'],['max','Maximum Value'],['min','Minimum Value'],['sumByCat','Total by Category KPI'],['avgByCat','Average by Category KPI']]],
 ];
 function buildOptions(){
@@ -491,6 +491,57 @@ function run(id){
    ['Distinct '+C,new Set(DATA.map(r=>r[C])).size],['Maximum',fmt(Math.max(...a))],['Minimum',fmt(Math.min(...a))]];
   show('Key Totals & KPIs',[[fmt(total),'Total '+N],[fmt(mean(a)),'Average'],[DATA.length,'Rows'],[new Set(DATA.map(r=>r[C])).size,'Distinct '+C]],
   bar(g.slice(0,top).map(x=>x[0]),g.slice(0,top).map(x=>x[1]),`Total ${N}`),rows,'Your headline numbers at a glance.');break}
+
+ case 'stacked':case 'grouped':{const d=g.slice(0,top);const g2=Object.fromEntries(groupBy(C,N2));
+  show(`${id==='stacked'?'Stacked':'Grouped'} Bar — ${N} & ${N2} by ${C}`,[[d[0][0],'Top group']],
+  {type:'bar',data:{labels:d.map(x=>x[0]),datasets:[{label:N,data:d.map(x=>x[1]),backgroundColor:'#0891b2'},
+   {label:N2,data:d.map(x=>g2[x[0]]||0),backgroundColor:'#d97706'}]},
+   options:id==='stacked'?{scales:{x:{stacked:true},y:{stacked:true}}}:{}},
+  [[C,N,N2],...d.map(x=>[x[0],fmt(x[1]),fmt(g2[x[0]]||0)])],'Two measures compared inside each group.');break}
+ case 'multiline':{show('Multi-Line — All Numeric Columns',[[NUM.length,'Series']],
+  {type:'line',data:{labels:DATA.map(r=>r[T]),datasets:NUM.slice(0,6).map((c,i)=>({label:c,data:DATA.map(r=>num(r[c])),borderColor:PALETTE[i],tension:.3,pointRadius:2}))}},
+  [[T,...NUM],...DATA.map(r=>[r[T],...NUM.map(c=>r[c])])],'All numeric series on one chart — watch scales differ.');break}
+ case 'sortedAsc':{const d=[...g].sort((x,y)=>x[1]-y[1]).slice(0,top);
+  show(`Sorted Ascending — ${N} by ${C}`,[[d[0][0],'Smallest']],bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`),
+  [[C,`Total ${N}`],...d.map(x=>[x[0],fmt(x[1])])],'Smallest groups first.');break}
+ case 'logbar':{const d=g.slice(0,top);const cfg=bar(d.map(x=>x[0]),d.map(x=>x[1]),`Total ${N}`);
+  cfg.options={scales:{y:{type:'logarithmic'}}};
+  show(`Log-Scale Bar — ${N}`,[[d[0][0],'Largest']],cfg,[[C,`Total ${N}`],...d.map(x=>[x[0],fmt(x[1])])],
+  'Log scale reveals small groups beside huge ones.');break}
+ case 'step':{show(`Step Chart — ${N}`,[[fmt(a[a.length-1]),'Latest']],
+  {type:'line',data:{labels:DATA.map(r=>r[T]),datasets:[{label:N,data:DATA.map(r=>num(r[N])),borderColor:'#0891b2',stepped:true,fill:false}]}},
+  [[T,N],...DATA.map(r=>[r[T],r[N]])],'Step chart suits values that hold then jump.');break}
+ case 'geomean':case 'harmonic':case 'trimmed':case 'rms':case 'mad':case 'deciles':case 'abovemean':case 'signs':case 'normalize':case 'ranks':{
+  const pos=a.filter(v=>v>0),m=mean(a),med=quant(a,.5);
+  const geo=Math.exp(mean(pos.map(Math.log))),har=pos.length/pos.reduce((t,v)=>t+1/v,0);
+  const sorted=[...a].sort((x,y)=>x-y),trim=mean(sorted.slice(Math.floor(a.length*.1),Math.ceil(a.length*.9)));
+  const rms=Math.sqrt(mean(a.map(v=>v*v))),mad=quant(a.map(v=>Math.abs(v-med)),.5);
+  const rows=[['Measure','Value'],['Geometric mean',fmt(geo)],['Harmonic mean',fmt(har)],['Trimmed mean (10%)',fmt(trim)],
+   ['Root mean square',fmt(rms)],['MAD',fmt(mad)],['Above mean',a.filter(v=>v>m).length+' ('+(100*a.filter(v=>v>m).length/a.length).toFixed(0)+'%)'],
+   ['Below mean',a.filter(v=>v<m).length],['Positive / Negative / Zero',`${a.filter(v=>v>0).length} / ${a.filter(v=>v<0).length} / ${a.filter(v=>v===0).length}`],
+   ...[.1,.2,.3,.4,.5,.6,.7,.8,.9].map(q=>['Decile '+(q*100)+'%',fmt(quant(a,q))])];
+  const ranked=[...DATA].sort((x,y)=>(num(y[N])||0)-(num(x[N])||0));
+  show(`Advanced Statistics — ${N}`,[[fmt(geo),'Geometric mean'],[fmt(trim),'Trimmed mean'],[fmt(rms),'RMS']],
+   bar(['Mean','Median','Geo mean','Trimmed','RMS'],[m,med,geo,trim,rms],N),
+   id==='ranks'?[['Rank',C,N],...ranked.slice(0,25).map((r,i)=>[i+1,r[C],r[N]])]:
+   id==='normalize'?[[T,N,'Normalised 0–1'],...DATA.map(r=>[r[T],r[N],fmt(((num(r[N])||0)-Math.min(...a))/((Math.max(...a)-Math.min(...a))||1))])]:rows,
+   'Robust averages (geometric, trimmed) resist extreme values better than the plain mean.');break}
+ case 'groupSd':case 'groupRange':case 'groupDistinct':case 'groupShare':{
+  const gg={};DATA.forEach(r=>{const v=num(r[N]);(gg[r[C]]=gg[r[C]]||[]).push(v)});
+  const d=Object.entries(gg).map(([k,v])=>{const c=v.filter(x=>x!==null);
+   return[k,id==='groupSd'?sd(c):id==='groupRange'?(Math.max(...c)-Math.min(...c)):id==='groupDistinct'?new Set(c).size:100*c.reduce((x,y)=>x+y,0)/total,c.length]})
+   .sort((x,y)=>y[1]-x[1]);
+  show(`Group ${id.replace('group','')} — ${N} by ${C}`,[[d[0][0],'Highest'],[fmt(d[0][1]),'Value']],
+   bar(d.slice(0,top).map(x=>x[0]),d.slice(0,top).map(x=>x[1]),N),
+   [[C,'Value','Rows'],...d.map(x=>[x[0],fmt(x[1]),x[2]])],'Spread and share inside each group.');break}
+ case 'cummean':{let s=0;const data=DATA.map((r,i)=>{s+=(num(r[N])||0);return s/(i+1)});
+  show(`Cumulative Mean — ${N}`,[[fmt(data[data.length-1]),'Final mean']],line(DATA.map(r=>r[T]),data,'Cumulative mean'),
+  [[T,'Cumulative mean'],...DATA.map((r,i)=>[r[T],fmt(data[i])])],'Watch the average settle as data accumulates.');break}
+ case 'diff':case 'pctdiff':{const data=DATA.map((r,i)=>{if(!i)return null;const v=num(r[N]),p=num(DATA[i-1][N]);
+   return(v===null||p===null)?null:(id==='diff'?v-p:100*(v-p)/Math.abs(p||1))});
+  show(`${id==='diff'?'Differences':'% Differences'} — ${N}`,[[fmt(data[data.length-1]),'Latest']],
+  bar(DATA.map(r=>r[T]),data,id==='diff'?'Change':'% change'),
+  [[T,'Change'],...DATA.map((r,i)=>[r[T],fmt(data[i])])],'Bars above zero are rises, below are falls.');break}
  default: run('overview');
  }
  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
