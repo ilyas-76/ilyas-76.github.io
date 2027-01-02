@@ -524,8 +524,8 @@ function run(id){
   const keys=Object.keys(groups).slice(0,top),means=keys.map(k=>mean(groups[k])),sds=keys.map(k=>sd(groups[k]));
   show('Group Means with Error Bars',[[keys.length,'Groups'],['±1 SD','Error bars']],
   {type:'bar',data:{labels:keys,datasets:[{label:'Mean '+N,data:means,backgroundColor:PALETTE,borderRadius:7},
-   {type:'line',label:'Mean + SD',data:means.map((m,i)=>m+sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',showLine:false},
-   {type:'line',label:'Mean − SD',data:means.map((m,i)=>m-sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',showLine:false}]}},
+   {type:'line',label:'Mean + SD',data:means.map((m,i)=>m+sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',pointRadius:7,pointBorderColor:'#ffffff',pointBorderWidth:2,showLine:false},
+   {type:'line',label:'Mean − SD',data:means.map((m,i)=>m-sds[i]),borderColor:'#e11d48',backgroundColor:'#e11d48',pointStyle:'rectRot',pointRadius:7,pointBorderColor:'#ffffff',pointBorderWidth:2,showLine:false}]}},
   [[C,'Mean','SD','n'],...keys.map((k,i)=>[k,fmt(means[i]),fmt(sds[i]),groups[k].length])],
   'Bars show group means; red markers show ±1 standard deviation — wider gaps mean more spread.');break}
  case 'movingAvg':case 'movingAvg5':{const k=id==='movingAvg'?3:5;const data=DATA.map(r=>num(r[N]));
