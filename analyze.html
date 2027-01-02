@@ -118,16 +118,32 @@ footer a{color:#334155;text-decoration:none;font-weight:650;margin-right:14px}
 <div class="chartbox"><canvas id="chart"></canvas></div>
 <div class="insight" id="insight"></div>
 <div class="tblwrap" id="table"></div>
+<div class="card" style="box-shadow:none;margin:18px 0 0">
+<h2 style="font-size:16px">🎨 Plot Editor — design your figure</h2>
+<div class="controls">
+<div><label>Chart title</label><input type="text" id="edTitle" placeholder="Figure title"></div>
+<div><label>X-axis name</label><input type="text" id="edX" placeholder="X axis"></div>
+<div><label>Y-axis name</label><input type="text" id="edY" placeholder="Y axis"></div>
+<div><label>Main colour</label><input type="color" id="edColor" value="#0891b2" style="width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;background:#fff"></div>
+<div><label>Colour palette</label><select id="edPalette"><option value="multi">Colourful (multi)</option><option value="single">Single colour</option><option value="ocean">Ocean blues</option><option value="warm">Warm sunset</option><option value="mono">Professional grey</option><option value="journal">Journal (muted)</option></select></div>
+<div><label>Design</label><select id="edDesign"><option value="modern">Modern</option><option value="minimal">Minimal (no grid)</option><option value="grid">Grid lines</option><option value="bold">Bold &amp; large text</option></select></div>
+<div><label>Legend</label><select id="edLegend"><option value="bottom">Bottom</option><option value="top">Top</option><option value="right">Right</option><option value="none">Hidden</option></select></div>
+<div><label>Download quality</label><select id="edDpi"><option value="2">High (150 DPI)</option><option value="4" selected>Publication (300 DPI)</option><option value="6">Ultra (450 DPI)</option></select></div>
+</div>
+<div class="row"><button class="btn small" id="applyEdit">Apply Design</button>
+<button class="btn small ghost" id="resetEdit">Reset Design</button></div>
+</div>
 <div class="row">
-<button class="btn small" id="dlPng">⬇ Download Chart (PNG)</button>
+<button class="btn small" id="dlPng">⬇ Download Chart PNG (300 DPI)</button>
+<button class="btn small ghost" id="dlJpg">⬇ Download JPG (300 DPI)</button>
 <button class="btn small ghost" id="dlCsv">⬇ Download Table (CSV)</button>
 <button class="btn small ghost" id="playBtn">▶ Replay Animation</button>
 </div>
 </div>
 
 <div class="card">
-<h2>What can you analyse here?</h2>
-<p>Company sales and marketing data from the US, Australia, UK, Canada or anywhere in the world; hospital and clinical data; climate and agriculture records; energy and finance series; student and survey data; sports statistics — if it fits in rows and columns, this studio can explore it. Need something deeper, or a custom dashboard for your organisation? <a href="contact.html">Say hello</a> — research collaboration and dashboard assistance are welcome.</p>
+<h2>Professional Statistical Analysis — Online, Free &amp; Private</h2>
+<p>AlphaStatLab Data Analysis Studio is a free online statistical analysis tool for descriptive statistics, data visualisation, exploratory data analysis (EDA), correlation and regression analysis, hypothesis testing, time series analysis, percentage and proportion analysis, group comparison, outlier detection and animated chart creation. Paste or upload CSV data from business analytics, healthcare and biostatistics, climate and environmental science, agriculture, energy, education, finance, marketing research, sports analytics or academic research, and instantly generate publication-quality bar charts, line graphs, pie charts, histograms, scatter plots, box plot summaries, Pareto charts and dashboards — with editable titles, axis labels and colours, and high-resolution 300 DPI chart downloads for reports, theses, presentations and journal manuscripts. No sign-up, no software installation, and your data is analysed entirely in your browser. For deeper statistical modelling, research collaboration or a custom interactive dashboard for your organisation, <a href="contact.html">say hello</a>.</p>
 </div>
 
 </div></section>
@@ -546,7 +562,48 @@ function run(id){
  }
  $('resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('dlPng').onclick=()=>{if(!chart)return;const a=document.createElement('a');a.href=chart.toBase64Image();a.download='alphastatlab-chart.png';a.click()};
+const PALETTES={multi:PALETTE,ocean:['#075985','#0284c7','#38bdf8','#7dd3fc','#0e7490','#155e75'],
+warm:['#9a3412','#ea580c','#f59e0b','#fbbf24','#be123c','#db2777'],
+mono:['#0b1f3a','#334155','#64748b','#94a3b8','#cbd5e1','#475569'],
+journal:['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948']};
+function applyDesign(){
+ if(!chart)return;
+ const title=$('edTitle').value.trim(),x=$('edX').value.trim(),y=$('edY').value.trim();
+ chart.options.plugins.title={display:!!title,text:title,font:{size:17,weight:'bold'},color:'#0b1f3a'};
+ const leg=$('edLegend').value;
+ chart.options.plugins.legend={display:leg!=='none',position:leg==='none'?'bottom':leg};
+ chart.options.scales=chart.options.scales||{};
+ if(x){chart.options.scales.x=Object.assign(chart.options.scales.x||{},{title:{display:true,text:x,font:{weight:'bold'}}})}
+ if(y){chart.options.scales.y=Object.assign(chart.options.scales.y||{},{title:{display:true,text:y,font:{weight:'bold'}}})}
+ const design=$('edDesign').value;
+ const grid=design==='grid'||design==='bold';
+ ['x','y'].forEach(ax=>{chart.options.scales[ax]=Object.assign(chart.options.scales[ax]||{},
+   {grid:{display:grid},ticks:{font:{size:design==='bold'?14:11,weight:design==='bold'?'bold':'normal'}}})});
+ const pal=$('edPalette').value,main=$('edColor').value;
+ chart.data.datasets.forEach((ds,i)=>{
+   if(pal==='single'){ds.backgroundColor=main;ds.borderColor=main}
+   else{const cols=PALETTES[pal]||PALETTE;
+     if(Array.isArray(ds.data)&&ds.data.length&&typeof ds.data[0]==='number'&&chart.config.type!=='line'&&chart.config.type!=='scatter')
+       ds.backgroundColor=ds.data.map((_,j)=>cols[j%cols.length]);
+     else{ds.backgroundColor=cols[i%cols.length];ds.borderColor=cols[i%cols.length]}}});
+ chart.update();
+}
+$('applyEdit').onclick=applyDesign;
+$('resetEdit').onclick=()=>{$('edTitle').value='';$('edX').value='';$('edY').value='';$('edPalette').value='multi';$('edDesign').value='modern';applyDesign()};
+function downloadHiRes(type){
+ if(!chart)return;
+ const scale=+$('edDpi').value;
+ const src=chart.canvas,w=src.width,h=src.height;
+ const off=document.createElement('canvas');off.width=w*scale;off.height=h*scale;
+ const ctx=off.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,off.width,off.height);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(src,0,0,off.width,off.height);
+ const a=document.createElement('a');
+ a.href=off.toDataURL(type==='jpg'?'image/jpeg':'image/png',0.98);
+ a.download='alphastatlab-figure-'+(scale*75)+'dpi.'+type;a.click();
+}
+$('dlPng').onclick=()=>downloadHiRes('png');
+$('dlJpg').onclick=()=>downloadHiRes('jpg');
 $('dlCsv').onclick=()=>{const csv=lastTable.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='alphastatlab-table.csv';a.click()};
 $('playBtn').onclick=()=>{if(chart){chart.reset();chart.update()}};
