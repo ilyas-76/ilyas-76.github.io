@@ -228,8 +228,8 @@ async function aslLoad(){
  try{
   if(aslMode==='owid'){
    const v=OWID_VARS.find(x=>x[1]===inp.value)||OWID_VARS[0];
-   const txt=await (await fetch('https://ourworldindata.org/grapher/'+v[0]+'.csv?csvType=filtered&country='+sel.value)).text();
-   txt.split('\n').slice(1).forEach(l=>{const p=l.split(',');if(p.length>=4&&p[3]!==''){labels.push(p[2]);data.push(+p[3])}});
+   const txt=await (await fetch('https://ourworldindata.org/grapher/'+v[0]+'.csv')).text();
+   txt.split('\n').slice(1).forEach(l=>{const p=l.split(',');if(p[1]===sel.value&&p.length>=4&&p[3]!==''){labels.push(p[2]);data.push(+p[3])}});
    title=v[1]+' — '+sel.options[sel.selectedIndex].text;
   }else{
    const ind=(window._aslInds||[]).find(i=>i.name===inp.value);
